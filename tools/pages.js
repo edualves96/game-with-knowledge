@@ -13,7 +13,7 @@ import pt from '../site/pt.js';
 import { PICKS } from '../site/questions.js';
 import { LANGUAGES } from '../js/i18n.js';
 
-export const SITE = 'https://edualves96.github.io/age-of-quests/';
+export const SITE = 'https://gamewithknowledge.pt/'; // the old address knows it too: tools/old-address.js
 export const SITES = [en, pt];
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -36,12 +36,12 @@ const total = site => (Math.floor(BANK.length / 100) * 100).toLocaleString(site.
 
 /* Scripts small enough to live in the page */
 
-// The plain address opens in the player's language. Links from the other pages of the site are always obeyed.
+// The plain address opens in the player's language. Links from the other pages of the site, and from the old address, are always obeyed.
 // After a page reloads itself, as it does for a new release, it counts as its own referrer: that is not a link.
 const CHOOSE_LANGUAGE = `(function () {
   var saved = '', page = location.origin + location.pathname, from = document.referrer.split(/[?#]/)[0];
   try { saved = localStorage.getItem('age-of-quests-language') || ''; } catch (e) {}
-  if ((from === page || from.indexOf(page) !== 0) && /^pt/i.test(saved || navigator.language)) {
+  if ((from === page || from.indexOf(page) !== 0) && location.hash.indexOf('#moved=') !== 0 && /^pt/i.test(saved || navigator.language)) {
     window.moved = true; // for js/visit.js: this is not the visit, the next page is
     window.name = 'from ' + document.referrer;
     location.replace('pt/' + location.search + location.hash);
@@ -306,7 +306,7 @@ const IDS = Object.keys(en.pages);
 export const PAGES = SITES.flatMap(site => IDS.map(id => ({ site, id, path: pathOf(site, id), file: `${pathOf(site, id)}index.html` })));
 
 export function build() {
-  return { ...Object.fromEntries(PAGES.map(({ site, id, file }) => [file, page(site, id)])), '404.html': missing(), 'statistics/index.html': statistics(), ...pictures() };
+  return { ...Object.fromEntries(PAGES.map(({ site, id, file }) => [file, page(site, id)])), '404.html': missing(), 'CNAME': `${new URL(SITE).hostname}\n`, 'robots.txt': `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`, 'statistics/index.html': statistics(), ...pictures() };
 }
 
 const read = file => existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : '';

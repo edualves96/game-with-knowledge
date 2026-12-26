@@ -31,6 +31,15 @@ export function newcomer() {
   return me.name;
 }
 
+// Whoever comes from the old address (js/arrive.js) keeps the name they had there, with the points of both.
+export function join(before) {
+  const now = player(), plain = ({ name }) => name.replace(/\d+$/, '');
+  if (!now) return change(before);
+  if (now.key && before.key ? now.key === before.key : plain(now) === plain(before)) return change({ points: Math.max(now.points, before.points) });
+  if (now.key) call('leave_ranking', { player: now.key }).catch(() => { /* no internet: that name stays in the ranking */ });
+  change({ ...before, points: now.points + before.points });
+}
+
 export function rightAnswer() {
   newcomer();
   change({ points: player().points + POINTS });

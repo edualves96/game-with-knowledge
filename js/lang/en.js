@@ -135,6 +135,20 @@ export default {
     play: 'Play', resume: 'Continue', back: 'Home screen',
     town: i => `Your town: <b>${ages[i]}</b>.`,
   },
+  arrival: {
+    title: 'We have a new address',
+    about: host => `The games are now at <b>${host}</b>.`,
+    came: 'What you had at the old address came with you.',
+    install: 'Did you have the games installed? Install them again from here, and then remove the old ones.',
+    failed: 'Something from the old address did not arrive. It is still saved there: open the old address again to try once more.',
+    both: {
+      town: 'You have a town here, and another one came from the old address. You can only keep one. Which one?',
+      career: 'You have a football career here, and another one came from the old address. You can only keep one. Which one?',
+    },
+    theirs: n => `From the old address: ${n} right ${n === 1 ? 'answer' : 'answers'}`,
+    ours: n => `From here: ${n} right ${n === 1 ? 'answer' : 'answers'}`,
+    go: 'Continue',
+  },
   player: {
     hello: name => `From now on, your name here is ${name}!`,
     you: (name, points) => `You are <b>${name}</b> and have <b>${points} points</b>.`,

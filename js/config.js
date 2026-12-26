@@ -3,8 +3,8 @@
 
 // Outside links used on the web pages.
 export const LINKS = {
-  code: 'https://github.com/edualves96/age-of-quests',
-  report: 'https://github.com/edualves96/age-of-quests/issues',
+  code: 'https://github.com/edualves96/game-with-knowledge',
+  report: 'https://github.com/edualves96/game-with-knowledge/issues',
   host: 'https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement',
   database: 'https://supabase.com/privacy',
 };

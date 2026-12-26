@@ -7,7 +7,7 @@ There are two games, and both are played by answering trivia:
 - **Age of Quests**: build a town through four Ages, train soldiers, and send them hunting or raiding.
 - **Tactical Knowledge** (Conhecimento Tático): take a football player from a village team to the Planet Cup.
 
-**Play it: https://edualves96.github.io/age-of-quests/**
+**Play it: https://gamewithknowledge.pt/**
 
 ## Run it on your computer
 
@@ -49,11 +49,13 @@ Run `npm test` after a change. It checks the rules, the questions, the web pages
 
 Each language has its own address: `/` is English and `/pt/` is Portuguese. `/` sends a player whose browser, or last game, was in Portuguese to `/pt/`.
 
-GitHub Pages serves the `main` branch as it is, so every push updates the live game within a few minutes.
+GitHub Pages serves the `main` branch as it is, so every push updates the live game within a few minutes. The domain is in `CNAME`, which `npm run release` writes from `SITE` in `tools/pages.js`.
 
 **Before every push, run `npm run release`.** It writes the web pages, and a fingerprint of each file into `sw.js`. A player's device downloads the new release in the background and switches to it on the home page, only once every file is there and matches. Without that step players simply stay on the previous release (`npm test` warns about it).
 
-Progress is saved in each player's browser, tied to the web address. Each game has its own save, and each one avoids questions already seen in the other. The menu of Age of Quests can turn a town into a code to paste on another device (`js/backup.js`). The only things that leave the device are the ones the ranking and the statistics need, below. The pages forbid the browser to contact any other site (`Content-Security-Policy` in `tools/pages.js`). If that ever changes, update the privacy page too: https://edualves96.github.io/age-of-quests/privacy/. Moving the game to another address starts everyone from zero.
+Progress is saved in each player's browser, tied to the web address. Each game has its own save, and each one avoids questions already seen in the other. The menu of Age of Quests can turn a town into a code to paste on another device (`js/backup.js`). The only things that leave the device are the ones the ranking and the statistics need, below. The pages forbid the browser to contact any other site (`Content-Security-Policy` in `tools/pages.js`). If that ever changes, update the privacy page too: https://gamewithknowledge.pt/privacy/.
+
+A browser keeps the saves of each address apart, so moving the games to another one would start everyone from zero. That is why the first address, https://edualves96.github.io/age-of-quests/, is still there, in a repository of its own: it sends players here with what they had (`tools/old-address.js`), and `js/arrive.js` puts it away. Keep that repository for as long as someone may still come from there.
 
 ## The ranking
 

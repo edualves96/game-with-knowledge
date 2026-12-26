@@ -7,10 +7,11 @@ import { LANGUAGES, T } from './i18n.js';
 import { exists, wording } from './questions/index.js';
 import { codeFromTown, townFromCode } from './backup.js';
 import { createFootball } from './football/game.js';
+import { CAREER, TOWN as SAVE, arrive, keep } from './arrive.js';
 import { PLAYER, comeBack, leave, newcomer, player, ranking, rightAnswer, send } from './player.js';
 import { $, answerList, closeButton, esc, icon, num, plus } from './ui.js';
 
-const SAVE = 'age-of-quests';
+const arrival = arrive(); // before anything reads the saves
 const counter = import('./visit.js').catch(() => null); // some ad blockers stop it, and the games must work anyway
 const sheet = $('#sheet');
 const scene = new Scene($('#town'), id => game === 'town' && openBuilding(id));
@@ -440,6 +441,32 @@ function showMenu(confirming = null) {
   if (confirming) sheet.querySelector('[data-do="menu"]').focus({ focusVisible: false }); // also scrolls to the question
 }
 
+/* Coming from the old address (js/arrive.js) */
+
+function showArrival() {
+  const A = T.arrival, [choice] = arrival.both;
+  view = { mode: 'arrival' };
+  if (choice) {
+    return show(`<div class="top plain"><h2 id="sheet-title">${A.title}</h2></div>
+      <p>${A.both[choice.part === CAREER ? 'career' : 'town']}</p>
+      <div class="group"><button class="btn" data-keep="theirs">${A.theirs(choice.theirs.right)}</button><button class="btn" data-keep="ours">${A.ours(choice.ours.right)}</button></div>`);
+  }
+  show(`<div class="top plain"><h2 id="sheet-title">${A.title}</h2>${closeButton()}</div>
+    <p>${A.about(esc(location.host))} ${arrival.came.length ? A.came : ''}</p>
+    ${arrival.failed ? `<p class="verdict bad">${A.failed}</p>` : ''}
+    <p class="stakes">${A.install}</p>
+    <button class="btn" data-do="close">${A.go}</button>`);
+}
+function keepOne(which) {
+  const choice = arrival.both.shift();
+  keep(choice, which);
+  if (which === 'theirs') arrival.came.push(choice.part);
+  state = load();
+  football.reload();
+  drawHome();
+  showArrival();
+}
+
 /* The ranking of all the games */
 
 const yourPoints = () => `<div class="group"><p>${you()}</p>${DATABASE ? `<button class="btn quiet" data-do="ranking">${T.player.open}</button>` : ''}</div>`;
@@ -568,9 +595,10 @@ sheet.addEventListener('click', e => {
   if (e.target === sheet) return sheet.close();
   const button = e.target.closest('button');
   if (!button || button.disabled) return;
-  const { ask, choice, band, reband, career, recareer } = button.dataset;
+  const { ask, choice, band, reband, career, recareer, keep: which } = button.dataset;
   if (ask) return askFor(ask);
   if (choice) return choose(+choice);
+  if (which) return keepOne(which);
   if (band) return start(E.newGame(band, Date.now()));
   if (reband) return showMenu(reband === state.band ? null : reband);
   if (career) return playFootball(() => football.start(career));
@@ -709,6 +737,7 @@ state = load();
 drawHome();
 route();
 send(); // points from the last time without internet
+if (arrival) showArrival();
 // These were once panels of the home screen, with addresses such as .../age-of-quests/#privacy
 if (['#about', '#privacy'].includes(location.hash)) location.replace($(`[data-page="${location.hash.slice(1)}"]`).href);
 window.started = true; // see tools/pages.js

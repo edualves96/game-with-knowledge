@@ -138,6 +138,20 @@ export default {
     play: 'Jogar', resume: 'Continuar', back: 'Ecrã inicial',
     town: i => `A tua vila: <b>${ages[i]}</b>.`,
   },
+  arrival: {
+    title: 'Temos um novo endereço',
+    about: host => `Os jogos estão agora em <b>${host}</b>.`,
+    came: 'O que tinhas no endereço antigo veio contigo.',
+    install: 'Tinhas os jogos instalados? Instala-os outra vez a partir daqui e depois remove os antigos.',
+    failed: 'Alguma coisa do endereço antigo não chegou cá. Continua guardada lá: abre outra vez o endereço antigo para tentar de novo.',
+    both: {
+      town: 'Tens uma vila aqui e chegou outra do endereço antigo. Só podes ficar com uma. Qual delas?',
+      career: 'Tens uma carreira de futebol aqui e chegou outra do endereço antigo. Só podes ficar com uma. Qual delas?',
+    },
+    theirs: n => `Do endereço antigo: ${n} ${n === 1 ? 'resposta certa' : 'respostas certas'}`,
+    ours: n => `Daqui: ${n} ${n === 1 ? 'resposta certa' : 'respostas certas'}`,
+    go: 'Continuar',
+  },
   player: {
     hello: name => `A partir de agora, aqui chamas-te ${name}!`,
     you: (name, points) => `Chamas-te <b>${name}</b> e tens <b>${points} pontos</b>.`,

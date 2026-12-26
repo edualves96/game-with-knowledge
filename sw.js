@@ -3,22 +3,22 @@
 // While you work on the game at http://localhost, this steps aside, so every reload shows your changes.
 
 /* Written by "npm run release". Do not edit by hand. */
-const RELEASE = '86a34d17d93cdc6e';
+const RELEASE = '03c4d4e90823b03d';
 const FILES = {
-  './': '20810ace02f28924',
-  'city-building-game/': '1b00e91582295e1b',
-  'football-game/': 'fe4850b2c9d1861d',
-  'educational-games/': '18a83ac20492784b',
-  'general-knowledge-questions/': 'd4f14d6af763acda',
-  'about/': '17c39ae1f9ee68fa',
-  'privacy/': '716acfcbe2537209',
-  'pt/': 'ff07911a035fd467',
-  'pt/jogo-de-construir-cidades/': '64045a10b8f26fd4',
-  'pt/jogo-de-futebol/': 'ff78481cd948f023',
-  'pt/jogos-educativos/': '3758f627ae34b7ce',
-  'pt/perguntas-de-cultura-geral/': 'f0e2f446572e1177',
-  'pt/sobre-nos/': '3b8f3a0c79e84229',
-  'pt/privacidade/': '22dc21fc64cdad96',
+  './': '52f15c10e5f29ec8',
+  'city-building-game/': '4d567399c89de187',
+  'football-game/': 'cb09e88154d67d73',
+  'educational-games/': '720776048384b2dc',
+  'general-knowledge-questions/': '07fc4f5a92f8ffaf',
+  'about/': '39629d810abd972f',
+  'privacy/': 'ce380650c3b24c16',
+  'pt/': '1f4604359c837e03',
+  'pt/jogo-de-construir-cidades/': '29d2c7140cb19511',
+  'pt/jogo-de-futebol/': '0eda9cae0b5b4b76',
+  'pt/jogos-educativos/': '8d175d72662aca05',
+  'pt/perguntas-de-cultura-geral/': 'a498745b2c45098e',
+  'pt/sobre-nos/': '145fab8e9585a6ce',
+  'pt/privacidade/': 'beea57fc95f9d485',
   'manifest.webmanifest': '3185c488f2cfc238',
   'manifest.pt.webmanifest': 'd662b690a25af19e',
   'art/football.svg': '99991688e750bfed',

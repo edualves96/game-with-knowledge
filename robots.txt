@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gamewithknowledge.pt/sitemap.xml
+Sitemap: https://gameofknowledge.pt/sitemap.xml

@@ -13,7 +13,7 @@ import pt from '../site/pt.js';
 import { PICKS } from '../site/questions.js';
 import { LANGUAGES } from '../js/i18n.js';
 
-export const SITE = 'https://gamewithknowledge.pt/'; // the old address knows it too: tools/old-address.js
+export const SITE = 'https://gameofknowledge.pt/'; // the old address knows it too: tools/old-address.js
 export const SITES = [en, pt];
 const root = fileURLToPath(new URL('../', import.meta.url));
 

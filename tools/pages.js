@@ -306,7 +306,7 @@ const IDS = Object.keys(en.pages);
 export const PAGES = SITES.flatMap(site => IDS.map(id => ({ site, id, path: pathOf(site, id), file: `${pathOf(site, id)}index.html` })));
 
 export function build() {
-  return { ...Object.fromEntries(PAGES.map(({ site, id, file }) => [file, page(site, id)])), '404.html': missing(), 'CNAME': `${new URL(SITE).hostname}\n`, 'robots.txt': `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`, 'statistics/index.html': statistics(), ...pictures() };
+  return { ...Object.fromEntries(PAGES.map(({ site, id, file }) => [file, page(site, id)])), '404.html': missing(), 'CNAME': new URL(SITE).hostname, 'robots.txt': `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`, 'statistics/index.html': statistics(), ...pictures() };
 }
 
 const read = file => existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : '';

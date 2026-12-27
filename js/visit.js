@@ -36,23 +36,35 @@ function source() {
 
 const device = () => !matchMedia('(pointer: coarse)').matches ? 'computer' : Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet';
 
+// Many robots look like an ordinary browser, but they only open the page. A person taps, scrolls or types sooner or later.
+const SIGNS = ['pointerdown', 'wheel', 'keydown', 'click']; // a screen reader may only click
+const someone = () => new Promise(done => {
+  if (navigator.userActivation?.hasBeenActive) return done(); // before this file arrived
+  const sign = event => {
+    if (!event.isTrusted) return; // made by a script
+    for (const name of SIGNS) removeEventListener(name, sign, true);
+    done();
+  };
+  for (const name of SIGNS) addEventListener(name, sign, { capture: true, passive: true });
+});
+
 async function visit() {
   const came = source();
   if (!came) return;
-  if (document.prerendering) await new Promise(done => document.addEventListener('prerenderingchange', done, { once: true })); // opened in advance, perhaps for nobody
-  if (document.readyState !== 'complete') await new Promise(done => addEventListener('load', done, { once: true })); // the page goes first
-  await call('count_visit', {
+  const details = {
     zone: Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'unknown', // tells the country
     device: device(), language: document.documentElement.lang.slice(0, 2), source: came,
     page: document.querySelector('[data-page][aria-current]').dataset.page,
-  }, true);
+  };
+  await person;
+  await call('count_visit', details, true);
 }
 
-const counting = counts(), opened = new Set();
+const counting = counts(), person = counting && someone(), opened = new Set();
 if (counting) visit().catch(() => { /* no internet: it is not worth trying again */ });
 
 export function gameOpened(game) {
   if (!counting || opened.has(game)) return;
   opened.add(game);
-  call('count_game', { game }, true).catch(() => { /* as above */ });
+  person.then(() => call('count_game', { game }, true)).catch(() => { /* as above */ });
 }

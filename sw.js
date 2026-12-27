@@ -3,7 +3,7 @@
 // While you work on the game at http://localhost, this steps aside, so every reload shows your changes.
 
 /* Written by "npm run release". Do not edit by hand. */
-const RELEASE = '03c4d4e90823b03d';
+const RELEASE = 'eb1668ef3b4cd0f2';
 const FILES = {
   './': '52f15c10e5f29ec8',
   'city-building-game/': '4d567399c89de187',
@@ -11,14 +11,14 @@ const FILES = {
   'educational-games/': '720776048384b2dc',
   'general-knowledge-questions/': '07fc4f5a92f8ffaf',
   'about/': '39629d810abd972f',
-  'privacy/': 'ce380650c3b24c16',
+  'privacy/': '67a8857edd329d4a',
   'pt/': '1f4604359c837e03',
   'pt/jogo-de-construir-cidades/': '29d2c7140cb19511',
   'pt/jogo-de-futebol/': '0eda9cae0b5b4b76',
   'pt/jogos-educativos/': '8d175d72662aca05',
   'pt/perguntas-de-cultura-geral/': 'a498745b2c45098e',
   'pt/sobre-nos/': '145fab8e9585a6ce',
-  'pt/privacidade/': 'beea57fc95f9d485',
+  'pt/privacidade/': 'd7a543c0011f1400',
   'manifest.webmanifest': '3185c488f2cfc238',
   'manifest.pt.webmanifest': 'd662b690a25af19e',
   'art/football.svg': '99991688e750bfed',
@@ -63,7 +63,7 @@ const FILES = {
   'js/scene.js': 'ff64bb6842cd8e0d',
   'js/shell.js': '22f93cefd0d8659f',
   'js/ui.js': '4e16f2adb7675ec7',
-  'js/visit.js': 'fdda4db68be51e57',
+  'js/visit.js': '372d8f827a10cef2',
 };
 /* End of the written part. */
 

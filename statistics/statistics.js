@@ -22,7 +22,7 @@ const WORDS = {
       game: { town: 'Age of Quests', football: 'Tactical Knowledge' },
     },
     unknown: 'Unknown',
-    about: 'A visit is someone arriving from outside the site: reloading or going from page to page does not count. The country comes from the time zone of the device, so it can be wrong for someone who is travelling. Visits from this device are not counted while it remembers the code.',
+    about: 'A visit is someone arriving from outside the site who then taps, scrolls or types: robots only open the page. Reloading or going from page to page does not count. The country comes from the time zone of the device, so it can be wrong for someone who is travelling. Visits from this device are not counted while it remembers the code.',
     forget: 'Forget the code on this device',
   },
   pt: {
@@ -44,7 +44,7 @@ const WORDS = {
       game: { town: 'Age of Quests', football: 'Conhecimento Tático' },
     },
     unknown: 'Desconhecido',
-    about: 'Uma visita é alguém que chega de fora do site: recarregar ou passar de página em página não conta. O país vem do fuso horário do dispositivo, por isso pode estar errado para quem anda em viagem. As visitas deste dispositivo não contam enquanto ele se lembrar do código.',
+    about: 'Uma visita é alguém que chega de fora do site e depois toca, desliza ou escreve: os robôs só abrem a página. Recarregar ou passar de página em página não conta. O país vem do fuso horário do dispositivo, por isso pode estar errado para quem anda em viagem. As visitas deste dispositivo não contam enquanto ele se lembrar do código.',
     forget: 'Esquecer o código neste dispositivo',
   },
 };

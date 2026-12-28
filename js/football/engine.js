@@ -1,6 +1,7 @@
 // The rules of Tactical Knowledge. No page here, so everything can be tested by itself.
 
 import { BONUS, CLUBS, CUP, LOOKS, MATCH, RIVALS, STARS, STARS_NEEDED } from './config.js';
+import { CATEGORIES } from '../config.js';
 import { drawQuestion, exists, markSeen, pickQuestion } from '../questions/index.js';
 
 const LAST = CLUBS.length - 1;
@@ -45,16 +46,20 @@ export const goldenGoal = state => state.match.asked >= MATCH.questions;
 
 // Gets the next question ready. With the ball, the player first picks one of two subjects.
 // Whatever is waiting stays until it is answered: closing the game is not a way out.
-export function prepare(state, rng = Math.random, met = []) {
-  const m = state.match;
-  if (m.question && !exists(m.question)) m.question = null; // removed from the files since then
-  if (m.options && !m.options.every(exists)) m.options = null;
+// which: what to draw from, as in js/questions/index.js.
+export function prepare(state, rng = Math.random, which = {}) {
+  const m = state.match, { only = CATEGORIES } = which;
+  // Not if it was removed from the files since then, or if nobody has seen it yet and its subject is no longer wanted.
+  const good = question => exists(question) && (question.since || only.includes(question.cat));
+  if (m.question && !good(m.question)) m.question = null;
+  const same = m.options?.[0].cat === m.options?.[1].cat && only.length > 1; // from when there was only one subject
+  if (m.options && (same || !m.options.every(good))) m.options = null;
   if (m.question || m.options) return m;
   if (m.ball === 'them') {
-    m.question = drawQuestion(state, rng, { met });
+    m.question = drawQuestion(state, rng, which);
   } else {
-    const one = pickQuestion(state, rng, { met });
-    m.options = [one, pickQuestion(state, rng, { met, not: one.cat })];
+    const one = pickQuestion(state, rng, which);
+    m.options = [one, pickQuestion(state, rng, { ...which, besides: one })];
   }
   return m;
 }

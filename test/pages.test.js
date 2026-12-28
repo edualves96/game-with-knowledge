@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { DATABASE } from '../js/config.js';
+import { CATEGORIES, DATABASE } from '../js/config.js';
+import { valid } from '../js/subjects.js';
 import { PAGES, SITE, SITES, build, pathOf, picked, sitemap } from '../tools/pages.js';
 
 const root = new URL('../', import.meta.url);
@@ -115,13 +116,20 @@ test('the page of questions has 100 different ones that make sense without the f
   }
 });
 
+test('the page for teachers opens each game with each subject', () => {
+  for (const { html } of pages.filter(p => p.id === 'teachers')) {
+    const links = [...html.matchAll(/href="\.\.\/\?only=([\w-]+)#play-(\w+)"/g)].map(m => [m[2], valid(m[1].split('-'))]);
+    assert.deepEqual(links, CATEGORIES.flatMap(cat => [['football', [cat]], ['town', [cat]]]));
+  }
+});
+
 test('no page shows the marks of an unfinished link', () => {
   for (const { file, html } of pages) assert.ok(!/\|\w+(#\w+)?\]/.test(html), file);
 });
 
 test('the database knows every page', () => {
   const list = read('database/statistics-2.sql').match(/page not in \(([^)]+)\)/)[1];
-  for (const { id } of pages) assert.ok(list.includes(`'${id}'`), `${id} would count as "other": add it to a new file in database/`);
+  for (const { id } of pages) assert.ok(list.includes(`'${id}'`), `${id} would count as "other": add it to database/statistics-2.sql and run that file again`);
 });
 
 test('the texts of both languages have the same shape', () => {

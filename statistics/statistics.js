@@ -18,7 +18,7 @@ const WORDS = {
     values: {
       device: { phone: 'Phone', tablet: 'Tablet', computer: 'Computer' }, language: { pt: 'Portuguese', en: 'English' },
       source: { direct: 'Typed or saved address, or an app', app: 'The installed game', google: 'Google', bing: 'Bing', search: 'Other search engines', youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp', tiktok: 'TikTok', reddit: 'Reddit', x: 'X', github: 'GitHub', other: 'Other sites' },
-      page: { home: 'Home', town: 'How to play: Age of Quests', football: 'How to play: Tactical Knowledge', learn: 'Educational games', questions: 'Questions and answers', about: 'About us', privacy: 'Privacy', other: 'Other pages' },
+      page: { home: 'Home', town: 'How to play: Age of Quests', football: 'How to play: Tactical Knowledge', learn: 'Educational games', teachers: 'For teachers', questions: 'Questions and answers', about: 'About us', privacy: 'Privacy', other: 'Other pages' },
       game: { town: 'Age of Quests', football: 'Tactical Knowledge' },
     },
     unknown: 'Unknown',
@@ -40,7 +40,7 @@ const WORDS = {
     values: {
       device: { phone: 'Telemóvel', tablet: 'Tablet', computer: 'Computador' }, language: { pt: 'Português', en: 'Inglês' },
       source: { direct: 'Endereço escrito ou guardado, ou uma app', app: 'O jogo instalado', google: 'Google', bing: 'Bing', search: 'Outros motores de busca', youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp', tiktok: 'TikTok', reddit: 'Reddit', x: 'X', github: 'GitHub', other: 'Outros sites' },
-      page: { home: 'Início', town: 'Como se joga: Age of Quests', football: 'Como se joga: Conhecimento Tático', learn: 'Jogos educativos', questions: 'Perguntas e respostas', about: 'Sobre nós', privacy: 'Privacidade', other: 'Outras páginas' },
+      page: { home: 'Início', town: 'Como se joga: Age of Quests', football: 'Como se joga: Conhecimento Tático', learn: 'Jogos educativos', teachers: 'Para professores', questions: 'Perguntas e respostas', about: 'Sobre nós', privacy: 'Privacidade', other: 'Outras páginas' },
       game: { town: 'Age of Quests', football: 'Conhecimento Tático' },
     },
     unknown: 'Desconhecido',

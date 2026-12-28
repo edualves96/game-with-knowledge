@@ -72,6 +72,7 @@ export default {
         ['What are the questions like?', 'They go from very easy to really hard. Here are [100 of them, with the answers|questions].'],
         ['Can I change how hard the questions are?', 'Yes, in the menu of each game, by choosing another age. That starts the game from the beginning.'],
         ['How long do I have to answer?', `It depends on the age you chose: ${times}. If you need more time to read, the menu of each game gives you double. When the time runs out, it counts as a wrong answer. The time keeps running if you close the game in the middle of a question, so stop between two.`],
+        ['Can I choose the subjects of the questions?', 'Yes, in the menu of each game: only history, for example, or history and science. It is the same for all the games and you can change it whenever you like. For a class, there are [links that already open with one subject|teachers].'],
         ['Do the two games share questions?', 'They use the same ones, but each game first gives you those you have not seen in either of them.'],
         ['Can I play on another device?', 'Your town, yes. In the menu of Age of Quests, “Get my code” turns it into a code. On the other device, choose “I have a code” and paste it. Your name and your points, and for now your football career, stay on the device where you started.'],
         ['What are the points for?', `For the ranking, which is the same for all the games. Every right answer is worth ${POINTS} points, whatever your age. They buy nothing and nobody can buy them.`],
@@ -109,7 +110,7 @@ export default {
       intro: 'You begin on a muddy village pitch. Right answers move the ball, score goals and win it back, and good matches bring better clubs.',
       sections: [
         ['How do I play a match?', `A match has ${MATCH.questions} questions, each with its own time to answer. With the ball, choose who to pass to: each side has its own subject. A right answer takes the ball closer to their goal, and near the goal it is a goal. A wrong one, or running out of time, gives the ball to the other team, and then a right answer wins it back. If you miss ${MATCH.theirSteps} in a row while they have it, they score.`],
-        ['Are the questions about football?', 'Some are, but most are not. They are general knowledge: geography, history, science, art and music, sport, nature and numbers. Before each pass you choose between two subjects.'],
+        ['Are the questions about football?', 'Some are, but most are not. They are general knowledge: geography, history, science, art and music, sport, nature and numbers. Before each pass you choose between two subjects. In the menu you can also keep only the ones you want.'],
         ['How do I get to a better club?', `With stars. A win is worth ${STARS.win}, a draw ${STARS.draw} and a loss ${STARS.loss}, so you always move forward. At ${STARS_NEEDED} stars a better club invites you. After four clubs comes the national team, and with it the Planet Cup.`],
         ['What are the coins for?', 'For the looks of your player: hair, boots and goal celebrations. They never help you win.'],
         ['What if I lose a match in the cup?', 'You play it again, and your team helps you a little more each time.'],
@@ -132,8 +133,40 @@ export default {
         ['What do you practise?', 'Geography, history, science, art and music, sport, nature and mental maths. You also practise reading carefully and planning ahead: what to build next, or which subject to choose for a pass.'],
         ['What happens after a wrong answer?', 'The game shows the right one and only moves on when you want it to. It is a good moment to talk about it, with no clock running.'],
         ['Is there a time limit?', `Yes: ${times}. It is enough to read and think, but not to go and look the answer up on the internet. Anyone who needs more time to read can have double: choose it in the menu of each game.`],
-        ['In the classroom', 'The games open in the browser of a computer, tablet or phone, and there is nothing to sign up for. A football match takes about 4 minutes, so it fits at the end of a lesson. Once opened, the games also work without internet.'],
+        ['In the classroom', 'The games open in the browser of a computer, tablet or phone, and there is nothing to sign up for. A football match takes about 4 minutes, so it fits at the end of a lesson. Once opened, the games also work without internet. There is [a page for teachers|teachers], with a 10-minute lesson.'],
         ['For parents', 'There is nothing to buy, there are no ads and players cannot write to each other. The ranking only shows random names. Read [what we keep and what we do not|privacy].'],
+      ],
+    },
+
+    teachers: {
+      slug: 'for-teachers/', label: 'For teachers',
+      title: 'For Teachers: Quiz Games for a 10-Minute Class Activity',
+      description: 'A 10-minute lesson with a quiz game: links for each subject, examples for every age and all you need to know. Free, with no accounts and no ads.',
+      heading: 'General knowledge games for the classroom',
+      intro: 'A quiz match on the subject of your lesson, in 10 minutes. It is free, with no ads, and pupils do not need an account.',
+      plan: {
+        title: 'A lesson in 10 minutes',
+        steps: [
+          ['Before', 'Choose a subject below and share the link with your class. With a single computer, open it on the one connected to the projector.'],
+          ['2 minutes', `Each pupil chooses their age, sees their player, taps “${words.football.ready}” and then “${words.football.play}”. There is nothing to sign up for: the game gives everyone a random name.`],
+          ['5 minutes', `They play a match of ${words.football.title}: ${MATCH.questions} questions on the chosen subject, with the right answer shown after each one. On a projector, the class votes with a show of hands.`],
+          ['3 minutes', 'They talk. Everyone shares a question they got wrong, and what the right answer was.'],
+        ],
+      },
+      links: {
+        title: 'Play with a single subject',
+        about: 'These links open the game with the subject already chosen. To copy one, right-click on it or, on a touch screen, press and hold.',
+        more: `To put subjects together, choose them in the menu of a game. The address left in the browser opens the games with those subjects, and that is the one to share. The choice stays on the device: “${words.subjects.all}”, in the menu, brings the others back.`,
+      },
+      ages: { title: 'What each age practises', name: band => `Ages ${band}`, time: n => `${n} seconds for each answer. For example:` },
+      sections: ([young, others]) => [
+        ['Do the questions follow a curriculum?', 'No. They are general knowledge, and do not follow any textbook or curriculum. Before you use the games, look at [100 of the questions, with the answers|questions].'],
+        ['How many questions are there?', `In each subject, more than ${young} for ages 6 to 9 and more than ${others} at each of the next levels. Once a pupil has seen them all, they start again. Sums are made on the spot, so they never run out.`],
+        ['What if someone needs more time?', 'The menu of each game has a choice of double time to answer. The clock only runs while a question is waiting for its answer.'],
+        ['What data about pupils is kept?', 'None that says who they are. There are no accounts and no emails, and pupils cannot write to each other. The ranking only gets a random name and the points, and anyone can leave it. Read [the privacy policy|privacy].'],
+        ['What do we need?', 'A computer, tablet or phone with an up-to-date browser. If the school network blocks websites, it is enough to allow gameofknowledge.pt: without the ranking, which is at another address, the games work just the same. Once opened, they also work without internet.'],
+        ['What if several pupils use the same computer?', `The game is saved in the browser. For the next pupil, choose “${words.startOver}” in the menu. The random name and the points belong to the computer, so they stay.`],
+        ['Found a mistake, or have an idea?', `Tell us ${link(LINKS.report, 'on GitHub')}. That page is public and needs an account.`],
       ],
     },
 
@@ -170,7 +203,7 @@ export default {
       heading: 'Privacy policy',
       intro: '<b>In short: we do not know who you are.</b> There are no accounts, no ads and no cookies. For the ranking, your device sends a random name and your points. We also count visits, without knowing who made them.',
       sections: [
-        ['What stays on your device', 'Your town, your football career, the age groups you chose, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
+        ['What stays on your device', 'Your town, your football career, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
         ['What goes to the ranking', 'When you start a game you get a random name, such as CrazyNapkin. From your first right answer on, the ranking keeps that name, your points, when you joined, when you last scored, and a random key that proves the points are yours. Everyone can see the name and the points. Your age group and your answers are never sent.'],
         ['Leaving the ranking', 'Open the ranking and choose “Leave the ranking”. Your name, points and key are deleted from it, and you can go on playing without it.'],
         ['How we count visits', 'To know how many people come, and from which countries, each visit adds one to a few totals of the day: the time zone of your device, which tells the country; whether it is a phone, a tablet or a computer; the language; the first page you opened; the kind of place you came from, such as Google; and the games you open. Only the totals are saved. We do not save your IP address or anything that tells you apart from other people, and we leave nothing on your device to count you. A visit only counts after you tap, scroll or type. If your browser asks sites not to track you, it is not counted.'],

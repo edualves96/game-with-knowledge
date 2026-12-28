@@ -4,7 +4,7 @@ import * as F from '../js/football/engine.js';
 import * as E from '../js/engine.js';
 import { CLUBS, CUP, LOOKS, MATCH, STARS_NEEDED } from '../js/football/config.js';
 import { BANK } from '../js/questions/index.js';
-import { BANDS } from '../js/config.js';
+import { BANDS, CATEGORIES } from '../js/config.js';
 
 const seeded = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -169,7 +169,7 @@ test('coins buy looks once, and never more than you have', () => {
 });
 
 // A whole career. pick chooses between the two subjects.
-function career(band, accuracy, seed, met = [], pick = (options, rng) => rng() < 0.5 ? 0 : 1) {
+function career(band, accuracy, seed, met = [], pick = (options, rng) => rng() < 0.5 ? 0 : 1, only = CATEGORIES) {
   const rng = seeded(seed), s = F.newCareer(band), seen = new Set(met);
   let repeats = 0, asked = 0, atMain = 0;
   const main = +Object.entries(BANDS.find(b => b.id === band).levels).sort((a, b) => b[1] - a[1])[0][0];
@@ -180,7 +180,7 @@ function career(band, accuracy, seed, met = [], pick = (options, rng) => rng() <
     else if (now === 'invited') F.sign(s);
     else if (now === 'club') F.kickOff(s);
     else {
-      F.prepare(s, rng, met);
+      F.prepare(s, rng, { met, only });
       if (s.match.options) F.choose(s, pick(s.match.options, rng));
       const { question } = s.match;
       if (question.id) {
@@ -223,7 +223,7 @@ function town(band, seed, met = []) {
   let now = 0, repeats = 0;
   while (!s.complete) {
     E.settle(s, now += 15_000);
-    const goal = E.nextGoal(s), q = goal.type === 'save' ? null : E.ask(s, goal.id, goal.type, rng, met);
+    const goal = E.nextGoal(s), q = goal.type === 'save' ? null : E.ask(s, goal.id, goal.type, rng, { met });
     if (!q) continue;
     if (q.id) { if (seen.has(q.id)) repeats++; seen.add(q.id); }
     E.answer(s, goal.id, goal.type, rng() < 0.7 ? q.right : (q.right + 1) % 4, now);

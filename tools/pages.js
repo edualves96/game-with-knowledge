@@ -5,13 +5,14 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DATABASE, LINKS } from '../js/config.js';
+import { BANDS, CATEGORIES, DATABASE, LINKS } from '../js/config.js';
 import { BANK, linesOf } from '../js/questions/index.js';
 import { moving, pictures } from './art.js';
 import en from '../site/en.js';
 import pt from '../site/pt.js';
 import { PICKS } from '../site/questions.js';
 import { LANGUAGES } from '../js/i18n.js';
+import { inAddress } from '../js/subjects.js';
 
 export const SITE = 'https://gameofknowledge.pt/'; // the old address knows it too: tools/old-address.js
 export const SITES = [en, pt];
@@ -87,7 +88,8 @@ function facts(site, id) {
   // Google can show the questions as cards: developers.google.com/search/docs/appearance/structured-data/education-qa
   if (id === 'questions') return [{ '@type': 'Quiz', name: page.heading, url, description: page.description, inLanguage: site.html, publisher: maker, isAccessibleForFree: true, typicalAgeRange: '6-', about: { '@type': 'Thing', name: page.subject },
     hasPart: picked(site).flat().map(({ q, opts }) => ({ '@type': 'Question', eduQuestionType: 'Flashcard', text: q, acceptedAnswer: { '@type': 'Answer', text: opts[0] } })) }, trail];
-  return [...(site.games[id] ? [game(id)] : [{ '@type': id === 'about' ? 'AboutPage' : 'WebPage', name: page.heading, url, description: page.description, inLanguage: site.html, publisher: maker }]), trail];
+  return [...(site.games[id] ? [game(id)] : [{ '@type': id === 'about' ? 'AboutPage' : 'WebPage', name: page.heading, url, description: page.description, inLanguage: site.html, publisher: maker,
+    ...(id === 'teachers' && { audience: { '@type': 'EducationalAudience', educationalRole: 'teacher' } }) }]), trail];
 }
 
 function head(site, id) {
@@ -231,7 +233,34 @@ function questions(site, path) {
 </main>`;
 }
 
-const BODIES = { home, learn, questions };
+// One question of each subject for each age: the second one picked for the page of questions, and a sum.
+const SUMS = [['add', [7, 5]], ['area', [8, 6]], ['triangle', [50, 60]], ['travel', [96, 25]]];
+const example = (site, i, cat) => cat === 'num' ? words(site).numbers[SUMS[i][0]](...SUMS[i][1]) : linesOf(site.code, i + 1, cat)[PICKS[i][cat][1]].q;
+
+function teachers(site, path) {
+  const page = site.pages.teachers, { plan, links, ages } = page, names = words(site).categories;
+  const least = [1, 2].map(level => Math.min(...CATEGORIES.filter(c => c !== 'num').map(c => linesOf('en', level, c).length)));
+  const open = (cat, game) => `<a class="btn" href="${to(path, site.path)}${new URL(inAddress(SITE, [cat])).search}#play-${game}">${site.games[game].name}<span class="unseen">, ${names[cat]}</span></a>`;
+  return `<main id="content">
+  <div class="sky short"><h1>${page.heading}</h1><p>${page.intro}</p></div>
+  <section class="meadow" aria-labelledby="plan-title"><div class="wide">
+    <h2 id="plan-title">${plan.title}</h2>
+    <ol class="plan">${plan.steps.map(([when, what]) => `<li><b>${when}</b> <span>${what}</span></li>`).join('')}</ol>
+  </div></section>
+  <div class="beach"><div class="wide">
+    <section class="block" id="subjects"><h2>${links.title}</h2><p>${links.about}</p>
+      <ul class="lessons">${CATEGORIES.map(cat => `<li><b>${names[cat]}</b>${open(cat, 'football')}${open(cat, 'town')}</li>`).join('\n      ')}</ul>
+      <p>${links.more}</p></section>
+    <section class="block"><h2>${ages.title}</h2><div class="ages">
+      ${BANDS.map(({ id, seconds }, i) => `<section><h3>${ages.name(words(site).bands[id])}</h3><p>${ages.time(seconds)}</p>
+        <dl>${CATEGORIES.map(cat => `<div><dt>${names[cat]}</dt><dd>${example(site, i, cat)}</dd></div>`).join('')}</dl></section>`).join('\n      ')}</div></section>
+  </div><div class="wide text">
+    ${page.sections(least.map(n => Math.floor((n - 1) / 10) * 10)).map(part).join('\n    ')}
+  </div></div>
+</main>`;
+}
+
+const BODIES = { home, learn, teachers, questions };
 
 function page(site, id) {
   const path = pathOf(site, id);

@@ -72,6 +72,7 @@ export default {
         ['Como são as perguntas?', 'Vão das muito fáceis às mesmo difíceis. Vê aqui [100 delas, com as respostas|questions].'],
         ['Posso mudar a dificuldade das perguntas?', 'Sim, no menu de cada jogo, ao escolher outra idade. Nesse caso, esse jogo começa do princípio.'],
         ['Quanto tempo tenho para responder?', `Depende da idade que escolheste: ${times}. Se precisares de mais tempo para ler, o menu de cada jogo dá-te o dobro. Se o tempo acabar, conta como uma resposta errada. O tempo continua a contar se fechares o jogo a meio de uma pergunta, por isso para entre duas.`],
+        ['Posso escolher os temas das perguntas?', 'Sim, no menu de cada jogo: só história, por exemplo, ou história e ciência. Vale para todos os jogos e podes mudar quando quiseres. Para uma turma, há [ligações que já abrem com um tema|teachers].'],
         ['As perguntas são as mesmas nos dois jogos?', 'São, mas cada jogo dá-te primeiro as que ainda não viste em nenhum deles.'],
         ['Posso jogar noutro dispositivo?', 'A tua vila, sim. No menu do Age of Quests, «Ver o meu código» transforma-a num código. No outro dispositivo, escolhe «Tenho um código» e cola-o. O teu nome, os teus pontos e, para já, a carreira de futebol ficam no dispositivo onde começaste.'],
         ['Para que servem os pontos?', `Para a classificação, que é a mesma em todos os jogos. Cada resposta certa vale ${POINTS} pontos, seja qual for a tua idade. Não compram nada e ninguém os pode comprar.`],
@@ -109,7 +110,7 @@ export default {
       intro: 'Começas num campo enlameado de aldeia. As respostas certas fazem avançar a bola, marcam golos e recuperam-na, e os bons jogos trazem clubes melhores.',
       sections: [
         ['Como se joga uma partida?', `Um jogo tem ${MATCH.questions} perguntas, cada uma com o seu tempo para responder. Com a bola, escolhes a quem passar: cada lado tem o seu tema. Uma resposta certa aproxima a bola da baliza deles e, perto da baliza, é golo. Uma errada, ou o fim do tempo, dá a bola à outra equipa, e aí uma resposta certa recupera-a. Se errares ${MATCH.theirSteps} seguidas enquanto a bola é deles, eles marcam.`],
-        ['As perguntas são sobre futebol?', 'Algumas são, mas a maioria não. São de cultura geral: geografia, história, ciência, arte e música, desporto, natureza e números. Antes de cada passe, escolhes entre dois temas.'],
+        ['As perguntas são sobre futebol?', 'Algumas são, mas a maioria não. São de cultura geral: geografia, história, ciência, arte e música, desporto, natureza e números. Antes de cada passe, escolhes entre dois temas. No menu também podes ficar só com os que quiseres.'],
         ['Como chego a um clube melhor?', `Com estrelas. Uma vitória vale ${STARS.win}, um empate ${STARS.draw} e uma derrota ${STARS.loss}, por isso avanças sempre. Com ${STARS_NEEDED} estrelas, um clube melhor convida-te. Depois de quatro clubes vem a Seleção Nacional e, com ela, a Taça do Planeta.`],
         ['Para que servem as moedas?', 'Para o aspeto do teu jogador: cabelo, chuteiras e festejos dos golos. Nunca ajudam a ganhar.'],
         ['E se eu perder um jogo da taça?', 'Podes repeti-lo, e a tua equipa ajuda-te um pouco mais de cada vez.'],
@@ -132,8 +133,40 @@ export default {
         ['O que se treina?', 'Geografia, história, ciência, arte e música, desporto, natureza e cálculo mental. Também se treina a leitura atenta e o planeamento: o que construir a seguir, ou que tema escolher para um passe.'],
         ['O que acontece depois de uma resposta errada?', 'O jogo mostra a certa e só avança quando quiseres. É uma boa altura para falarem sobre ela, sem relógio a contar.'],
         ['Há um limite de tempo?', `Sim: ${times}. Chega para ler e pensar, mas não para ir procurar a resposta à internet. Quem precisar de mais tempo para ler pode ter o dobro: escolhe-se no menu de cada jogo.`],
-        ['Na sala de aula', 'Os jogos abrem no navegador do computador, do tablet ou do telemóvel, e não é preciso registo. Uma partida de futebol dura cerca de 4 minutos, por isso cabe no fim de uma aula. Depois de abertos uma vez, os jogos também funcionam sem internet.'],
+        ['Na sala de aula', 'Os jogos abrem no navegador do computador, do tablet ou do telemóvel, e não é preciso registo. Uma partida de futebol dura cerca de 4 minutos, por isso cabe no fim de uma aula. Depois de abertos uma vez, os jogos também funcionam sem internet. Há [uma página para professores|teachers], com uma aula de 10 minutos.'],
         ['Para os pais', 'Não há nada para comprar, não há anúncios e os jogadores não podem escrever uns aos outros. A classificação só mostra nomes à sorte. Lê [o que guardamos e o que não guardamos|privacy].'],
+      ],
+    },
+
+    teachers: {
+      slug: 'para-professores/', label: 'Para professores',
+      title: 'Para professores: jogos de cultura geral na sala de aula',
+      description: 'Uma aula de 10 minutos com um jogo de perguntas: ligações por tema, exemplos para cada idade e o que é preciso saber. Grátis, sem registo nem anúncios.',
+      heading: 'Jogos de cultura geral para a sala de aula',
+      intro: 'Uma partida de perguntas sobre o tema da aula, em 10 minutos. É grátis, sem anúncios, e os alunos não precisam de conta.',
+      plan: {
+        title: 'Uma aula em 10 minutos',
+        steps: [
+          ['Antes', 'Escolha um tema mais abaixo e partilhe a ligação com a turma. Com um só computador, abra-a no que está ligado ao projetor.'],
+          ['2 minutos', `Cada aluno escolhe a idade, vê o seu jogador, toca em «${words.football.ready}» e depois em «${words.football.play}». Não há registo: o jogo dá a cada um um nome à sorte.`],
+          ['5 minutos', `Jogam uma partida do ${words.football.title}: ${MATCH.questions} perguntas do tema escolhido, com a resposta certa à vista depois de cada uma. No projetor, a turma vota de braço no ar.`],
+          ['3 minutos', 'Conversam. Cada um conta uma pergunta que errou e qual era a resposta certa.'],
+        ],
+      },
+      links: {
+        title: 'Jogar só com um tema',
+        about: 'Estas ligações abrem o jogo já com o tema escolhido. Para copiar uma, carregue nela com o botão direito do rato ou, num ecrã tátil, deixe lá o dedo.',
+        more: `Para juntar temas, escolha-os no menu de um jogo. O endereço que fica no navegador abre os jogos com esses temas, e é esse que pode partilhar. A escolha fica no dispositivo: «${words.subjects.all}», no menu, volta a juntá-los.`,
+      },
+      ages: { title: 'O que se treina em cada idade', name: band => band.includes(' ou ') ? band.replace(' ou ', ' anos ou ') : `${band} anos`, time: n => `${n} segundos para cada resposta. Por exemplo:` },
+      sections: ([young, others]) => [
+        ['As perguntas seguem o programa?', 'Não. São de cultura geral, e não seguem nenhum manual nem programa. Antes de usar os jogos, veja [100 das perguntas, com as respostas|questions].'],
+        ['Quantas perguntas há?', `De cada tema, mais de ${young} dos 6 aos 9 anos e mais de ${others} em cada um dos níveis seguintes. Quando um aluno já viu todas, voltam ao princípio. As contas são feitas na altura, por isso nunca acabam.`],
+        ['E quem precisa de mais tempo?', 'No menu de cada jogo pode escolher-se o dobro do tempo para responder. O tempo só conta enquanto há uma pergunta por responder.'],
+        ['Que dados dos alunos são guardados?', 'Nenhum que diga quem são. Não há contas nem emails, e os alunos não podem escrever uns aos outros. A classificação só recebe um nome à sorte e os pontos, e é possível sair dela. Leia [a política de privacidade|privacy].'],
+        ['O que é preciso?', 'Um computador, um tablet ou um telemóvel com um navegador atual. Se a rede da escola bloquear sites, basta deixar passar gameofknowledge.pt: sem a classificação, que está noutro endereço, os jogos funcionam na mesma. Depois de abertos uma vez, também funcionam sem internet.'],
+        ['E se vários alunos usarem o mesmo computador?', `O jogo fica guardado no navegador. Para o aluno seguinte, escolha «${words.startOver}» no menu. O nome à sorte e os pontos são do computador, e por isso continuam.`],
+        ['Encontrou um erro ou tem uma ideia?', `Diga-nos ${link(LINKS.report, 'no GitHub')}. Essa página é pública e precisa de conta.`],
       ],
     },
 
@@ -170,7 +203,7 @@ export default {
       heading: 'Política de privacidade',
       intro: '<b>Em poucas palavras: não sabemos quem és.</b> Não há contas, anúncios nem cookies. Para a classificação, o teu dispositivo envia um nome à sorte e os teus pontos. Também contamos as visitas, sem saber quem as fez.',
       sections: [
-        ['O que fica no teu dispositivo', 'A tua vila, a tua carreira de futebol, as faixas etárias que escolheste, se pediste mais tempo para responder, o último idioma que usaste e uma cópia dos jogos para funcionarem sem internet. Fica tudo guardado no teu navegador. Só nos é enviado o que explicamos a seguir.'],
+        ['O que fica no teu dispositivo', 'A tua vila, a tua carreira de futebol, as faixas etárias que escolheste, os temas, se pediste mais tempo para responder, o último idioma que usaste e uma cópia dos jogos para funcionarem sem internet. Fica tudo guardado no teu navegador. Só nos é enviado o que explicamos a seguir.'],
         ['O que vai para a classificação', 'Quando começas um jogo, recebes um nome à sorte, como GuardanapoMaluco. A partir da primeira resposta certa, a classificação guarda esse nome, os teus pontos, quando entraste, quando pontuaste pela última vez e uma chave aleatória que prova que os pontos são teus. Toda a gente pode ver o nome e os pontos. A tua faixa etária e as tuas respostas nunca são enviadas.'],
         ['Sair da classificação', 'Abre a classificação e escolhe «Sair da classificação». O teu nome, os pontos e a chave são apagados de lá, e podes continuar a jogar sem ela.'],
         ['Como contamos as visitas', 'Para sabermos quantas pessoas vêm cá, e de que países, cada visita soma um a alguns totais do dia: o fuso horário do teu dispositivo, que indica o país; se é um telemóvel, um tablet ou um computador; o idioma; a primeira página que abriste; o tipo de sítio de onde vieste, como o Google; e os jogos que abres. Só guardamos os totais. Não guardamos o teu endereço IP nem nada que te distinga das outras pessoas, e não deixamos nada no teu dispositivo para te contar. Uma visita só conta depois de tocares, deslizares ou escreveres. Se o teu navegador pedir aos sites para não te seguirem, não é contada.'],

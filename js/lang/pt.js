@@ -139,6 +139,11 @@ export default {
     heading: 'Tempo para cada resposta',
     note: 'Escolhe o dobro se precisares de mais tempo para ler.',
   },
+  subjects: {
+    heading: 'Temas das perguntas', all: 'Todos',
+    note: 'Vale para todos os jogos, a partir da próxima pergunta.',
+    only: list => `Só há perguntas de ${and(list)}. Podes mudar isto no menu.`,
+  },
   correct: 'Certa', yourAnswer: 'A tua resposta', back: 'Voltar à vila',
   another: 'Outra pergunta', speedUp: 'Acelerar', evolveAgain: 'Melhorar mais', tryAnother: 'Tentar outra pergunta',
 

@@ -51,10 +51,11 @@ function pickLevel(levels, rng) {
 // Picks a question this player has not seen, avoiding the same subject twice in a row.
 // Only the question's id is kept, never its text, so it can be shown in any language.
 // met: ids of questions already seen in another game, used only when there is nothing newer.
-// not: a subject to leave out.
-export function pickQuestion(state, rng = Math.random, { met = [], not = null } = {}) {
+// only: the subjects to choose from. besides: another question offered at the same time, so with a different subject if there is one.
+export function pickQuestion(state, rng = Math.random, { met = [], only = CATEGORIES, besides = null } = {}) {
   const { levels } = BANDS.find(b => b.id === state.band);
-  const cats = CATEGORIES.filter(c => c !== state.lastCat && c !== not);
+  const others = only.filter(c => c !== besides?.cat), open = others.length ? others : only;
+  const newer = open.filter(c => c !== state.lastCat), cats = newer.length ? newer : open;
   const cat = cats[Math.floor(rng() * cats.length)];
   const level = pickLevel(levels, rng);
 
@@ -65,15 +66,16 @@ export function pickQuestion(state, rng = Math.random, { met = [], not = null } 
   }
 
   const seen = new Set(state.seen), elsewhere = new Set(met);
-  const inBand = BANK.filter(q => levels[q.level] && q.cat !== not);
+  const inBand = BANK.filter(q => levels[q.level] && open.includes(q.cat) && q.id !== besides?.id);
   const fresh = inBand.filter(q => !seen.has(q.id));
   let pool = [fresh.filter(q => !elsewhere.has(q.id)), fresh].flatMap(list => [
     list.filter(q => q.cat === cat && q.level === level),
     list.filter(q => q.cat === cat),
     list,
   ]).find(p => p.length);
-  if (!pool) {
-    state.seen = [];
+  if (!pool) { // all of them seen: they start again
+    const again = new Set(inBand.map(q => q.id));
+    state.seen = state.seen.filter(id => !again.has(id));
     pool = inBand.filter(q => q.cat === cat);
   }
   const chosen = pool[Math.floor(rng() * pool.length)];

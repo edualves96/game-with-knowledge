@@ -1,11 +1,12 @@
 import './shell.js';
-import { AGES, BANDS, BUILDINGS, DATABASE, ENEMIES, FINAL_BUILDING, POINTS, RULES } from './config.js';
+import { AGES, BANDS, BUILDINGS, CATEGORIES, DATABASE, ENEMIES, FINAL_BUILDING, POINTS, RULES } from './config.js';
 import * as E from './engine.js';
 import { building, emptyPlot, grove } from './art.js';
 import { Clock, begin, chooseTime, clockRow, left, moreTime, seconds } from './clock.js';
 import { Scene, time } from './scene.js';
 import { LANGUAGES, T } from './i18n.js';
 import { exists, wording } from './questions/index.js';
+import { fromAddress, inAddress, someOnly, subjects, tapSubject } from './subjects.js';
 import { codeFromTown, townFromCode } from './backup.js';
 import { createFootball } from './football/game.js';
 import { CAREER, TOWN as SAVE, arrive, keep } from './arrive.js';
@@ -13,11 +14,12 @@ import { PLAYER, comeBack, leave, newcomer, player, ranking, rightAnswer, send }
 import { $, answerList, closeButton, esc, icon, num, opening, plus } from './ui.js';
 
 const arrival = arrive(); // before anything reads the saves
+fromAddress(location.href);
 const counter = import('./visit.js').catch(() => null); // some ad blockers stop it, and the games must work anyway
 const sheet = $('#sheet');
 const clock = new Clock();
 const scene = new Scene($('#town'), id => game === 'town' && openBuilding(id));
-const football = createFootball({ met: () => state?.seen ?? [], openMenu: () => showFootballMenu() });
+const football = createFootball({ which: () => ({ met: state?.seen, only: subjects() }), openMenu: () => showFootballMenu() });
 
 let state = null;         // the town
 let game = null;          // the one being played, 'town' or 'football'. null on the home page and in the panels opened from it
@@ -273,7 +275,7 @@ function drawPanel() {
 function askFor(action) {
   announce(E.settle(state, Date.now()));
   if (view.mode === 'complete') return; // the city was completed just now
-  const question = E.ask(state, view.id, action, Math.random, football.seen());
+  const question = E.ask(state, view.id, action, Math.random, { met: football.seen(), only: subjects() });
   if (question) {
     view = { id: view.id, mode: 'question', action, question };
     begin(question, Date.now());
@@ -370,6 +372,7 @@ function enter(name, title, begin) {
     begin();
     const given = newcomer();
     if (given) toast(T.player.hello(given));
+    if (someOnly() && !(name === 'football' && football.career.match)) toast(T.subjects.only(subjects().map(cat => T.categories[cat].toLowerCase())));
   };
   if (!document.startViewTransition || document.hidden) return swap();
   const quick = document.documentElement.classList;
@@ -440,6 +443,7 @@ function showMenu(confirming = null) {
     ${yourPoints()}
     <div class="group"><h3>${T.difficulty}</h3><div class="choices">${BANDS.map(b => `<button class="btn" data-reband="${b.id}" aria-pressed="${b.id === state.band}">${T.bands[b.id]}</button>`).join('')}</div>
       ${T.bands[confirming] ? sure(T.changeAgeAsk(T.bands[confirming]), `data-band="${confirming}"`) : ''}</div>
+    ${subjectChoice()}
     ${answerTime(state.band)}
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
     <div class="group"><h3>${T.backup.heading}</h3><div class="row"><button class="btn quiet" data-do="code">${T.backup.get}</button><button class="btn quiet" data-do="enter">${T.backup.have}</button></div></div>
@@ -451,6 +455,9 @@ function showMenu(confirming = null) {
   if (confirming) sheet.querySelector('[data-do="menu"]').focus({ focusVisible: false }); // also scrolls to the question
 }
 
+const isOn = cat => cat === 'all' ? !someOnly() : someOnly() && subjects().includes(cat);
+const subjectChoice = () => `<div class="group"><h3>${T.subjects.heading}</h3><div class="choices">${['all', ...CATEGORIES].map(cat =>
+  `<button class="btn" data-subject="${cat}" aria-pressed="${isOn(cat)}">${cat === 'all' ? T.subjects.all : T.categories[cat]}</button>`).join('')}</div><p class="stakes">${T.subjects.note}</p></div>`;
 const answerTime = band => `<div class="group"><h3>${T.time.heading}</h3><div class="choices">${[false, true].map(more =>
   `<button class="btn" data-time="${more ? 'more' : 'normal'}" aria-pressed="${more === moreTime()}">${T.time.long(seconds(band, more))}</button>`).join('')}</div><p class="stakes">${T.time.note}</p></div>`;
 
@@ -533,6 +540,7 @@ function showFootballMenu(confirming = null) {
     ${yourPoints()}
     <div class="group"><h3>${T.difficulty}</h3><div class="choices">${BANDS.map(b => `<button class="btn" data-recareer="${b.id}" aria-pressed="${b.id === band}">${T.bands[b.id]}</button>`).join('')}</div>
       ${T.bands[confirming] ? sure(W.changeAgeAsk(T.bands[confirming]), `data-career="${confirming}"`) : ''}</div>
+    ${subjectChoice()}
     ${answerTime(band)}
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
     ${installPrompt ? `<div class="group"><button class="btn quiet" data-do="install">${T.install}</button></div>` : ''}
@@ -609,10 +617,16 @@ sheet.addEventListener('click', e => {
   if (e.target === sheet) return sheet.close();
   const button = e.target.closest('button');
   if (!button || button.disabled) return;
-  const { ask, choice, band, reband, career, recareer, time: pace, keep: which } = button.dataset;
+  const { ask, choice, band, reband, career, recareer, subject, time: pace, keep: which } = button.dataset;
   if (ask) return askFor(ask);
   if (choice) return choose(+choice);
   if (which) return keepOne(which);
+  if (subject) {
+    tapSubject(subject);
+    for (const one of sheet.querySelectorAll('[data-subject]')) one.setAttribute('aria-pressed', isOn(one.dataset.subject));
+    history.replaceState(history.state, '', inAddress(location.href, subjects())); // ready to share, and a reload does not bring back the old ones
+    return football.newSubjects();
+  }
   if (pace) {
     chooseTime(pace === 'more');
     for (const one of sheet.querySelectorAll('[data-time]')) one.setAttribute('aria-pressed', one === button);

@@ -12,8 +12,8 @@ import { $, answerList, esc, icon, num, opening, plus } from '../ui.js';
 
 const SAVE = 'tactical-knowledge';
 
-// met: questions already seen in the other games. openMenu: called by the menu button.
-export function createFootball({ met, openMenu }) {
+// which: what questions to draw (js/questions/index.js). openMenu: called by the menu button.
+export function createFootball({ which, openMenu }) {
   const panel = $('#fb-panel'), bar = $('#fb-bar'), clock = new Clock();
   let state = load(), playing = false, pitch = null;
   let screen = null; // club, look, choose, question, verdict, report, invited or cup
@@ -156,7 +156,7 @@ export function createFootball({ met, openMenu }) {
     note = '';
     const phase = F.phase(state);
     if (phase === 'match') {
-      F.prepare(state, Math.random, met());
+      F.prepare(state, Math.random, which());
       const { question } = state.match;
       screen = question ? 'question' : 'choose';
       if (question) begin(question, Date.now());
@@ -192,7 +192,7 @@ export function createFootball({ met, openMenu }) {
     if (left(state.match.question, state.band, Date.now()) <= 0) choice = null;
     const { question } = state.match, steps = F.steps(state), before = { ball: state.match.ball, step: state.match.step }, match = state.match;
     const result = F.answer(state, choice), after = { ball: match.ball, step: match.step };
-    if (state.match) F.prepare(state, Math.random, met()); // saved together, so two open windows never disagree
+    if (state.match) F.prepare(state, Math.random, which()); // saved together, so two open windows never disagree
     save();
     if (result.right) rightAnswer();
     // One more thing worth saying: a shot comes next, or one more miss lets them score.
@@ -262,6 +262,8 @@ export function createFootball({ met, openMenu }) {
       localStorage.removeItem(SAVE);
       state = null;
     },
+    // Other subjects were chosen: the two on offer may have to change.
+    newSubjects() { if (playing && screen === 'choose') go(); },
     // After a change of the save in another tab.
     reload() {
       state = load();

@@ -136,6 +136,11 @@ export default {
     heading: 'Time for each answer',
     note: 'Choose double if you need more time to read.',
   },
+  subjects: {
+    heading: 'Subjects of the questions', all: 'All of them',
+    note: 'This is for all the games, from the next question on.',
+    only: list => `Only questions about ${and(list)}. You can change this in the menu.`,
+  },
   correct: 'Correct', yourAnswer: 'Your answer', back: 'Back to town',
   another: 'Another question', speedUp: 'Speed it up', evolveAgain: 'Evolve again', tryAnother: 'Try another question',
 

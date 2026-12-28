@@ -1,0 +1,34 @@
+/* Isle of Answers. Where everything goes on the screen is in game.css. */
+
+#island-view { position: absolute; inset: 0; width: 100%; height: 100%; }
+.isle { transform-origin: 0 0; transition: transform .6s cubic-bezier(.4, 0, .2, 1); }
+.asleep { opacity: .62; }
+.raised, .shine, .given, .cloth, .me > g { transform-box: fill-box; transform-origin: 50% 100%; }
+.raised { animation: raise .8s cubic-bezier(.3, 1.6, .5, 1); }
+.shine { transform-origin: center; animation: twinkle 1.8s ease-in-out infinite; }
+.ready { animation: beckon 1.4s ease-in-out infinite; }
+.laid { stroke-dasharray: 1; animation: lay .9s ease-out; }
+.given { opacity: 0; animation: given 1.3s ease-out; }
+.boat { animation: bob 3.6s ease-in-out infinite; }
+
+/* The lands as buttons */
+.spots button { position: absolute; border-radius: 40px; background: none; cursor: pointer; }
+.spots button:hover { background: rgba(255, 255, 255, .22); }
+
+#is-bar .goods { display: flex; gap: 12px; }
+.store { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-variant-numeric: tabular-nums; }
+#island .store svg, #island .cargo svg { width: 20px; height: 20px; flex: none; }
+.costs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; }
+.price { display: flex; gap: 10px; }
+#island .btn:disabled { opacity: 1; color: var(--soft); }
+.cargo .btn { display: grid; justify-items: center; gap: 2px; padding-inline: 6px; }
+
+/* So that the island does not jump between one land and another. */
+@media (max-width: 859px) and (min-height: 481px) { #is-panel .body { min-height: 206px; align-content: start; } }
+
+@keyframes raise { from { transform: scaleY(.1); } }
+@keyframes twinkle { 50% { transform: scale(1.18) rotate(8deg); } }
+@keyframes beckon { 50% { opacity: .25; } }
+@keyframes lay { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes given { from { transform: none; opacity: 1; } 65% { opacity: 1; } to { transform: translateY(-230%); opacity: 0; } }
+@keyframes bob { 50% { transform: translateY(3px) rotate(1.5deg); } }

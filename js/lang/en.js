@@ -296,6 +296,18 @@ export default {
     keep: 'Keep my career',
   },
 
+  // Isle of Answers. The rest of its texts is in js/island/words.
+  island: {
+    title: 'Isle of Answers',
+    waiting: n => n ? `You have built <b>${n} ${n === 1 ? 'house' : 'houses'}</b>.` : 'Your first house is waiting.',
+    howOldNote: 'This only sets the questions and the time to answer. Changing it later starts a new island.',
+    menuHow: 'Every land has a subject. A right answer gives you wood, stone or wheat, to make paths and houses. When every land has a house, you sail to a bigger island.',
+    answered: (right, total) => `<b>${right} of ${total}</b> questions right in this game.`,
+    changeAgeAsk: band => `<b>Change to “${band}”?</b> Your houses will be gone for good, and you start on a new island.`,
+    startOverAsk: '<b>Start over?</b> Your houses will be gone for good.',
+    keep: 'Keep my houses',
+  },
+
   // Postcard Trail. The rest of its texts are in js/postcards/words, which only comes with the game.
   postcards: {
     title: 'Postcard Trail',

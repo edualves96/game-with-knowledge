@@ -11,6 +11,7 @@ import { codeFromTown, townFromCode } from './backup.js';
 import { createFootball } from './football/game.js';
 import { TRAIL, loadTrail } from './postcards/save.js';
 import { STREET, loadStreet } from './street/save.js';
+import { ISLAND, loadIsland } from './island/save.js';
 import { CAREER, TOWN as SAVE, arrive, keep } from './arrive.js';
 import { PLAYER, comeBack, leave, newcomer, player, ranking, rightAnswer, send } from './player.js';
 import { $, answerList, closeButton, esc, icon, num, opening, plus } from './ui.js';
@@ -21,8 +22,8 @@ const counter = import('./visit.js').catch(() => null); // some ad blockers stop
 const sheet = $('#sheet');
 const clock = new Clock();
 const scene = new Scene($('#town'), id => game === 'town' && openBuilding(id));
-const football = createFootball({ which: () => ({ met: state?.seen, only: subjects() }), openMenu: () => showGameMenu() });
-let postcards = null, street = null; // loaded when they are first opened, so that the home page stays light
+const football = createFootball({ which: () => ({ met: met('football'), only: subjects() }), openMenu: () => showGameMenu() });
+let postcards = null, street = null, island = null; // loaded when they are first opened, so that the home page stays light
 const openPostcards = async () => {
   const { createPostcards } = await import('./postcards/game.js');
   return postcards ??= createPostcards({ openMenu: () => showGameMenu() });
@@ -31,6 +32,12 @@ const openStreet = async () => {
   const { createStreet } = await import('./street/game.js');
   return street ??= createStreet({ openMenu: () => showGameMenu(), invited });
 };
+const openIsland = async () => {
+  const { createIsland } = await import('./island/game.js');
+  return island ??= createIsland({ which: () => ({ met: met('island'), only: subjects() }), openMenu: () => showGameMenu() });
+};
+// The questions already seen in the other games that use the same ones.
+const met = game => Object.entries({ town: state, football: football.career, island: GAMES.island.saved() }).flatMap(([name, saved]) => name === game ? [] : saved?.seen ?? []);
 
 // An invitation to play with friends, such as #join-482915. The number is handed to the game, and the address becomes the one of the game.
 let invitation = null;
@@ -46,6 +53,7 @@ const GAMES = {
   football: { W: T.football, anySubject: true, saved: () => football.career, get: async () => football },
   postcards: { W: T.postcards, anySubject: false, saved: () => postcards ? postcards.game : loadTrail(), get: openPostcards },
   street: { W: T.street, anySubject: false, saved: () => street ? street.game : loadStreet(), get: openStreet },
+  island: { W: T.island, anySubject: true, saved: () => island ? island.game : loadIsland(), get: openIsland },
 };
 
 let state = null;         // the town
@@ -302,7 +310,7 @@ function drawPanel() {
 function askFor(action) {
   announce(E.settle(state, Date.now()));
   if (view.mode === 'complete') return; // the city was completed just now
-  const question = E.ask(state, view.id, action, Math.random, { met: football.seen(), only: subjects() });
+  const question = E.ask(state, view.id, action, Math.random, { met: met('town'), only: subjects() });
   if (question) {
     view = { id: view.id, mode: 'question', action, question };
     begin(question, Date.now());
@@ -365,6 +373,8 @@ function drawHome() {
   card('postcards', trail, () => T.postcards.waiting(trail.cards.length));
   const shops = GAMES.street.saved();
   card('street', shops, () => T.street.waiting(shops.before + shops.owners.filter(o => o === 0).length));
+  const isle = GAMES.island.saved();
+  card('island', isle, () => T.island.waiting(isle.before + isle.lands.filter(l => l.house).length));
   drawYou();
 }
 function drawYou() {
@@ -383,6 +393,7 @@ function goHome() {
   football.leave();
   postcards?.leave();
   street?.leave();
+  island?.leave();
   delete document.body.dataset.game;
   document.title = page.title;
   $('meta[name="theme-color"]').content = page.sky;
@@ -414,7 +425,7 @@ function enter(name, title, begin) {
 }
 
 // Each game has an address, so the back button of a phone leaves the game and not the site.
-const PLAY = { '#play-town': 'town', '#play-football': 'football', '#play-postcards': 'postcards', '#play-street': 'street' };
+const PLAY = { '#play-town': 'town', '#play-football': 'football', '#play-postcards': 'postcards', '#play-street': 'street', '#play-island': 'island' };
 function route(left) {
   const wanted = PLAY[location.hash];
   if (!wanted) {
@@ -788,10 +799,10 @@ document.addEventListener('visibilitychange', beat);
 // Open in two tabs? Follow whichever one was played last.
 addEventListener('storage', e => {
   if (e.key === PLAYER) { if (!game) drawYou(); return; }
-  const name = { [football.key]: 'football', [TRAIL]: 'postcards', [STREET]: 'street' }[e.key];
+  const name = { [football.key]: 'football', [TRAIL]: 'postcards', [STREET]: 'street', [ISLAND]: 'island' }[e.key];
   if (name) {
     if (sheet.open && game === name) sheet.close();
-    const there = ({ football, postcards, street })[name]?.reload();
+    const there = ({ football, postcards, street, island })[name]?.reload();
     if (game === name && !there) toHome();
     else if (!game) drawHome();
     return;

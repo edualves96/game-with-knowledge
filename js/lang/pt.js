@@ -299,6 +299,18 @@ export default {
     keep: 'Manter a carreira',
   },
 
+  // Ilha dos Saberes. O resto dos textos está em js/island/words.
+  island: {
+    title: 'Ilha dos Saberes',
+    waiting: n => n ? `Já fizeste <b>${n} ${n === 1 ? 'casa' : 'casas'}</b>.` : 'A tua primeira casa está à espera.',
+    howOldNote: 'Só serve para escolher as perguntas e o tempo para responder. Se a mudares mais tarde, começas uma ilha nova.',
+    menuHow: 'Cada terra tem um tema. Uma resposta certa dá-te madeira, pedra ou trigo, para fazeres caminhos e casas. Quando todas as terras tiverem uma casa, embarcas para uma ilha maior.',
+    answered: (right, total) => `Já acertaste em <b>${right} de ${total}</b> perguntas neste jogo.`,
+    changeAgeAsk: band => `<b>Mudar para «${band}»?</b> As tuas casas desaparecem para sempre e começas numa ilha nova.`,
+    startOverAsk: '<b>Começar de novo?</b> As tuas casas desaparecem para sempre.',
+    keep: 'Manter as casas',
+  },
+
   // Rota dos Postais. O resto dos textos está em js/postcards/words, que só se carrega com o jogo.
   postcards: {
     title: 'Rota dos Postais',

@@ -17,7 +17,7 @@ import { inAddress } from '../js/subjects.js';
 
 export const SITE = 'https://gameofknowledge.pt/'; // the old address knows it too: tools/old-address.js
 export const SITES = [en, pt];
-const GAMES = ['town', 'football', 'postcards', 'street']; // each has a page, a card on the home page and a picture in tools/art.js
+const GAMES = ['town', 'football', 'postcards', 'street', 'island']; // each has a page, a card on the home page and a picture in tools/art.js
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 const words = site => LANGUAGES[site.code]; // those of the games
@@ -124,7 +124,7 @@ function head(site, id) {
     `<link rel="apple-touch-icon" href="${to(path, 'icons/apple-touch-icon.png')}">`,
     `<link rel="stylesheet" href="${to(path, 'css/site.css')}">`,
     // The look of the games is not needed to read the page. js/shell.js turns it on.
-    home && ['game', 'football', 'postcards', 'street'].map(f => `<link rel="stylesheet" href="${to(path, `css/${f}.css`)}" media="print" data-games>`),
+    home && ['game', ...GAMES.slice(1)].map(f => `<link rel="stylesheet" href="${to(path, `css/${f}.css`)}" media="print" data-games>`),
     `<script type="module" src="${to(path, home ? 'js/main.js' : 'js/visit.js')}" fetchpriority="low"></script>`,
     `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': facts(site, id) })}</script>`,
   );

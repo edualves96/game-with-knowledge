@@ -8,6 +8,7 @@ import { DAYS } from '../js/postcards/engine.js';
 import { COUNTRIES, LEVELS } from '../js/postcards/facts.js';
 import { THROWS, plots } from '../js/street/engine.js';
 import { MOST, ROUNDS } from '../js/street/together.js';
+import { landsOf } from '../js/island/engine.js';
 import words from '../js/lang/en.js';
 
 const link = (url, text) => `<a href="${url}">${text}</a>`;
@@ -46,6 +47,11 @@ export default {
       facts: 'Days of about 4 minutes. On your own or with friends.',
       picture: 'A round street seen from above, with shops, plots for sale, a die in the middle and three wooden people out for a walk.',
     },
+    island: {
+      name: words.island.title, about: 'Every land of the island has a subject. Get it right, collect wood, stone and wheat, and make paths and houses.',
+      facts: 'Islands of about 5 to 10 minutes.',
+      picture: 'A green island seen from above, with forests, mountains, wheat fields, houses with red roofs and a boat in the harbour.',
+    },
     next: { name: 'Next game', about: 'Still a secret.' },
   },
 
@@ -77,7 +83,7 @@ export default {
       title: 'Free General Knowledge Games Online | Game With Knowledge',
       description: 'Free educational games for ages 6 and up. Build a town, make it in football, travel across Europe or fill a street with shops, all with what you know.',
       heading: 'General knowledge games where what you know takes you further',
-      intro: 'Build a town, make it in football, deliver postcards across Europe or buy shops, one question at a time. Free educational games with no ads, for ages 6 and up.',
+      intro: 'Build a town, make it in football, deliver postcards across Europe, buy shops or fill an island with houses, one question at a time. Free educational games with no ads, for ages 6 and up.',
       picture: 'A town on a green hill, with peg-doll villagers playing football beside it.',
       faq: 'Frequently asked questions',
       questions: [
@@ -86,13 +92,13 @@ export default {
         ['What are the questions like?', 'They go from very easy to really hard. Here are [100 of them, with the answers|questions].'],
         ['Can I change how hard the questions are?', 'Yes, in the menu of each game, by choosing another age. That starts the game from the beginning.'],
         ['How long do I have to answer?', `It depends on the age you chose: ${times}. If you need more time to read, the menu of each game gives you double. When the time runs out, it counts as a wrong answer. The time keeps running if you close the game in the middle of a question, so stop between two.`],
-        ['Can I choose the subjects of the questions?', `Yes, in the menu of Age of Quests and ${words.football.title}: only history, for example, or history and science. It is the same for both and you can change it whenever you like. ${words.postcards.title} is always about geography, and ${words.street.title} is all sums. For homework, there are [links that already open with one subject|teachers].`],
-        ['Do the games share questions?', `Age of Quests and ${words.football.title} use the same ones, but each first gives you those you have not seen in either of them. The ones in ${words.postcards.title} are different: they come from the map. And the sums in ${words.street.title} are made on the spot.`],
+        ['Can I choose the subjects of the questions?', `Yes, in the menu of Age of Quests, ${words.football.title} and ${words.island.title}: only history, for example, or history and science. It is the same for all three and you can change it whenever you like. ${words.postcards.title} is always about geography, and ${words.street.title} is all sums. For homework, there are [links that already open with one subject|teachers].`],
+        ['Do the games share questions?', `Age of Quests, ${words.football.title} and ${words.island.title} use the same ones, but each first gives you those you have not seen in the others. The ones in ${words.postcards.title} are different: they come from the map. And the sums in ${words.street.title} are made on the spot.`],
         ['Can I play with friends?', `In [${words.street.title}|street], yes: up to ${MOST} of you, each on your own device. The other games are for one person.`],
-        ['Can I play on another device?', 'Your town, yes. In the menu of Age of Quests, “Get my code” turns it into a code. On the other device, choose “I have a code” and paste it. Your name and your points, and for now your football career, your passport and your shops, stay on the device where you started.'],
+        ['Can I play on another device?', 'Your town, yes. In the menu of Age of Quests, “Get my code” turns it into a code. On the other device, choose “I have a code” and paste it. Your name and your points, and for now the other games, stay on the device where you started.'],
         ['What are the points for?', `For the ranking, which is the same for all the games. Every right answer is worth ${POINTS} points, whatever your age. They buy nothing and nobody can buy them.`],
         ['Can I choose my name?', 'No. The games pick it at random, so nobody writes their real name or something rude. It never changes, unless you clear your browser data. If someone else already has it, yours gets a number.'],
-        ['Can my town, my career, my passport or my shops disappear?', 'Yes, if you clear your browser data or play in a private window, because they are only saved in this browser. Some browsers also clear sites you have not opened in a while. To keep your town safe, save a copy of its code.'],
+        ['Can what I did in the games disappear?', 'Yes, if you clear your browser data or play in a private window, because it is only saved in this browser. Some browsers also clear sites you have not opened in a while. To keep your town safe, save a copy of its code.'],
         ['Does it work without internet?', 'Yes, once you have opened it with a connection. Only the ranking and the games with friends need one.'],
         ['How do I install it?', 'In your browser menu, choose “Install” or “Add to Home screen”. On an iPhone or iPad, it is under the Share button.'],
         ['I found a mistake in a question. What now?', `Thank you for noticing! Tell us ${link(LINKS.report, 'on GitHub')}. That page is public and needs an account, so if you are a child, ask an adult.`],
@@ -171,21 +177,39 @@ export default {
       ],
     },
 
+    island: {
+      slug: 'general-knowledge-quiz/', label: words.island.title,
+      title: 'Free General Knowledge Quiz Game: Isle of Answers',
+      description: 'A general knowledge quiz where right answers give you wood, stone and wheat to fill an island with houses. Free, online, with no ads, for ages 6 and up.',
+      heading: 'Isle of Answers: a general knowledge quiz that builds an island',
+      intro: 'You arrive at the harbour of an empty island. Every land has a subject, and every right answer helps you make paths and houses, until no land is left without one.',
+      sections: [
+        ['How do I play?', 'Tap a land that a path already reaches and answer a question on its subject. Get it right and the land gives you what it has: wood in the forest, stone in the mountain and wheat in the field. With those you make paths to the lands next to it, and houses on the lands where you got one right.'],
+        ['Which subjects are there?', 'Geography, history, science, art and music, sport and nature, one on each land, and numbers in the harbour. You see the subject before you choose where to go, so you can begin with the ones you know best. But to fill the island you have to get one right on every land.'],
+        ['What is the harbour for?', 'In the harbour, the question is about numbers. Get it right and a boat arrives, and you choose what it brings: wood, stone or wheat. It helps when you are only missing one thing.'],
+        ['What is the star?', 'A shining land, which gives double. It moves after every question.'],
+        ['What if I get one wrong?', 'You lose nothing. You see the right answer and go on, on that land or another. Running out of time is the same.'],
+        ['What happens when the island is full?', `The boat takes you to a bigger island, and what you collected comes with you. The first one has ${landsOf(1)} lands, the second ${landsOf(2)} and the third ${landsOf(3)}. With all three full you have won the game, but you can go on to others.`],
+        ['How long does it take?', 'An island takes about 5 to 10 minutes, and longer if you get some wrong. You can stop between two questions and go on another day.'],
+        ['Can I play with friends?', `Not yet. For now, only in [${words.street.title}|street].`],
+      ],
+    },
+
     learn: {
       slug: 'educational-games/', label: 'Educational games',
       title: 'Free Educational Games Online for Kids and Adults',
       description: 'Free online educational games for ages 6 to 9, 10 to 13, 14 to 17 and adults. Practise geography, history, science, sums and more. No ads, no accounts.',
       heading: 'Free educational games for kids and adults',
-      intro: 'Four games that turn what you know into a town, a football career, a trip across Europe or a street of shops. Choose an age, and the questions change to match.',
+      intro: 'Five games that turn what you know into a town, a football career, a trip across Europe, a street of shops or an island full of houses. Choose an age, and the questions change to match.',
       sections: [
         ['Educational games for ages 6 to 9', 'Short questions in simple words, about animals, the body, colours and countries, and small sums. For example: “How many legs does a spider have?”'],
         ['Educational games for ages 10 to 13', 'Capitals, planets, explorers, instruments and sums that need a little more thought. For example: “Which planet is closest to the Sun?”'],
         ['Educational games for ages 14 to 17', 'Closer to what you study at school, from chemistry to revolutions and great painters. For example: “In which year did the French Revolution begin?”'],
         ['Educational games for adults', 'For anyone who likes a challenge. For example: “Which hormone lowers blood sugar?” You can try [100 questions of every level|questions], with the answers.'],
-        ['What do you practise?', 'Geography, history, science, art and music, sport, nature and mental maths, this one above all in [Sum Street|street]. You also practise reading carefully and planning ahead: what to build next, or which subject to choose for a pass.'],
+        ['What do you practise?', 'Geography, history, science, art and music, sport, nature and mental maths, this one above all in [Sum Street|street]. You also practise reading carefully and planning ahead: what to build next, or which subject to choose for a pass or for the next house.'],
         ['What happens after a wrong answer?', 'The game shows the right one and only moves on when you want it to. It is a good moment to talk about it, with no clock running.'],
         ['Is there a time limit?', `Yes: ${times}. It is enough to read and think, but not to go and look the answer up on the internet. Anyone who needs more time to read can have double: choose it in the menu of each game.`],
-        ['For homework', 'The games open in the browser of a computer, tablet or phone, and there is nothing to sign up for. A football match, a trip in Postcard Trail or a day in Sum Street takes about 4 minutes, so it fits well into homework. Once opened, the games also work without internet. There is [a page for teachers|teachers], with ideas for homework and group work.'],
+        ['For homework', 'The games open in the browser of a computer, tablet or phone, and there is nothing to sign up for. A football match, a trip in Postcard Trail or a day in Sum Street takes about 4 minutes, and an island in Isle of Answers 5 to 10, so they fit well into homework. Once opened, the games also work without internet. There is [a page for teachers|teachers], with ideas for homework and group work.'],
         ['For parents', 'There is nothing to buy, there are no ads and players cannot write to each other. The ranking only shows random names. Only people with the invitation can join a game with friends. Read [what we keep and what we do not|privacy].'],
       ],
     },
@@ -238,7 +262,7 @@ export default {
       intro: 'From easy to hard, for a quiz at home, in class or in the car. Tap a question to see the answer.',
       groups: ['Easy questions for kids, ages 6 to 9', 'Questions for kids, ages 10 to 13', 'Questions for teenagers, ages 14 to 17', 'Hard questions for adults'],
       jump: 'Choose a level', subject: 'General knowledge',
-      more: questions => ['Want more questions?', `These 100 come from Age of Quests and ${words.football.title}, two free games with more than ${questions}, and number puzzles too. There you choose between four answers, and each right one builds a town or moves the ball. See [the games|learn].`],
+      more: questions => ['Want more questions?', `These 100 come from Age of Quests, ${words.football.title} and ${words.island.title}, three free games with more than ${questions}, and number puzzles too. There you choose between four answers, and each right one builds a town, moves the ball or fills an island. See [the games|learn].`],
       play: 'Play with these questions',
     },
 
@@ -264,7 +288,7 @@ export default {
       heading: 'Privacy policy',
       intro: '<b>In short: we do not know who you are.</b> There are no accounts, no ads and no cookies. For the ranking, your device sends a random name and your points. If you play with friends, it also sends your moves, which we delete in less than a day. And we count visits, without knowing who made them.',
       sections: [
-        ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, your shops from Sum Street, your seat in the last game with friends, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
+        ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, your shops from Sum Street, your houses from Isle of Answers, your seat in the last game with friends, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
         ['What goes to the ranking', 'When you start a game you get a random name, such as CrazyNapkin. From your first right answer on, the ranking keeps that name, your points, when you joined, when you last scored, and a random key that proves the points are yours. Everyone can see the name and the points. The ranking never gets your age group or your answers.'],
         ['Leaving the ranking', 'Open the ranking and choose “Leave the ranking”. Your name, points and key are deleted from it, and you can go on playing without it.'],
         ['When you play with friends', 'In Sum Street you can play with whoever has the invitation, which only carries a number. So that you all see the same, we keep the random name of each player, the moves (throwing the die, buying or walking on, getting a sum right or wrong, leaving and coming back), when each player joined and was last there, and a random key that proves which seat is yours. Only the people in that game see the names and the moves. Your age group, the sums you get and the answer you choose are never sent, and nobody can write messages. We delete all of it in less than a day.'],
@@ -273,7 +297,7 @@ export default {
         ['Your town code', 'It holds your town, your age group and which questions you have seen. It has no name or contact details in it, and it only leaves your device if you share it.'],
         ['Where the games live', `The games are hosted on GitHub Pages. When you open them, GitHub receives your IP address, as any website does, and keeps it for security. We cannot see those records. Read ${link(LINKS.host, "GitHub's privacy statement")}.`],
         ['Children', 'The games never ask for a name, email, photo or any other personal detail. They only ask for an age group, to choose how hard the questions are.'],
-        ['Deleting everything', '“Start over”, in the menu of each game, deletes your town, your career, your passport or your shops. To delete your name, your points, the language and the copy of the games too, leave the ranking first and then clear this site’s data in your browser. Without the key, nobody can tell which name in the ranking was yours.'],
+        ['Deleting everything', '“Start over”, in the menu of each game, deletes what you did in that game. To delete your name, your points, the language and the copy of the games too, leave the ranking first and then clear this site’s data in your browser. Without the key, nobody can tell which name in the ranking was yours.'],
         ['Questions', `Write to us ${link(LINKS.report, 'on GitHub')}. That page is public, so leave personal details out. What you write there is covered by GitHub’s own rules.`],
         ['Changes', 'If any of this changes, this page will say so. Last updated: 28 December 2026.'],
       ],

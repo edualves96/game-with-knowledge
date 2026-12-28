@@ -153,13 +153,13 @@ dialog[open] { animation: lift .22s cubic-bezier(.2, .8, .3, 1); }
 #toasts { position: fixed; z-index: 5; inset: auto 0 calc(84px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 8px; pointer-events: none; padding: 0 16px; }
 .toast { background: var(--ink); color: #fff; font-weight: 700; padding: 11px 16px; border-radius: 12px; animation: rise .25s, leave .4s 3.8s forwards; }
 
-/* A game that fills the screen (football, postcards, street): a stage, with a bar on top and a panel below, or beside it on wide screens. */
+/* A game that fills the screen (all but the town): a stage, with a bar on top and a panel below, or beside it on wide screens. */
 .play {
   display: none; position: fixed; inset: 0; justify-items: center;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px;
   padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
 }
-[data-game="football"] #football, [data-game="postcards"] #postcards, [data-game="street"] #street { display: grid; }
+[data-game="football"] #football, [data-game="postcards"] #postcards, [data-game="street"] #street, [data-game="island"] #island { display: grid; }
 .play-stage { position: absolute; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
 .play-bar { container-type: inline-size; position: relative; width: 100%; max-width: 620px; background: var(--panel); border-radius: 12px; padding: 4px 4px 4px 10px; display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 6px; }
 .play-bar svg { display: block; }
@@ -176,9 +176,9 @@ dialog[open] { animation: lift .22s cubic-bezier(.2, .8, .3, 1); }
 .line > .soft { font-size: .92rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .asked { font-weight: 700; }
 /* Messages go over the stage, not over the buttons of the panel. */
-:is([data-game="football"], [data-game="postcards"], [data-game="street"]) #toasts { inset: calc(68px + env(safe-area-inset-top)) 0 auto; }
+[data-game]:not([data-game="town"]) #toasts { inset: calc(68px + env(safe-area-inset-top)) 0 auto; }
 @media (min-width: 860px), (min-width: 560px) and (max-height: 480px) { /* side by side: computers, and phones held sideways */
-  :is([data-game="football"], [data-game="postcards"], [data-game="street"]) #toasts { right: 50%; }
+  [data-game]:not([data-game="town"]) #toasts { right: 50%; }
   .play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; padding-bottom: 8px; }
   .play-bar { grid-area: 1 / 1; }
   .play-free { grid-area: 2 / 1; }
@@ -186,7 +186,7 @@ dialog[open] { animation: lift .22s cubic-bezier(.2, .8, .3, 1); }
 }
 @media (min-width: 860px) {
   .play { grid-template-columns: minmax(0, 1fr) 400px; padding: 14px 24px 14px 14px; }
-  :is([data-game="football"], [data-game="postcards"], [data-game="street"]) #toasts { right: 424px; }
+  [data-game]:not([data-game="town"]) #toasts { right: 424px; }
   .play-panel .body { padding: 20px; gap: 14px; }
 }
 .confetti { display: none; position: absolute; inset: 0; pointer-events: none; }

@@ -8,6 +8,7 @@ import { DAYS } from '../js/postcards/engine.js';
 import { COUNTRIES, LEVELS } from '../js/postcards/facts.js';
 import { THROWS, plots } from '../js/street/engine.js';
 import { MOST, ROUNDS } from '../js/street/together.js';
+import { landsOf } from '../js/island/engine.js';
 import words from '../js/lang/pt.js';
 
 const link = (url, text) => `<a href="${url}">${text}</a>`;
@@ -46,6 +47,11 @@ export default {
       facts: 'Dias de cerca de 4 minutos. Só tu ou com amigos.',
       picture: 'Uma rua redonda vista de cima, com lojas, terrenos à venda, um dado no meio e três bonecos a passear.',
     },
+    island: {
+      name: words.island.title, about: 'Cada terra da ilha tem um tema. Acerta, junta madeira, pedra e trigo, e faz caminhos e casas.',
+      facts: 'Ilhas de cerca de 5 a 10 minutos.',
+      picture: 'Uma ilha verde vista de cima, com florestas, montanhas, campos de trigo, casas de telhado vermelho e um barco no porto.',
+    },
     next: { name: 'Próximo jogo', about: 'Ainda é segredo.' },
   },
 
@@ -77,7 +83,7 @@ export default {
       title: 'Jogos de cultura geral grátis | Joga com o Conhecimento',
       description: 'Jogos educativos online e grátis, a partir dos 6 anos. Constrói uma vila, faz carreira no futebol, viaja pela Europa ou enche uma rua de lojas com o que sabes.',
       heading: 'Jogos de cultura geral em\u00a0que o\u00a0que\u00a0sabes te leva mais longe',
-      intro: 'Constrói uma vila, faz carreira no futebol, entrega postais pela Europa ou compra lojas, uma pergunta de cada vez. Jogos educativos grátis e sem anúncios, a partir dos 6 anos.',
+      intro: 'Constrói uma vila, faz carreira no futebol, entrega postais pela Europa, compra lojas ou enche uma ilha de casas, uma pergunta de cada vez. Jogos educativos grátis e sem anúncios, a partir dos 6 anos.',
       picture: 'Uma vila numa colina verde, com bonecos de madeira a jogar à bola ao lado.',
       faq: 'Perguntas frequentes',
       questions: [
@@ -86,13 +92,13 @@ export default {
         ['Como são as perguntas?', 'Vão das muito fáceis às mesmo difíceis. Vê aqui [100 delas, com as respostas|questions].'],
         ['Posso mudar a dificuldade das perguntas?', 'Sim, no menu de cada jogo, ao escolher outra idade. Nesse caso, esse jogo começa do princípio.'],
         ['Quanto tempo tenho para responder?', `Depende da idade que escolheste: ${times}. Se precisares de mais tempo para ler, o menu de cada jogo dá-te o dobro. Se o tempo acabar, conta como uma resposta errada. O tempo continua a contar se fechares o jogo a meio de uma pergunta, por isso para entre duas.`],
-        ['Posso escolher os temas das perguntas?', `Sim, no menu do Age of Quests e do ${words.football.title}: só história, por exemplo, ou história e ciência. Vale para os dois e podes mudar quando quiseres. A ${words.postcards.title} é sempre sobre geografia, e a ${words.street.title} é só de contas. Para um trabalho de casa, há [ligações que já abrem com um tema|teachers].`],
-        ['As perguntas são as mesmas em todos os jogos?', `O Age of Quests e o ${words.football.title} usam as mesmas, mas cada um dá-te primeiro as que ainda não viste em nenhum dos dois. As da ${words.postcards.title} são outras: vêm do mapa. E as contas da ${words.street.title} são feitas na altura.`],
+        ['Posso escolher os temas das perguntas?', `Sim, no menu do Age of Quests, do ${words.football.title} e da ${words.island.title}: só história, por exemplo, ou história e ciência. Vale para os três e podes mudar quando quiseres. A ${words.postcards.title} é sempre sobre geografia, e a ${words.street.title} é só de contas. Para um trabalho de casa, há [ligações que já abrem com um tema|teachers].`],
+        ['As perguntas são as mesmas em todos os jogos?', `O Age of Quests, o ${words.football.title} e a ${words.island.title} usam as mesmas, mas cada um dá-te primeiro as que ainda não viste nos outros. As da ${words.postcards.title} são outras: vêm do mapa. E as contas da ${words.street.title} são feitas na altura.`],
         ['Posso jogar com amigos?', `Na [${words.street.title}|street], sim: podem ser até ${MOST}, cada um no seu dispositivo. Os outros jogos são para uma pessoa.`],
-        ['Posso jogar noutro dispositivo?', 'A tua vila, sim. No menu do Age of Quests, «Ver o meu código» transforma-a num código. No outro dispositivo, escolhe «Tenho um código» e cola-o. O teu nome, os teus pontos e, para já, a carreira de futebol, o passaporte e as lojas ficam no dispositivo onde começaste.'],
+        ['Posso jogar noutro dispositivo?', 'A tua vila, sim. No menu do Age of Quests, «Ver o meu código» transforma-a num código. No outro dispositivo, escolhe «Tenho um código» e cola-o. O teu nome, os teus pontos e, para já, os outros jogos ficam no dispositivo onde começaste.'],
         ['Para que servem os pontos?', `Para a classificação, que é a mesma em todos os jogos. Cada resposta certa vale ${POINTS} pontos, seja qual for a tua idade. Não compram nada e ninguém os pode comprar.`],
         ['Posso escolher o meu nome?', 'Não. Os jogos escolhem-no à sorte, para ninguém escrever o nome verdadeiro nem palavras feias. Nunca muda, a não ser que apagues os dados do navegador. Se já houver alguém com o mesmo, o teu leva um número.'],
-        ['A minha vila, a minha carreira, o meu passaporte ou as minhas lojas podem desaparecer?', 'Podem, se apagares os dados do navegador ou jogares numa janela privada, porque só estão guardadas neste navegador. Alguns navegadores também apagam os dados de sites que não abres há algum tempo. Para não perderes a vila, guarda uma cópia do código dela.'],
+        ['O que já fiz nos jogos pode desaparecer?', 'Pode, se apagares os dados do navegador ou jogares numa janela privada, porque só está guardado neste navegador. Alguns navegadores também apagam os dados de sites que não abres há algum tempo. Para não perderes a vila, guarda uma cópia do código dela.'],
         ['Funciona sem internet?', 'Sim, depois de o abrires uma vez com ligação. Só a classificação e os jogos com amigos precisam dela.'],
         ['Como o instalo?', 'No menu do navegador, escolhe «Instalar» ou «Adicionar ao ecrã principal». No iPhone e no iPad, está no botão Partilhar.'],
         ['Encontrei um erro numa pergunta. E agora?', `Obrigado por reparares! Diz-nos ${link(LINKS.report, 'no GitHub')}. Essa página é pública e precisa de conta, por isso, se fores criança, pede ajuda a um adulto.`],
@@ -171,21 +177,39 @@ export default {
       ],
     },
 
+    island: {
+      slug: 'quiz-de-cultura-geral/', label: words.island.title,
+      title: 'Quiz de cultura geral grátis: Ilha dos Saberes',
+      description: 'Um quiz de cultura geral em que as respostas certas dão madeira, pedra e trigo para encheres uma ilha de casas. Grátis, online, sem anúncios, desde os 6 anos.',
+      heading: 'Ilha dos Saberes: um quiz de cultura geral para construir uma ilha',
+      intro: 'Chegas ao porto de uma ilha vazia. Cada terra tem um tema, e cada resposta certa ajuda-te a fazer caminhos e casas, até não sobrar nenhuma terra sem casa.',
+      sections: [
+        ['Como se joga?', 'Toca numa terra onde já chegue um caminho e responde a uma pergunta sobre o tema dela. Se acertares, a terra dá-te o que lá há: madeira na floresta, pedra na montanha e trigo no campo. Com isso fazes caminhos para as terras vizinhas e casas nas terras onde já acertaste.'],
+        ['Que temas há?', 'Geografia, história, ciência, arte e música, desporto e natureza, um em cada terra, e números no porto. Vês o tema antes de escolheres para onde ir, por isso podes começar pelos que sabes melhor. Mas para encher a ilha é preciso acertar em todas as terras.'],
+        ['O que se faz no porto?', 'No porto, a pergunta é de números. Se acertares, chega um barco e escolhes o que ele traz: madeira, pedra ou trigo. Serve para quando te falta só uma coisa.'],
+        ['O que é a estrela?', 'Uma terra a brilhar, que dá o dobro. Muda de lugar depois de cada pergunta.'],
+        ['E se eu errar?', 'Não perdes nada. Vês a resposta certa e continuas, naquela terra ou noutra. Se o tempo acabar, é igual.'],
+        ['O que acontece quando a ilha fica cheia?', `O barco leva-te a uma ilha maior, e o que juntaste vai contigo. A primeira tem ${landsOf(1)} terras, a segunda ${landsOf(2)} e a terceira ${landsOf(3)}. Com as três cheias ganhaste o jogo, mas podes continuar noutras.`],
+        ['Quanto tempo demora?', 'Uma ilha leva cerca de 5 a 10 minutos, e mais se fores errando. Podes parar entre duas perguntas e continuar noutro dia.'],
+        ['Dá para jogar com amigos?', `Ainda não. Para já, só na [${words.street.title}|street].`],
+      ],
+    },
+
     learn: {
       slug: 'jogos-educativos/', label: 'Jogos educativos',
       title: 'Jogos educativos online grátis, dos 6 anos aos adultos',
       description: 'Jogos educativos online e grátis para crianças dos 6 aos 9 e dos 10 aos 13 anos, jovens e adultos. Geografia, história, ciência e contas. Sem anúncios.',
       heading: 'Jogos educativos grátis para crianças e adultos',
-      intro: 'Quatro jogos que transformam o que sabes numa vila, numa carreira no futebol, numa viagem pela Europa ou numa rua de lojas. Escolhes a idade, e as perguntas mudam contigo.',
+      intro: 'Cinco jogos que transformam o que sabes numa vila, numa carreira no futebol, numa viagem pela Europa, numa rua de lojas ou numa ilha cheia de casas. Escolhes a idade, e as perguntas mudam contigo.',
       sections: [
         ['Jogos educativos dos 6 aos 9 anos', 'Perguntas curtas e com palavras simples, sobre animais, o corpo, as cores e os países, e contas pequenas. Por exemplo: «Quantas patas tem uma aranha?»'],
         ['Jogos educativos dos 10 aos 13 anos', 'Capitais, planetas, exploradores, instrumentos e contas que pedem um pouco mais de cabeça. Por exemplo: «Que planeta está mais perto do Sol?»'],
         ['Jogos educativos dos 14 aos 17 anos', 'Mais perto do que se estuda na escola, da química às revoluções e aos grandes pintores. Por exemplo: «Em que ano começou a Revolução Francesa?»'],
         ['Jogos educativos para adultos', 'Para quem gosta de um desafio. Por exemplo: «Que hormona baixa o açúcar no sangue?» Podes experimentar [100 perguntas de todos os níveis|questions], com as respostas.'],
-        ['O que se treina?', 'Geografia, história, ciência, arte e música, desporto, natureza e cálculo mental, este sobretudo na [Rua das Contas|street]. Também se treina a leitura atenta e o planeamento: o que construir a seguir, ou que tema escolher para um passe.'],
+        ['O que se treina?', 'Geografia, história, ciência, arte e música, desporto, natureza e cálculo mental, este sobretudo na [Rua das Contas|street]. Também se treina a leitura atenta e o planeamento: o que construir a seguir, ou que tema escolher para um passe ou para a próxima casa.'],
         ['O que acontece depois de uma resposta errada?', 'O jogo mostra a certa e só avança quando quiseres. É uma boa altura para falarem sobre ela, sem relógio a contar.'],
         ['Há um limite de tempo?', `Sim: ${times}. Chega para ler e pensar, mas não para ir procurar a resposta à internet. Quem precisar de mais tempo para ler pode ter o dobro: escolhe-se no menu de cada jogo.`],
-        ['Para trabalhos de casa', 'Os jogos abrem no navegador do computador, do tablet ou do telemóvel, e não é preciso registo. Uma partida de futebol, uma viagem da Rota dos Postais ou um dia da Rua das Contas dura cerca de 4 minutos, por isso cabe bem num trabalho de casa. Depois de abertos uma vez, os jogos também funcionam sem internet. Há [uma página para professores|teachers], com ideias para trabalhos de casa e de grupo.'],
+        ['Para trabalhos de casa', 'Os jogos abrem no navegador do computador, do tablet ou do telemóvel, e não é preciso registo. Uma partida de futebol, uma viagem da Rota dos Postais ou um dia da Rua das Contas dura cerca de 4 minutos, e uma ilha da Ilha dos Saberes entre 5 e 10, por isso cabem bem num trabalho de casa. Depois de abertos uma vez, os jogos também funcionam sem internet. Há [uma página para professores|teachers], com ideias para trabalhos de casa e de grupo.'],
         ['Para os pais', 'Não há nada para comprar, não há anúncios e os jogadores não podem escrever uns aos outros. A classificação só mostra nomes à sorte. Num jogo com amigos só entra quem tiver o convite. Lê [o que guardamos e o que não guardamos|privacy].'],
       ],
     },
@@ -238,7 +262,7 @@ export default {
       intro: 'Das fáceis às difíceis, para um quiz em casa, na escola ou no carro. Toca numa pergunta para veres a resposta.',
       groups: ['Perguntas fáceis para crianças, dos 6 aos 9 anos', 'Perguntas para crianças, dos 10 aos 13 anos', 'Perguntas para jovens, dos 14 aos 17 anos', 'Perguntas difíceis para adultos'],
       jump: 'Escolhe um nível', subject: 'Cultura geral',
-      more: questions => ['Queres mais perguntas?', `Estas 100 vêm do Age of Quests e do ${words.football.title}, dois jogos grátis com mais de ${questions}, e ainda desafios com números. Lá escolhes entre quatro respostas, e cada resposta certa constrói uma vila ou faz avançar a bola. Vê [os jogos|learn].`],
+      more: questions => ['Queres mais perguntas?', `Estas 100 vêm do Age of Quests, do ${words.football.title} e da ${words.island.title}, três jogos grátis com mais de ${questions}, e ainda desafios com números. Lá escolhes entre quatro respostas, e cada resposta certa constrói uma vila, faz avançar a bola ou enche uma ilha. Vê [os jogos|learn].`],
       play: 'Jogar com estas perguntas',
     },
 
@@ -264,7 +288,7 @@ export default {
       heading: 'Política de privacidade',
       intro: '<b>Em poucas palavras: não sabemos quem és.</b> Não há registo, anúncios nem cookies. Para a classificação, o teu dispositivo envia um nome à sorte e os teus pontos. Se jogares com amigos, envia também as tuas jogadas, que apagamos em menos de um dia. E contamos as visitas, sem saber quem as fez.',
       sections: [
-        ['O que fica no teu dispositivo', 'A tua vila, a tua carreira de futebol, o teu passaporte da Rota dos Postais, as tuas lojas da Rua das Contas, o teu lugar no último jogo com amigos, as faixas etárias que escolheste, os temas, se pediste mais tempo para responder, o último idioma que usaste e uma cópia dos jogos para funcionarem sem internet. Fica tudo guardado no teu navegador. Só nos é enviado o que explicamos a seguir.'],
+        ['O que fica no teu dispositivo', 'A tua vila, a tua carreira de futebol, o teu passaporte da Rota dos Postais, as tuas lojas da Rua das Contas, as tuas casas da Ilha dos Saberes, o teu lugar no último jogo com amigos, as faixas etárias que escolheste, os temas, se pediste mais tempo para responder, o último idioma que usaste e uma cópia dos jogos para funcionarem sem internet. Fica tudo guardado no teu navegador. Só nos é enviado o que explicamos a seguir.'],
         ['O que vai para a classificação', 'Quando começas um jogo, recebes um nome à sorte, como GuardanapoMaluco. A partir da primeira resposta certa, a classificação guarda esse nome, os teus pontos, quando entraste, quando pontuaste pela última vez e uma chave aleatória que prova que os pontos são teus. Toda a gente pode ver o nome e os pontos. A classificação nunca recebe a tua faixa etária nem as tuas respostas.'],
         ['Sair da classificação', 'Abre a classificação e escolhe «Sair da classificação». O teu nome, os pontos e a chave são apagados de lá, e podes continuar a jogar sem ela.'],
         ['Quando jogas com amigos', 'Na Rua das Contas podes jogar com quem tiver o convite, que só leva um número. Para todos verem o mesmo, guardamos o nome à sorte de cada um, as jogadas (lançar o dado, comprar ou seguir caminho, acertar ou errar uma conta, sair e voltar), quando cada um entrou e quando lá esteve pela última vez, e uma chave aleatória que prova qual é o teu lugar. Só quem está nesse jogo vê os nomes e as jogadas. A tua faixa etária, as contas que te saem e a resposta que escolhes nunca são enviadas, e ninguém pode escrever mensagens. Apagamos tudo em menos de um dia.'],
@@ -273,7 +297,7 @@ export default {
         ['O código da tua vila', 'Contém a tua vila, a faixa etária e as perguntas que já viste. Não leva nome nem contactos, e só sai do teu dispositivo se o partilhares.'],
         ['Onde estão os jogos', `Os jogos estão alojados no GitHub Pages. Quando os abres, o GitHub recebe o teu endereço IP, como acontece em qualquer site, e guarda-o por segurança. Nós não vemos esses registos. Lê a ${link(LINKS.host, 'declaração de privacidade do GitHub')}.`],
         ['Crianças', 'Os jogos nunca pedem nome, email, fotografia nem outros dados pessoais. Só perguntam a faixa etária, para escolher a dificuldade das perguntas.'],
-        ['Apagar tudo', '«Começar de novo», no menu de cada jogo, apaga a tua vila, a tua carreira, o teu passaporte ou as tuas lojas. Para apagar também o nome, os pontos, o idioma e a cópia dos jogos, sai primeiro da classificação e depois limpa os dados deste site no navegador. Sem a chave, ninguém consegue saber qual era o teu nome na classificação.'],
+        ['Apagar tudo', '«Começar de novo», no menu de cada jogo, apaga o que fizeste nesse jogo. Para apagar também o nome, os pontos, o idioma e a cópia dos jogos, sai primeiro da classificação e depois limpa os dados deste site no navegador. Sem a chave, ninguém consegue saber qual era o teu nome na classificação.'],
         ['Dúvidas', `Escreve-nos ${link(LINKS.report, 'no GitHub')}. Essa página é pública, por isso não deixes lá dados pessoais. O que lá escreveres segue as regras do próprio GitHub.`],
         ['Alterações', 'Se alguma coisa mudar, esta página vai dizê-lo. Última atualização: 28 de dezembro de 2026.'],
       ],

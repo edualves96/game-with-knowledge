@@ -7,6 +7,8 @@ import { mailbox, postie } from '../js/postcards/atlas.js';
 import { COLOUR, PALETTE } from '../js/postcards/facts.js';
 import { CENTRES, LAND, SHAPES } from '../js/postcards/map.js';
 import { at as put, board, die, layout, person } from '../js/street/art.js';
+import { island as wholeIsland } from '../js/island/art.js';
+import { MAPS } from '../js/island/map.js';
 import { IDS } from '../js/engine.js';
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} }); // js/scene.js expects a browser
@@ -70,6 +72,18 @@ function street() {
     `<rect x="${left - 9}" y="${top - 9}" width="${wide + 18}" height="${high + 18}" fill="#95ca6b"/>${board(state, plan)}${put(0, 4, die(4), 1.25)}${people}`);
 }
 
+// The first island, half full and seen from close by.
+function island() {
+  const map = MAPS[0], cats = ['num', 'geo', 'hist', 'nature', 'sci', 'art', 'sport'], homes = [1, 2, 3, 5], flags = [1, 2, 3, 4, 5];
+  const state = {
+    lands: ['harbour', 'wood', 'stone', 'wheat', 'wood', 'stone', 'wheat'].map((kind, i) => ({ kind, cat: cats[i], flag: flags.includes(i), house: homes.includes(i) })),
+    paths: [0, 1, 3, 5, 6, 9], star: 6, island: 1, full: false,
+  };
+  const high = 318, wide = high * 860 / 480, left = 196 - wide / 2, top = 104;
+  const waves = [[-62, 140], [-76, 262], [-40, 370], [420, 142], [446, 270], [396, 372]].map(([x, y]) => `<path d="M${x} ${y}q9 -7 18 0t18 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>`).join('');
+  return picture([left, top, wide, high].map(n => +n.toFixed(1)).join(' '), '--s:0', `<rect x="${+left.toFixed(1)}" y="${top}" width="${+wide.toFixed(1)}" height="${high}" fill="#5fb4dc"/>${waves}<g>${wholeIsland(state, map, { cat: i => cats[i] })}</g>${put(148, 376, person(0))}`);
+}
+
 // The top of the home page: the town at one end of the field, and a kickabout at the other.
 // Its ground is the colour of the meadow under it, --meadow in css/site.css.
 // What moves is a few small pieces on top of the picture, which the browser can slide and turn
@@ -108,4 +122,4 @@ function home() {
 // The sea at the bottom of every page, as a tile.
 const waves = () => '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 240 60"><path d="M14 12q9-7 18 0t18 0M130 26q9-7 18 0t18 0M62 46q9-7 18 0t18 0M196 50q7-6 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/></svg>\n';
 
-export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/postcards.svg': postcards(), 'art/street.svg': street(), 'art/waves.svg': waves() });
+export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/postcards.svg': postcards(), 'art/street.svg': street(), 'art/island.svg': island(), 'art/waves.svg': waves() });

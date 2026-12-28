@@ -3,7 +3,7 @@
 // While you work on the game at http://localhost, this steps aside, so every reload shows your changes.
 
 /* Written by "npm run release". Do not edit by hand. */
-const RELEASE = '0c63102aac3142da';
+const RELEASE = 'dadfa991c3413fc0';
 const FILES = {
   './': 'a09911aad137da8e',
   'city-building-game/': 'a7c73e94bd8fe4d4',
@@ -32,7 +32,7 @@ const FILES = {
   'art/waves.svg': 'e3e9858f58f85420',
   'css/football.css': '287273b110b47c35',
   'css/game.css': '47edf376e5202612',
-  'css/postcards.css': '6473837434e7cb4b',
+  'css/postcards.css': '2112ad7a61172b2e',
   'css/site.css': '0bd57d0368c0249c',
   'icons/apple-touch-icon.png': '24a23d90581cbe0c',
   'icons/football.svg': '2fd85d13cbc11683',

@@ -22,7 +22,7 @@
 .sign text { font-size: 15px; font-weight: 800; fill: var(--ink); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(255, 255, 255, .92); stroke-width: 4px; stroke-linejoin: round; }
 .sign:not([data-pick]) { pointer-events: none; }
 .sign .pin { fill: var(--ink); stroke: #fff; stroke-width: 2; }
-.sign .pin + text { fill: #fff; stroke: none; font-size: 16px; }
+.sign .pin + text { fill: #fff; stroke: none; font-size: 16px; dominant-baseline: auto; } /* y is where the letter stands: half its height below the middle of the round part */
 .sign .lead { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .sign rect { fill: #fff; stroke: #c96f00; stroke-width: 2; }
 .sign.button text { stroke: none; }

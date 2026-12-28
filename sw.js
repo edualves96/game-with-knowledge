@@ -3,21 +3,21 @@
 // While you work on the game at http://localhost, this steps aside, so every reload shows your changes.
 
 /* Written by "npm run release". Do not edit by hand. */
-const RELEASE = 'e7232635ee72ce84';
+const RELEASE = 'ec749e8686afd0c0';
 const FILES = {
-  './': '404afb3d5016f0c8',
+  './': '43544f2cedd2309a',
   'city-building-game/': '3a93e1a831d0f14c',
   'football-game/': '522ce19b57fe0638',
-  'educational-games/': 'b675a5d4f7057bdd',
-  'for-teachers/': 'cb4ec4e79375a944',
+  'educational-games/': '9d5422b2437b7e1c',
+  'for-teachers/': '8439a4adae9a4dc4',
   'general-knowledge-questions/': '6e80315150e9391f',
   'about/': '7f142571e1507984',
   'privacy/': 'ab951249d8fd8460',
-  'pt/': '00abec79cdffd0d6',
+  'pt/': '207fe431e16eb8ea',
   'pt/jogo-de-construir-cidades/': '2c59215af0a4db35',
   'pt/jogo-de-futebol/': '4dd3960ace226caa',
-  'pt/jogos-educativos/': 'b1f6177b80115034',
-  'pt/para-professores/': 'a9a9dc954457d1a0',
+  'pt/jogos-educativos/': '419567fa4b71a7f7',
+  'pt/para-professores/': '4c7f4aa2c6ef358a',
   'pt/perguntas-de-cultura-geral/': 'fb1424404a292207',
   'pt/sobre-nos/': 'f65ae8106869cc18',
   'pt/privacidade/': 'e32d7e879ed5f7df',
@@ -29,7 +29,7 @@ const FILES = {
   'art/waves.svg': 'e3e9858f58f85420',
   'css/football.css': '2e9433c0901c331d',
   'css/game.css': 'af8d510a3b20f5c4',
-  'css/site.css': '388cd13add82be70',
+  'css/site.css': '787098c2572bc8d6',
   'icons/apple-touch-icon.png': '24a23d90581cbe0c',
   'icons/football.svg': '2fd85d13cbc11683',
   'icons/icon-192.png': '55e17dd01157a2ba',

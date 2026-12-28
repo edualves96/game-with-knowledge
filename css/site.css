@@ -124,8 +124,9 @@ details p { padding: 0 16px 16px; max-width: 68ch; }
 .text p { max-width: 68ch; margin-top: 6px; }
 #site .text h2 { font-size: 1.35rem; }
 .plan { list-style: none; padding: 0; margin-top: 14px; display: grid; gap: 12px; }
+.meadow section + section { margin-top: 32px; }
 .plan li { background: var(--panel); border-radius: 16px; padding: 14px 18px 16px; display: grid; gap: 2px; align-content: start; }
-.plan b { font-size: 1.25rem; letter-spacing: -.01em; }
+.plan b { font-size: 1.2rem; line-height: 1.25; letter-spacing: -.01em; }
 .block { padding-bottom: 44px; }
 .block > p { max-width: 68ch; margin-top: 8px; }
 .lessons { list-style: none; padding: 0; margin-block: 16px; display: grid; gap: 10px; }

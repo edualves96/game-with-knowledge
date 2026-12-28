@@ -238,15 +238,15 @@ const SUMS = [['add', [7, 5]], ['area', [8, 6]], ['triangle', [50, 60]], ['trave
 const example = (site, i, cat) => cat === 'num' ? words(site).numbers[SUMS[i][0]](...SUMS[i][1]) : linesOf(site.code, i + 1, cat)[PICKS[i][cat][1]].q;
 
 function teachers(site, path) {
-  const page = site.pages.teachers, { plan, links, ages } = page, names = words(site).categories;
+  const page = site.pages.teachers, { plans, links, ages } = page, names = words(site).categories;
   const least = [1, 2].map(level => Math.min(...CATEGORIES.filter(c => c !== 'num').map(c => linesOf('en', level, c).length)));
   const open = (cat, game) => `<a class="btn" href="${to(path, site.path)}${new URL(inAddress(SITE, [cat])).search}#play-${game}">${site.games[game].name}<span class="unseen">, ${names[cat]}</span></a>`;
   return `<main id="content">
   <div class="sky short"><h1>${page.heading}</h1><p>${page.intro}</p></div>
-  <section class="meadow" aria-labelledby="plan-title"><div class="wide">
-    <h2 id="plan-title">${plan.title}</h2>
-    <ol class="plan">${plan.steps.map(([when, what]) => `<li><b>${when}</b> <span>${what}</span></li>`).join('')}</ol>
-  </div></section>
+  <div class="meadow"><div class="wide">
+    ${plans.map(([title, steps]) => `<section><h2>${title}</h2>
+      <ol class="plan">${steps.map(([name, what]) => `<li><b>${name}</b> <span>${what}</span></li>`).join('')}</ol></section>`).join('\n    ')}
+  </div></div>
   <div class="beach"><div class="wide">
     <section class="block" id="subjects"><h2>${links.title}</h2><p>${links.about}</p>
       <ul class="lessons">${CATEGORIES.map(cat => `<li><b>${names[cat]}</b>${open(cat, 'football')}${open(cat, 'town')}</li>`).join('\n      ')}</ul>

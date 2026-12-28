@@ -3,10 +3,10 @@
 // Every device follows the same moves with these rules, so they all see the same street. A move out of turn changes nothing.
 // Ages are never told: each device makes its own sums, and only says whether the answer was right.
 
-import { SHOPS } from './engine.js';
+import { FEE, SHOPS } from './engine.js';
 import { sum } from './sums.js';
 
-export const RULES = 1; // goes up whenever the same moves would give another game. Devices with different rules do not play together
+export const RULES = 2; // goes up whenever the same moves would give another game. Devices with different rules do not play together
 export const ROUNDS = 8, MOST = 4;
 // The moves. "away", "back" and "playFor" (100 + the seat) are the same in every game played together (js/together/room.js).
 export const DO = { roll: 1, pass: 2, right: 3, wrong: 4, bonus: 5, away: 90, back: 91, playFor: 100 };
@@ -48,6 +48,9 @@ export function begin(seats, luck) {
   };
 }
 
+// What a wrong answer costs whoever is playing: only in someone else's shop, for its owner, and never more than they have.
+export const feeOf = g => g.spot?.what === 'help' ? Math.min(g.coins[playing(g)], Math.round(g.prices[g.spot.plot] * FEE)) : 0;
+
 export const playing = g => g.over ? null : g.order[g.turn % g.order.length];
 export const shopsOf = (g, seat) => g.owners.filter(o => o === seat).length;
 export const mayHelp = (g, seat) => !g.over && !g.helped.includes(seat); // for the small sums: one in each turn
@@ -58,10 +61,12 @@ function roll(g, who, rng) {
   g.spot = { die, from, plot, what, pay: what === 'buy' ? g.prices[plot] : what === 'serve' ? Math.round(g.prices[plot] * SALE) : TIP };
 }
 
-// The end of a turn. done: whether whoever was playing got it right. Whoever has the shop where they stopped gets a visit either way.
-function finish(g, who, done) {
-  const { plot, what, pay } = g.spot, owner = g.owners[plot], told = { who, plot, what, done, got: 0, visit: 0, owner };
-  if (what === 'help') { told.visit = VISIT; g.coins[owner] += VISIT; }
+// The end of a turn. done: whether whoever was playing got it right. wrong: whether they tried and missed. Whoever is away pays nothing.
+// Whoever has the shop where they stopped gets coins either way: the fee of a wrong answer, or something for the visit.
+function finish(g, who, done, wrong = false) {
+  const { plot, what, pay } = g.spot, owner = g.owners[plot], told = { who, plot, what, done, got: 0, visit: 0, fee: 0, owner };
+  if (what === 'help' && wrong) { told.fee = feeOf(g); g.coins[who] -= told.fee; g.coins[owner] += told.fee; }
+  else if (what === 'help') { told.visit = VISIT; g.coins[owner] += VISIT; }
   if (done && what === 'buy') { g.owners[plot] = who; g.coins[who] -= pay; }
   else if (done) { told.got = pay; g.coins[who] += pay; }
   g.spot = null;
@@ -77,7 +82,7 @@ export function follow(g, { seat, what, luck }) {
   const seen = [], tell = (kind, more) => seen.push({ kind, ...more, game: structuredClone(g) }), rng = lucky(luck), turn = playing(g);
   const throwFor = who => { roll(g, who, rng); tell('roll', { who }); };
   const end = (who, done, how) => {
-    tell('done', { ...finish(g, who, done), how });
+    tell('done', { ...finish(g, who, done, how === 'sum' && !done), how });
     if (playing(g) === g.ana && g.ana !== null) { // nobody waits for Ana: her turn comes along with the one before
       throwFor(g.ana);
       tell('done', { ...finish(g, g.ana, g.spot.what === 'buy' ? rng() < ANA : true), how: 'ana' });

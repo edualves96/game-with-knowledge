@@ -5,7 +5,7 @@ import { COLOURS } from './art.js';
 import { TABLE } from './save.js';
 import { pieces } from './sheet.js';
 import { exists, makeSum, steps } from './sums.js';
-import { BONUS, DO, MOST, ROUNDS, RULES, VISIT, begin as deal, follow, mayHelp, playing, quickSum, ranking, shopsOf } from './together.js';
+import { BONUS, DO, MOST, ROUNDS, RULES, VISIT, begin as deal, feeOf, follow, mayHelp, playing, quickSum, ranking, shopsOf } from './together.js';
 import { Clock, begin, clockRow, holdTaps, left } from '../clock.js';
 import { T } from '../i18n.js';
 import { rightAnswer } from '../player.js';
@@ -33,7 +33,7 @@ export function createFriends({ W, stage, band, back }) {
   let now = null, news = [];                  // the game as it is on the screen, and what is still to be shown
   let names = {}, me = null;
   let screen = null;                          // coming, code, failed, waiting, ready, rolling, offer, question, verdict, sending, away, watch or end
-  let last = null;                            // your answer: { question, choice, result, spot, shops }
+  let last = null;                            // your answer: { question, choice, result, fee, spot, shops }
   let extra = null;                           // the small sum while you wait: { question } and then { choice, turn, at }
   let sending = false, trouble = false, busy = false, touched = 0, minder = 0, seated = [], host = null, returned = false;
 
@@ -87,7 +87,7 @@ export function createFriends({ W, stage, band, back }) {
       const { die, plot, what, pay } = now.spot, id = shopAt(plot), owner = now.owners[plot];
       const [heads, about] = {
         buy: () => [W.forSaleNow(die, id), F.offer(pay, VISIT)], build: () => [W.forSaleNow(die, id), W.tooDear(now.prices[plot], now.coins[me], pay)],
-        serve: () => [W.arrived(die, id, 0), W.serve(pay)], help: () => [F.arrived(die, id, name(owner)), F.help(pay, VISIT, name(owner))],
+        serve: () => [W.arrived(die, id, 0), W.serve(pay)], help: () => [F.arrived(die, id, name(owner)), F.help(pay, VISIT, feeOf(now), name(owner))],
       }[what]();
       return `${title(heads)}<p>${about}</p>
         <button class="btn" data-st="ask">${{ buy: W.buy, serve: W.serveNow }[what] ?? W.helpNow}</button>${what === 'buy' ? `<button class="btn quiet" data-st="pass">${W.pass}</button>` : ''}`;
@@ -96,12 +96,12 @@ export function createFriends({ W, stage, band, back }) {
     question() {
       const { question } = room.notes, { plot, what, pay } = now.spot;
       return `${clockRow()}<h2 id="st-title">${wording(question, shopAt(plot))}</h2>${answers(question)}
-        <p class="stakes">${what === 'buy' ? W.stakesBuy(shopAt(plot)) : W.stakes(pay)}</p>`;
+        <p class="stakes">${what === 'buy' ? W.stakesBuy(shopAt(plot)) : W.stakes(pay, feeOf(now), F.payee(name(now.owners[plot])))}</p>`;
     },
 
     verdict() {
-      const { question, choice, result, spot: { plot, what, pay } } = last, id = shopAt(plot);
-      const said = result.right ? (what === 'buy' ? W.bought(id) : W.earned(pay)) : what === 'buy' ? W.stillForSale(id) : '';
+      const { question, choice, result, fee, shops, spot: { plot, what, pay } } = last, id = shopAt(plot);
+      const said = result.right ? (what === 'buy' ? W.bought(id) : W.earned(pay)) : what === 'buy' ? W.stillForSale(id) : fee ? W.feePaid(fee, F.payee(name(shops[plot]))) : '';
       return `<p class="asked" id="st-title">${wording(question, id)}</p>${answers(question, choice, result)}
         <p class="verdict ${result.right ? 'good' : 'bad'}" role="status">${opening(choice, result)}${said}${plus(result)}</p>
         ${result.right ? '' : `<div class="working"><p>${W.steps}</p>${steps(question, format).map(line => `<b>${line}</b>`).join('')}</div>`}
@@ -134,8 +134,8 @@ export function createFriends({ W, stage, band, back }) {
     waiting: () => ({ scene: 'waiting', people: room.view.seats.map(s => s.seat), seats: MOST }),
     question: () => ({ scene: 'shop', state: now, who: me, ...now.spot }),
     verdict() {
-      const { result, spot, shops } = last, won = result.right && spot.what === 'buy';
-      return { scene: 'shop', state: { ...now, owners: won ? shops.map((o, i) => i === spot.plot ? me : o) : shops }, who: me, plot: spot.plot, what: spot.what, won, got: result.right && !won ? spot.pay : 0 };
+      const { result, fee, spot, shops } = last, won = result.right && spot.what === 'buy';
+      return { scene: 'shop', state: { ...now, owners: won ? shops.map((o, i) => i === spot.plot ? me : o) : shops }, who: me, plot: spot.plot, what: spot.what, won, got: result.right && !won ? spot.pay : 0, paid: fee };
     },
     end: () => { const [{ seat }] = ranking(now); return { scene: 'evening', state: now, who: seat, party: true, friends: now.order.filter(other => other !== seat) }; },
   };
@@ -342,9 +342,10 @@ export function createFriends({ W, stage, band, back }) {
     if (view) look(view);
     small();
   }
+  const payee = owner => owner === me ? null : F.payee(name(owner));
   function doing() {
     const { plot, what, pay } = now.spot, who = playing(now);
-    return [who === now.ana ? F.turn(null) : F.sum(name(who)), what === 'buy' ? F.ifBuys(shopAt(plot)) : F.ifEarns(pay)];
+    return [who === now.ana ? F.turn(null) : F.sum(name(who)), what === 'buy' ? F.ifBuys(shopAt(plot)) : F.ifEarns(pay, who === now.ana ? 0 : feeOf(now), payee(now.owners[plot]))];
   }
 
   async function tell(event) {
@@ -361,10 +362,10 @@ export function createFriends({ W, stage, band, back }) {
       if (there && !mine && screen === 'watch' && who !== game.ana && !game.away.includes(who)) watch(...doing(), null);
       return;
     }
-    const { plot, what, how, done: right, got, visit, owner } = event, id = shopAt(plot);
+    const { plot, what, how, done: right, got, visit, fee, owner } = event, id = shopAt(plot);
     if (mine && how !== 'auto') return; // you have already seen it
     const heads = right ? (what === 'buy' ? F.bought(name(who), id) : F.earned(name(who), got)) : how === 'pass' || how === 'ana' || how === 'auto' ? F.passed(name(who)) : F.missed(name(who));
-    watch(heads, visit && owner === me ? F.visit(id, visit) : '', street({ ...game, spot: before.spot }, { fresh: right && what === 'buy' ? plot : null }));
+    watch(heads, fee ? F.paid(fee, payee(owner)) : visit && owner === me ? F.visit(id, visit) : '', street({ ...game, spot: before.spot }, { fresh: right && what === 'buy' ? plot : null }));
     await wait(calm() ? READ * 1.3 : READ);
   }
 
@@ -421,7 +422,7 @@ export function createFriends({ W, stage, band, back }) {
     const { question } = room.notes, { spot } = now;
     if (left(question, band(), Date.now()) <= 0) choice = null;
     const result = { right: choice === question.right, correct: question.right };
-    last = { question, choice, result, spot, shops: [...now.owners] };
+    last = { question, choice, result, fee: result.right ? 0 : feeOf(now), spot, shops: [...now.owners] };
     const missed = room.notes.missed ?? [], { kind, args } = question, sent = { turn: g.turn, what: result.right ? DO.right : DO.wrong };
     room.keep({ ...room.notes, sent, question: null, missed: result.right || missed.some(m => m.kind === kind && String(m.args) === String(args)) ? missed : [...missed, { kind, args }] });
     if (result.right) rightAnswer();

@@ -84,6 +84,26 @@ test('the game plays for whoever left, until they are back', () => {
   assert.deepEqual(g.away, []);
 });
 
+test('a wrong answer in someone else’s shop pays its owner a fee, and only there', () => {
+  const at = (owner, coins, what) => { // the first player stops at a shop of 12 coins
+    const g = G.begin([0, 1, 2], 77), [me, friend] = g.order;
+    g.prices.fill(12);
+    g.owners.fill(owner === 'friend' ? friend : owner === 'me' ? me : null);
+    g.coins[me] = coins;
+    G.follow(g, { seat: me, what: DO.roll, luck: 9 });
+    const fee = G.feeOf(g), [told] = G.follow(g, what === 'auto' ? { seat: friend, what: DO.playFor + me, luck: 1 } : { seat: me, what, luck: 9 });
+    return { fee, told, mine: g.coins[me] - coins, theirs: g.coins[friend] - 20 };
+  };
+  const wrong = at('friend', 20, DO.wrong);
+  assert.deepEqual([wrong.fee, wrong.told.fee, wrong.told.visit, wrong.mine, wrong.theirs], [3, 3, 0, -3, 3]);
+  const right = at('friend', 20, DO.right);
+  assert.deepEqual([right.told.fee, right.told.visit, right.mine, right.theirs], [0, G.VISIT, 5, G.VISIT]);
+  const poor = at('friend', 1, DO.wrong);
+  assert.deepEqual([poor.fee, poor.mine, poor.theirs], [1, -1, 1], 'never more than they have');
+  assert.equal(at('friend', 20, 'auto').told.fee, 0, 'whoever is away pays nothing');
+  for (const owner of ['me', null]) { const { fee, told, mine } = at(owner, 20, DO.wrong); assert.deepEqual([fee, told.fee, mine], [0, 0, 0]); }
+});
+
 test('whoever has the most shops wins, then the coins decide, and then it is a draw', () => {
   const g = G.begin([0, 1, 2], 5);
   g.owners.fill(null);
@@ -117,6 +137,13 @@ test('the texts say who did what, in both languages', () => {
   assert.equal(p.bought(null, 'bakery'), 'A Ana ficou com a padaria!');
   assert.equal(plain(p.arrived(3, 'bakery', 'PinguimVeloz')), 'Saiu 3! Chegaste à padaria de PinguimVeloz');
   assert.equal(plain(p.visit('cafe', 2)), 'A visita ao teu café deu-te 2 moedas.');
+  assert.equal(plain(p.help(5, 2, 4, 'PinguimVeloz')), 'Há fila na caixa. Se acertares na conta, ganhas 5 moedas e PinguimVeloz ganha 2. Se errares, pagas 4 moedas a PinguimVeloz.');
+  assert.match(plain(p.help(5, 2, 1, null)), /e a Ana ganha 2\. Se errares, pagas 1 moeda à Ana\.$/);
+  assert.match(p.help(5, 2, 0, null), /não perdes nada\.$/);
+  assert.equal(plain(p.ifEarns(5, 3, null)), 'Se acertar, ganha 5 moedas. Se errar, paga-te 3 moedas.');
+  assert.equal(plain(p.paid(3, p.payee(null))), 'Pagou 3 moedas à Ana.');
+  assert.equal(plain(e.ifEarns(5, 3, null)), 'If it is right, they earn 5 coins. If not, they pay you 3 coins.');
+  assert.equal(plain(e.ifEarns(5, 0, 'Ana')), 'If it is right, they earn 5 coins.');
   assert.equal(p.wants(['A']), 'A quer jogar outra vez.');
   assert.equal(p.wants(['A', 'B']), 'A e B querem jogar outra vez.');
   assert.equal(p.invite(1), 'Convida mais um amigo');

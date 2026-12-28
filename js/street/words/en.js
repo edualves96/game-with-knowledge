@@ -33,6 +33,7 @@ const people = ['You', 'Ana', 'Rui'], person = who => people[who];
 const share = { 2: 'half', 3: 'a third', 4: 'a quarter', 5: 'a fifth', 6: 'a sixth', 8: 'an eighth' };
 const streets = ['Sum Street', 'Small Change Lane', 'Times Table Avenue', 'Big Number Square'];
 const street = n => `${streets[(n - 1) % 4]}${n > 4 ? ` ${Math.ceil(n / 4)}` : ''}`;
+const lose = (fee, payee) => fee ? `you pay ${payee} ${coins(fee)}` : 'you lose nothing';
 const shopsOf = n => n === 1 ? '1 shop' : `${n} shops`;
 
 export default {
@@ -57,16 +58,18 @@ export default {
   arrived: (n, id, owner) => `It is a ${n}! You are at ${owner ? `${person(owner)}’s` : 'your'} ${name(id)}`,
   offer: price => `It costs ${coins(price)}. When Ana and Rui go shopping there, they will pay you.`,
   tooDear: (price, have, tip) => `It costs ${coins(price)} and you ${have ? `only have ${number(have)}` : 'have none'}. Help the builders with a sum and you get a tip of ${coins(tip)}.`,
-  help: tip => `There is a queue at the till. Do the sum and you get a tip of ${coins(tip)}.`,
-  works: tip => `There is building work at this shop. Help with a sum and you get a tip of ${coins(tip)}.`,
+  payee: who => people[who],
+  help: (tip, fee, payee) => `There is a queue at the till. Get the sum right and you get a tip of ${coins(tip)}. Get it wrong and ${lose(fee, payee)}.`,
+  works: (tip, fee, payee) => `There is building work at this shop. Get the sum right and you get a tip of ${coins(tip)}. Get it wrong and ${lose(fee, payee)}.`,
   serve: sale => `Customers are waiting. Do the sum and you earn ${coins(sale)}.`,
   buy: 'Buy it', pass: 'Walk on', helpNow: 'Help', serveNow: 'Serve them',
 
   fromBefore: 'You missed this one on another day.',
   stakesBuy: id => `Get it right and ${the(id)} is yours. Get it wrong and it stays for sale.`,
-  stakes: n => `Get it right and you earn ${coins(n)}. Get it wrong and you lose nothing.`,
+  stakes: (n, fee, payee) => `Get it right and you earn ${coins(n)}. Get it wrong and ${lose(fee, payee)}.`,
   bought: id => `Right! ${The(id)} is yours.`,
   earned: n => `Right! You earned ${coins(n)}.`,
+  feePaid: (n, payee) => `You paid ${payee} ${coins(n)}.`,
   steps: 'This is how it goes:',
   stillForSale: id => `${The(id)} is still for sale.`,
   paid: (who, id, n) => `${person(who)} went to your ${name(id)} and paid ${coins(n)}.`,
@@ -77,6 +80,7 @@ export default {
   report: {
     title: n => `End of day ${n}`,
     earned: (all, sales) => !all ? 'You earned no coins today. There will be more customers tomorrow.' : `Today you earned <b>${coins(all)}</b>${!sales ? '' : sales === all ? ', all from your shops' : `, ${number(sales)} of them from your shops`}.`,
+    fees: n => `You paid ${coins(n)} for wrong answers in the neighbours’ shops.`,
     record: 'That was your best day!',
     learn: 'Sums to practise',
     back: 'They will come back from tomorrow on.',
@@ -124,16 +128,19 @@ export default {
     yours: 'It is your turn',
     offer: (price, visit) => `It costs ${coins(price)}. Every time someone stops there, you earn ${coins(visit)}.`,
     arrived: (n, id, who) => `It is a ${n}! You are at ${who ?? 'Ana'}’s ${name(id)}`,
-    help: (tip, visit, who) => `There is a queue at the till. Do the sum and you earn ${coins(tip)}. ${who ?? 'Ana'} earns ${number(visit)} from your visit.`,
+    payee: who => who ?? 'Ana',
+    help: (tip, visit, fee, who) => `There is a queue at the till. Get the sum right and you earn ${coins(tip)}, and ${who ?? 'Ana'} earns ${number(visit)}. Get it wrong and ${lose(fee, who ?? 'Ana')}.`,
 
     turn: who => `It is ${who ?? 'Ana'}’s turn`,
     rolled: n => `It is a ${n}!`,
     sum: who => `${who} is doing a sum`,
     ifBuys: id => `If it is right, ${the(id)} is theirs.`,
-    ifEarns: n => `If it is right, they earn ${coins(n)}.`,
+    // payee: nothing if it is you who gets the coins.
+    ifEarns: (n, fee, payee) => `If it is right, they earn ${coins(n)}.${fee ? ` If not, they pay ${payee ?? 'you'} ${coins(fee)}.` : ''}`,
     bought: (who, id) => `${who ?? 'Ana'} got ${the(id)}!`,
     earned: (who, n) => `${who ? `${who} got it right and` : 'Ana'} earned ${coins(n)}.`,
     missed: who => `${who} did not get it this time.`,
+    paid: (n, payee) => `They paid ${payee ?? 'you'} ${coins(n)}.`,
     passed: who => `${who ?? 'Ana'} walked on.`,
     visit: (id, n) => `The visit to your ${name(id)} earned you ${coins(n)}.`,
     gone: who => `${who} is not here. The game is playing for them.`,

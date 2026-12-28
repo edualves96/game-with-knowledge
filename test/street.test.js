@@ -196,6 +196,24 @@ test('helping and serving earn coins', () => {
   }
 });
 
+test('a wrong answer costs a fee in a neighbour’s shop, never more than you have, and nothing elsewhere', () => {
+  for (const [what, owner, have, costs] of [['help', 1, 500, true], ['works', 2, 500, true], ['help', 1, 1, true], ['help', 2, 0, false], ['build', null, 5, false], ['serve', S.ME, 5, false], ['buy', null, 500, false]]) {
+    const s = begun('b2', { coins: have }), quiet = alone(s);
+    s.owners[6] = owner;
+    const q = on(s, 6, what), fee = S.fee(s, 6), result = S.answer(s, (q.right + 1) % 4, quiet);
+    assert.equal(fee, costs ? Math.min(have, Math.max(1, Math.round(s.prices[6] * S.FEE))) : 0, what);
+    assert.deepEqual([result.fee, result.got, s.coins, s.day.fees, s.day.earned], [fee, 0, have - fee, fee, 0]);
+  }
+  const s = begun('b2', { coins: 50 }), quiet = alone(s);
+  s.owners[6] = 1;
+  const q = on(s, 6, 'help'), pay = s.day.spot.pay;
+  delete s.day.fees; // a day saved by the version before
+  assert.deepEqual([S.answer(s, q.right, quiet).fee, s.coins], [0, 50 + pay], 'a right answer pays no fee');
+  on(s, 6, 'help');
+  S.answer(s, null, quiet);
+  assert.equal(s.day.fees, 50 + pay - s.coins, 'and running out of time is a wrong answer');
+});
+
 test('the neighbours pay in your shops, and buy one plot a day at most', () => {
   const s = begun('b2', { coins: 0 });
   s.owners.fill(S.ME);
@@ -271,9 +289,9 @@ test('whole games can be finished at every age, even with half of the answers wr
         const q = S.ask(s, r), { coins } = s;
         if (q.kind === last) kinds++;
         last = q.kind;
-        const before = JSON.stringify(s), { right } = S.answer(s, r() < skill ? q.right : null, r);
+        const before = JSON.stringify(s), other = s.owners[s.at] > 0, { right } = S.answer(s, r() < skill ? q.right : null, r);
         assert.ok(s.coins >= 0);
-        if (!right) assert.ok(s.coins >= coins, 'a mistake never takes coins');
+        if (!right && !other) assert.ok(s.coins >= coins, 'a mistake only takes coins in a neighbour’s shop');
         assert.deepEqual(JSON.parse(before).day.question, q, 'a saved question comes back the same');
       }
     }
@@ -295,7 +313,7 @@ test('a sum that this version does not know is asked anew', () => {
 
 test('nothing in the texts of the panels is broken', () => {
   for (const W of [en, pt]) {
-    const list = [W.how(60, 12), W.have(0, 12), W.have(3, 12), W.before(1), W.best(9), W.offer(32), W.tooDear(32, 0, 5), W.tooDear(32, 7, 5), W.help(5), W.works(5), W.serve(1), W.stakesBuy('cafe'), W.stakes(4),
+    const list = [W.how(60, 12), W.have(0, 12), W.have(3, 12), W.before(1), W.best(9), W.offer(32), W.tooDear(32, 0, 5), W.tooDear(32, 7, 5), W.help(5, 3, W.payee(1)), W.help(5, 0, W.payee(1)), W.works(5, 1, W.payee(2)), W.serve(1), W.stakesBuy('cafe'), W.stakes(4), W.stakes(4, 7, W.payee(2)), W.feePaid(7, W.payee(1)), W.report.fees(12),
       W.report.earned(0, 0), W.report.earned(9, 9), W.report.earned(9, 4), W.report.earned(9, 0), W.fullBody(1, 7, 12), W.next(2, 14), W.bring(80), W.wholeBody(12, 40, 100, 130), W.wholeNext(5, 18), W.ahead(S.ahead(S.newGame('b1')))];
     for (const line of list) { assert.doesNotMatch(text(line), /undefined|NaN|null|<|  /, line); assert.match(text(line), /[.]$/, line); }
   }

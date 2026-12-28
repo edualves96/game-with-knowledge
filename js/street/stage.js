@@ -100,7 +100,7 @@ export class Stage {
 
   /* In front of a shop. what: 'buy', 'build', 'help', 'works' or 'serve'. who: the one doing the sum. */
 
-  shop(box, { state, plot, what, won, got, who = 0 }) {
+  shop(box, { state, plot, what, won, got, paid, who = 0 }) {
     const n = state.shops.length, floor = box.y + box.h * .84, scale = Math.max(1.2, Math.min(6.5, box.h * .8 / 62, box.w / 74)), mid = box.x + box.w / 2;
     const drawn = i => state.owners[i] === null ? null : shop(state.shops[i], COLOURS[state.owners[i]]);
     const owner = state.owners[plot], colour = owner === null ? NOBODY : COLOURS[owner];
@@ -111,7 +111,8 @@ export class Stage {
       <rect y="${floor - 6}" width="${box.W}" height="${box.H}" fill="#dfc896"/><rect y="${floor - 10}" width="${box.W}" height="9" fill="#cdb27c"/>${beside}
       ${at(mid, floor, `<g class="${won ? 'new' : ''}">${main}</g>`, scale)}${what === 'works' || what === 'build' ? at(mid + 24 * scale, floor + 5 * scale, pile, scale * .5) : ''}
       ${host ? at(mid + 14 * scale, floor + 5 * scale, `<g class="nod">${host}</g>`, scale * .48) : ''}${at(mid - 19 * scale, floor + 6 * scale, `<g class="${got || won ? 'glad' : ''}">${person(who)}</g>`, scale * .48)}
-      ${got ? [0, 1, 2].map(i => at(mid + (i - 1) * 9 * scale - 19 * scale, floor - 18 * scale, `<g class="rise" style="animation-delay:${i * .14}s">${coin}</g>`, scale * .32)).join('') : ''}`;
+      ${got ? [0, 1, 2].map(i => at(mid + (i - 1) * 9 * scale - 19 * scale, floor - 18 * scale, `<g class="rise" style="animation-delay:${i * .14}s">${coin}</g>`, scale * .32)).join('') : ''}
+      ${paid ? [0, 1, 2].map(i => at(mid - 19 * scale, floor - 10 * scale, `<g class="hand-over" style="animation-delay:${.3 + i * .18}s">${coin}</g>`, scale * .32)).join('') : ''}`;
   }
 
   /* At the end of the day, in front of your shops. With friends, in front of the shops of whoever has the most, with the others around. */

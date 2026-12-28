@@ -37,6 +37,7 @@ const people = ['Tu', 'Ana', 'Rui'], person = who => ['', 'a Ana', 'o Rui'][who]
 const share = { 2: 'metade', 3: 'um terço', 4: 'um quarto', 5: 'um quinto', 6: 'um sexto', 8: 'um oitavo' };
 const streets = ['Rua das Contas', 'Largo do Troco', 'Avenida das Tabuadas', 'Praça dos Números'];
 const street = n => `${streets[(n - 1) % 4]}${n > 4 ? ` ${Math.ceil(n / 4)}` : ''}`;
+const payees = ['', 'à Ana', 'ao Rui'], lose = (fee, payee) => fee ? `pagas ${coins(fee)} ${payee}` : 'não perdes nada';
 const shopsOf = n => n === 1 ? '1 loja' : `${n} lojas`;
 
 export default {
@@ -61,16 +62,18 @@ export default {
   arrived: (n, id, owner) => `Saiu ${n}! Chegaste ${she(id) ? 'à' : 'ao'} ${owner ? `${name(id)} d${person(owner)}` : `${yours(id)} ${name(id)}`}`,
   offer: price => `Custa ${coins(price)}. Quando a Ana e o Rui lá forem às compras, pagam-te a ti.`,
   tooDear: (price, have, tip) => `Custa ${coins(price)} e ${have ? `só tens ${number(have)}` : 'não tens nenhuma'}. Ajuda com uma conta na obra e ganhas uma gorjeta de ${coins(tip)}.`,
-  help: tip => `Há fila na caixa. Faz a conta e ganhas uma gorjeta de ${coins(tip)}.`,
-  works: tip => `Há obras nesta loja. Ajuda com uma conta e ganhas uma gorjeta de ${coins(tip)}.`,
+  payee: who => payees[who],
+  help: (tip, fee, payee) => `Há fila na caixa. Se acertares na conta, ganhas uma gorjeta de ${coins(tip)}. Se errares, ${lose(fee, payee)}.`,
+  works: (tip, fee, payee) => `Há obras nesta loja. Se acertares na conta, ganhas uma gorjeta de ${coins(tip)}. Se errares, ${lose(fee, payee)}.`,
   serve: sale => `Há clientes à espera. Faz a conta e ganhas ${coins(sale)}.`,
   buy: 'Comprar', pass: 'Seguir caminho', helpNow: 'Ajudar', serveNow: 'Atender',
 
   fromBefore: 'Esta conta escapou-te noutro dia.',
   stakesBuy: id => `Se acertares, ${the(id)} é ${yours(id)}. Se errares, continua à venda.`,
-  stakes: n => `Se acertares, ganhas ${coins(n)}. Se errares, não perdes nada.`,
+  stakes: (n, fee, payee) => `Se acertares, ganhas ${coins(n)}. Se errares, ${lose(fee, payee)}.`,
   bought: id => `Certo! ${The(id)} é ${yours(id)}.`,
   earned: n => `Certo! Ganhaste ${coins(n)}.`,
+  feePaid: (n, payee) => `Pagaste ${coins(n)} ${payee}.`,
   steps: 'A conta era assim:',
   stillForSale: id => `${The(id)} continua à venda.`,
   paid: (who, id, n) => `${Person(who)} foi ${she(id) ? 'à' : 'ao'} ${yours(id)} ${name(id)} e pagou ${coins(n)}.`,
@@ -81,6 +84,7 @@ export default {
   report: {
     title: n => `Fim do dia ${n}`,
     earned: (all, sales) => !all ? 'Hoje não ganhaste moedas. Amanhã há mais clientes.' : `Hoje ganhaste <b>${coins(all)}</b>${!sales ? '' : sales === all ? ', todas das tuas lojas' : `, ${number(sales)} delas nas tuas lojas`}.`,
+    fees: n => `Pagaste ${coins(n)} por contas erradas nas lojas dos vizinhos.`,
     record: 'Foi o teu melhor dia!',
     learn: 'Contas para treinar',
     back: 'Voltam a aparecer a partir de amanhã.',
@@ -128,16 +132,19 @@ export default {
     yours: 'É a tua vez',
     offer: (price, visit) => `Custa ${coins(price)}. Sempre que alguém lá parar, ganhas ${coins(visit)}.`,
     arrived: (n, id, who) => `Saiu ${n}! Chegaste ${she(id) ? 'à' : 'ao'} ${name(id)} ${who ? `de ${who}` : 'da Ana'}`,
-    help: (tip, visit, who) => `Há fila na caixa. Faz a conta e ganhas ${coins(tip)}. ${who ?? 'A Ana'} ganha ${number(visit)} com a tua visita.`,
+    payee: who => who ? `a ${who}` : 'à Ana',
+    help: (tip, visit, fee, who) => `Há fila na caixa. Se acertares na conta, ganhas ${coins(tip)} e ${who ?? 'a Ana'} ganha ${number(visit)}. Se errares, ${lose(fee, who ? `a ${who}` : 'à Ana')}.`,
 
     turn: who => `É a vez ${who ? `de ${who}` : 'da Ana'}`,
     rolled: n => `Saiu ${n}!`,
     sum: who => `${who} faz uma conta`,
     ifBuys: id => `Se acertar, fica com ${the(id)}.`,
-    ifEarns: n => `Se acertar, ganha ${coins(n)}.`,
+    // payee: nada, se quem recebe és tu.
+    ifEarns: (n, fee, payee) => `Se acertar, ganha ${coins(n)}.${!fee ? '' : payee ? ` Se errar, paga ${coins(fee)} ${payee}.` : ` Se errar, paga-te ${coins(fee)}.`}`,
     bought: (who, id) => `${who ?? 'A Ana'} ficou com ${the(id)}!`,
     earned: (who, n) => `${who ? `${who} acertou e` : 'A Ana'} ganhou ${coins(n)}.`,
     missed: who => `${who} não acertou desta vez.`,
+    paid: (n, payee) => payee ? `Pagou ${coins(n)} ${payee}.` : `Pagou-te ${coins(n)}.`,
     passed: who => `${who ?? 'A Ana'} seguiu caminho.`,
     visit: (id, n) => `A visita ${she(id) ? 'à' : 'ao'} ${yours(id)} ${name(id)} deu-te ${coins(n)}.`,
     gone: who => `${who} não está aqui. O jogo joga por essa pessoa.`,

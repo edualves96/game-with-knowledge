@@ -1,5 +1,5 @@
 // The rules of Sum Street, without any screen. A day has THROWS throws of the die, with one sum each at most. A right answer
-// buys a shop or earns coins; a wrong one costs nothing. When every plot has a shop, the next day begins on a bigger street.
+// buys a shop or earns coins; a wrong one costs a fee in a neighbour's shop, and nothing elsewhere. When every plot has a shop, the next day begins on a bigger street.
 // Everything is kept as ids and numbers, never as text, so a saved game can be shown in any language.
 
 import { KINDS, exists, forLater, makePurchase, makeSum, sum } from './sums.js';
@@ -14,6 +14,7 @@ const EAGER = 0.35;       // how often a neighbour buys the plot where they stop
 const LAST = 3;           // with so few plots left, the neighbours no longer wait
 const WORKS = 0.35;       // how often there is building work at a neighbour's shop
 const TIP = 0.3, SALE = 0.4, VISIT = 0.12; // of the usual price on the street, of the price of the shop, and of that too
+export const FEE = 0.25; // of the price of the shop: what a wrong answer costs in a neighbour's one
 const DISCOUNT = { b3: 0.75, b4: 0.7 };    // whoever pays less for the shops earns less too
 
 // What the plots cost: the least, the most and the step, on each street. Whoever is older gets discounts, which need round prices.
@@ -40,6 +41,8 @@ const coins = (s, n) => Math.max(1, Math.round(n * (DISCOUNT[s.band] ?? 1)));
 export const tip = s => coins(s, usual(s.band, s.street) * TIP);
 export const sale = (s, plot) => coins(s, s.prices[plot] * SALE);
 export const visit = (s, plot) => coins(s, s.prices[plot] * VISIT);
+// What a wrong answer costs on a plot: only in a neighbour's shop, and never more than you have.
+export const fee = (s, plot) => s.owners[plot] === null || s.owners[plot] === ME ? 0 : Math.min(s.coins, coins(s, s.prices[plot] * FEE));
 
 export const mine = s => s.owners.filter(o => o === ME).length;
 export const free = s => s.owners.filter(o => o === null).length;
@@ -76,7 +79,7 @@ export function startDay(s) {
   if (phase(s) !== 'home') return false;
   s.days++;
   // bought: the neighbours who already bought today. spot: where the die took you, until the next throw.
-  s.day = { throws: 0, earned: 0, sales: 0, missed: [], bought: [], spot: null, question: null, news: [] };
+  s.day = { throws: 0, earned: 0, sales: 0, fees: 0, missed: [], bought: [], spot: null, question: null, news: [] };
   return true;
 }
 
@@ -117,7 +120,7 @@ export function answer(s, choice, rng = Math.random) {
   const { spot, question } = s.day ?? {};
   if (!question) return null;
   const right = choice === question.right, [kind, args] = forLater(question), entry = { kind, args };
-  const result = { right, correct: question.right, what: spot.what, plot: spot.plot, got: 0, over: false };
+  const result = { right, correct: question.right, what: spot.what, plot: spot.plot, got: 0, fee: 0, over: false };
   s[right ? 'right' : 'wrong']++;
   s.last = question.kind;
   if (right) {
@@ -125,6 +128,9 @@ export function answer(s, choice, rng = Math.random) {
     if (spot.what === 'buy') { s.owners[spot.plot] = ME; s.coins -= cost(question, spot.pay); }
     else { result.got = spot.pay; earn(s, spot.pay, spot.what === 'serve'); }
   } else {
+    result.fee = fee(s, spot.plot);
+    s.coins -= result.fee;
+    s.day.fees = (s.day.fees ?? 0) + result.fee; // a day begun before there were fees has none
     s.again = [...s.again.filter(old => !same(entry)(old)), { ...entry, day: s.days }].slice(-LIST);
     if (!s.day.missed.some(same(entry))) s.day.missed.push(entry);
   }
@@ -169,8 +175,8 @@ function finish(s, rng) {
   day.spot = day.question = null;
   neighbours(s, rng);
   if (day.throws < THROWS) return false;
-  const { earned, sales, missed, news } = day, full = !free(s);
-  s.report = { earned, sales, missed, news, record: s.days > 1 && earned > s.best };
+  const { earned, sales, fees = 0, missed, news } = day, full = !free(s);
+  s.report = { earned, sales, fees, missed, news, record: s.days > 1 && earned > s.best };
   s.best = Math.max(s.best, earned);
   s.full = full;
   if (full && s.street >= STREETS) s.whole = true;

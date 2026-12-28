@@ -67,7 +67,7 @@ export function createStreet({ openMenu, invited = () => null }) {
     offer() {
       const { die, plot, what, pay } = state.day.spot, id = shopAt(plot), owner = state.owners[plot];
       const title = owner === null ? W.forSaleNow(die, id) : W.arrived(die, id, owner);
-      const about = { buy: () => W.offer(pay), build: () => W.tooDear(state.prices[plot], state.coins, pay), help: () => W.help(pay), works: () => W.works(pay), serve: () => W.serve(pay) }[what]();
+      const about = { buy: () => W.offer(pay), build: () => W.tooDear(state.prices[plot], state.coins, pay), help: () => W.help(pay, S.fee(state, plot), W.payee(owner)), works: () => W.works(pay, S.fee(state, plot), W.payee(owner)), serve: () => W.serve(pay) }[what]();
       return `<h2 id="st-title" tabindex="-1">${title}</h2><p>${about}</p>
         <button class="btn" data-st="ask">${{ buy: W.buy, serve: W.serveNow }[what] ?? W.helpNow}</button>${what === 'buy' ? `<button class="btn quiet" data-st="pass">${W.pass}</button>` : ''}`;
     },
@@ -75,12 +75,12 @@ export function createStreet({ openMenu, invited = () => null }) {
     question() {
       const { question, spot: { plot, what, pay } } = state.day;
       return `${clockRow()}<h2 id="st-title">${wording(question, shopAt(plot))}</h2>${answers(question)}
-        <p class="stakes">${question.back ? `${W.fromBefore} ` : ''}${what === 'buy' ? W.stakesBuy(shopAt(plot)) : W.stakes(pay)}</p>`;
+        <p class="stakes">${question.back ? `${W.fromBefore} ` : ''}${what === 'buy' ? W.stakesBuy(shopAt(plot)) : W.stakes(pay, S.fee(state, plot), W.payee(state.owners[plot]))}</p>`;
     },
 
     verdict() {
       const { question, choice, result, spot: { plot, what } } = last, id = shopAt(plot), news = (state.day ?? state.report).news;
-      const said = result.right ? (what === 'buy' ? W.bought(id) : W.earned(result.got)) : what === 'buy' ? W.stillForSale(id) : '';
+      const said = result.right ? (what === 'buy' ? W.bought(id) : W.earned(result.got)) : what === 'buy' ? W.stillForSale(id) : result.fee ? W.feePaid(result.fee, W.payee(state.owners[plot])) : '';
       return `<p class="asked" id="st-title">${wording(question, shopAt(plot))}</p>${answers(question, choice, result)}
         <p class="verdict ${result.right ? 'good' : 'bad'}" role="status">${opening(choice, result)}${said}${plus(result)}</p>
         ${result.right ? '' : `<div class="working"><p>${W.steps}</p>${steps(question, format).map(line => `<b>${line}</b>`).join('')}</div>`}
@@ -89,8 +89,8 @@ export function createStreet({ openMenu, invited = () => null }) {
     },
 
     report() {
-      const R = W.report, { earned, sales, missed, record } = state.report;
-      return `<h2 id="st-title" tabindex="-1">${R.title(state.days)}</h2><p>${R.earned(earned, sales)}</p>
+      const R = W.report, { earned, sales, fees, missed, record } = state.report;
+      return `<h2 id="st-title" tabindex="-1">${R.title(state.days)}</h2><p>${R.earned(earned, sales)}${fees ? ` ${R.fees(fees)}` : ''}</p>
         ${record ? `<p class="verdict good">${R.record}</p>` : ''}${progress()}
         ${missed.length ? `<h3>${R.learn}</h3><ul class="practise">${missed.map(sum => `<li>${steps(sum, format).map(line => `<span>${line}</span>`).join('')}</li>`).join('')}</ul><p class="soft">${R.back}</p>` : ''}
         <div class="foot"><button class="btn" data-st="done">${W.onward}</button></div>`;
@@ -116,7 +116,7 @@ export function createStreet({ openMenu, invited = () => null }) {
     // As it was when you answered: what the neighbours did next is seen back on the street.
     verdict() {
       const { result, spot: { plot, what }, before } = last;
-      return { scene: 'shop', state: { ...state, owners: result.right && what === 'buy' ? before.map((o, i) => i === plot ? S.ME : o) : before }, plot, what, won: result.right && what === 'buy', got: result.got };
+      return { scene: 'shop', state: { ...state, owners: result.right && what === 'buy' ? before.map((o, i) => i === plot ? S.ME : o) : before }, plot, what, won: result.right && what === 'buy', got: result.got, paid: result.fee };
     },
     report: () => ({ scene: 'evening', state }),
     full: () => ({ scene: 'evening', state, party: true }),

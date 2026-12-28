@@ -7,6 +7,7 @@ import { MATCH, STARS, STARS_NEEDED } from '../js/football/config.js';
 import { DAYS } from '../js/postcards/engine.js';
 import { COUNTRIES, LEVELS } from '../js/postcards/facts.js';
 import { THROWS, plots } from '../js/street/engine.js';
+import { MOST, ROUNDS } from '../js/street/together.js';
 import words from '../js/lang/pt.js';
 
 const link = (url, text) => `<a href="${url}">${text}</a>`;
@@ -42,7 +43,7 @@ export default {
     },
     street: {
       name: words.street.title, about: 'Lança o dado, dá a volta à rua e compra as lojas. Cada compra e cada cliente é uma conta.',
-      facts: 'Dias de cerca de 4 minutos.',
+      facts: 'Dias de cerca de 4 minutos. Só tu ou com amigos.',
       picture: 'Uma rua redonda vista de cima, com lojas, terrenos à venda, um dado no meio e três bonecos a passear.',
     },
     next: { name: 'Próximo jogo', about: 'Ainda é segredo.' },
@@ -87,11 +88,12 @@ export default {
         ['Quanto tempo tenho para responder?', `Depende da idade que escolheste: ${times}. Se precisares de mais tempo para ler, o menu de cada jogo dá-te o dobro. Se o tempo acabar, conta como uma resposta errada. O tempo continua a contar se fechares o jogo a meio de uma pergunta, por isso para entre duas.`],
         ['Posso escolher os temas das perguntas?', `Sim, no menu do Age of Quests e do ${words.football.title}: só história, por exemplo, ou história e ciência. Vale para os dois e podes mudar quando quiseres. A ${words.postcards.title} é sempre sobre geografia, e a ${words.street.title} é só de contas. Para um trabalho de casa, há [ligações que já abrem com um tema|teachers].`],
         ['As perguntas são as mesmas em todos os jogos?', `O Age of Quests e o ${words.football.title} usam as mesmas, mas cada um dá-te primeiro as que ainda não viste em nenhum dos dois. As da ${words.postcards.title} são outras: vêm do mapa. E as contas da ${words.street.title} são feitas na altura.`],
+        ['Posso jogar com amigos?', `Na [${words.street.title}|street], sim: podem ser até ${MOST}, cada um no seu dispositivo. Os outros jogos são para uma pessoa.`],
         ['Posso jogar noutro dispositivo?', 'A tua vila, sim. No menu do Age of Quests, «Ver o meu código» transforma-a num código. No outro dispositivo, escolhe «Tenho um código» e cola-o. O teu nome, os teus pontos e, para já, a carreira de futebol, o passaporte e as lojas ficam no dispositivo onde começaste.'],
         ['Para que servem os pontos?', `Para a classificação, que é a mesma em todos os jogos. Cada resposta certa vale ${POINTS} pontos, seja qual for a tua idade. Não compram nada e ninguém os pode comprar.`],
         ['Posso escolher o meu nome?', 'Não. Os jogos escolhem-no à sorte, para ninguém escrever o nome verdadeiro nem palavras feias. Nunca muda, a não ser que apagues os dados do navegador. Se já houver alguém com o mesmo, o teu leva um número.'],
         ['A minha vila, a minha carreira, o meu passaporte ou as minhas lojas podem desaparecer?', 'Podem, se apagares os dados do navegador ou jogares numa janela privada, porque só estão guardadas neste navegador. Alguns navegadores também apagam os dados de sites que não abres há algum tempo. Para não perderes a vila, guarda uma cópia do código dela.'],
-        ['Funciona sem internet?', 'Sim, depois de o abrires uma vez com ligação.'],
+        ['Funciona sem internet?', 'Sim, depois de o abrires uma vez com ligação. Só a classificação e os jogos com amigos precisam dela.'],
         ['Como o instalo?', 'No menu do navegador, escolhe «Instalar» ou «Adicionar ao ecrã principal». No iPhone e no iPad, está no botão Partilhar.'],
         ['Encontrei um erro numa pergunta. E agora?', `Obrigado por reparares! Diz-nos ${link(LINKS.report, 'no GitHub')}. Essa página é pública e precisa de conta, por isso, se fores criança, pede ajuda a um adulto.`],
       ],
@@ -152,7 +154,7 @@ export default {
     street: {
       slug: 'jogo-de-matematica/', label: words.street.title,
       title: 'Jogo de matemática: contas, tabuada e percentagens',
-      description: 'Um jogo de matemática online e grátis: lança o dado, acerta nas contas e compra as lojas da rua. Tabuada, trocos e percentagens, a partir dos 6 anos.',
+      description: 'Um jogo de matemática online e grátis, só para ti ou com amigos: acerta nas contas e compra as lojas da rua. Tabuada, trocos e percentagens, desde os 6 anos.',
       heading: 'Rua das Contas: um jogo de matemática com lojas, clientes e trocos',
       intro: 'Dás a volta a uma rua cheia de terrenos à venda. Cada conta certa dá-te uma loja ou umas moedas, até não sobrar nenhum terreno.',
       sections: [
@@ -160,6 +162,9 @@ export default {
         ['Que contas aparecem?', 'Dos 6 aos 9 anos, somas, subtrações e trocos em euros. Dos 10 aos 13, tabuada, divisões, dinheiro com cêntimos e áreas. A partir dos 14, percentagens, descontos, médias, frações e escalas. Para adultos há também IVA, juros e margens de lucro. De rua para rua, ficam mais difíceis.'],
         ['E se eu errar?', 'Não perdes nada, nem moedas nem lojas. Vês a conta feita passo a passo, e a partir do dia seguinte ela volta a aparecer, até a acertares. Se o tempo acabar, é igual.'],
         ['Quem são a Ana e o Rui?', 'São os teus vizinhos, e quem joga por eles é o jogo. Também compram lojas e, quando vão às tuas, pagam-te. Tu ganhas uma gorjeta se ajudares nas deles. Ninguém fica sem nada.'],
+        ['Dá para jogar com amigos?', `Sim, até ${MOST} pessoas na mesma rua, cada uma no seu dispositivo. Escolhe «Com amigos» e envia o convite, que é uma ligação ou um código de seis algarismos. Cada um recebe contas e tempo para a sua idade e lança o dado ${ROUNDS} vezes. No fim, ganha quem tiver mais lojas. Se forem só dois, a Ana também joga. A tua rua fica guardada para depois.`],
+        ['O que faço enquanto os meus amigos jogam?', 'Vês o que lhes acontece e podes fazer uma conta pequena, que vale 1 moeda. Um jogo a dois dura cerca de 6 minutos e um a quatro cerca de 12.'],
+        ['E se alguém sair a meio?', 'O jogo joga por essa pessoa, para ninguém ficar à espera. Se ela quiser voltar, basta abrir outra vez o convite.'],
         ['O que acontece quando a rua fica cheia?', `As tuas lojas ficam tuas para sempre e mudas para uma rua maior. A primeira tem ${plots(1)} terrenos e a quarta tem ${plots(4)}. Com quatro ruas cheias ganhaste o jogo, mas podes continuar.`],
         ['Quanto tempo demora?', 'Um dia dura cerca de 4 minutos, e podes parar entre duas contas. As quatro ruas levam mais ou menos uma hora, e mais se fores errando.'],
         ['As moedas são de verdade?', 'Não. Só existem dentro do jogo, ganham-se a acertar e ninguém as pode comprar.'],
@@ -181,7 +186,7 @@ export default {
         ['O que acontece depois de uma resposta errada?', 'O jogo mostra a certa e só avança quando quiseres. É uma boa altura para falarem sobre ela, sem relógio a contar.'],
         ['Há um limite de tempo?', `Sim: ${times}. Chega para ler e pensar, mas não para ir procurar a resposta à internet. Quem precisar de mais tempo para ler pode ter o dobro: escolhe-se no menu de cada jogo.`],
         ['Para trabalhos de casa', 'Os jogos abrem no navegador do computador, do tablet ou do telemóvel, e não é preciso registo. Uma partida de futebol, uma viagem da Rota dos Postais ou um dia da Rua das Contas dura cerca de 4 minutos, por isso cabe bem num trabalho de casa. Depois de abertos uma vez, os jogos também funcionam sem internet. Há [uma página para professores|teachers], com ideias para trabalhos de casa e de grupo.'],
-        ['Para os pais', 'Não há nada para comprar, não há anúncios e os jogadores não podem escrever uns aos outros. A classificação só mostra nomes à sorte. Lê [o que guardamos e o que não guardamos|privacy].'],
+        ['Para os pais', 'Não há nada para comprar, não há anúncios e os jogadores não podem escrever uns aos outros. A classificação só mostra nomes à sorte. Num jogo com amigos só entra quem tiver o convite. Lê [o que guardamos e o que não guardamos|privacy].'],
       ],
     },
 
@@ -215,10 +220,11 @@ export default {
         ['As perguntas seguem o programa?', 'Não. São de cultura geral, e não seguem nenhum manual nem programa. Antes de enviar uma ligação, jogue uma partida desse tema para ver se serve.'],
         ['Como sei que o trabalho foi feito?', 'Pelo caderno. Os jogos não enviam resultados nem nomes ao professor. No menu de cada jogo, o aluno vê quantas perguntas acertou.'],
         ['E um quiz na aula, sem telemóveis?', 'Pode ler em voz alta [as 100 perguntas, com as respostas|questions]. Estão separadas por idades.'],
+        ['Os alunos podem jogar uns com os outros?', `Sim, na [${words.street.title}|street]: até ${MOST} alunos na mesma rua, cada um em sua casa. Um deles escolhe «Com amigos» e envia o convite aos colegas. Cada um recebe contas para a idade que escolheu, por isso irmãos e colegas de anos diferentes também podem jogar juntos.`],
         ['Quantas perguntas há?', `De cada tema, mais de ${young} dos 6 aos 9 anos e mais de ${others} em cada um dos níveis seguintes. Quando um aluno já viu todas, voltam ao princípio. As contas são feitas na altura, por isso nunca acabam.`],
         ['E quem precisa de mais tempo?', 'No menu de cada jogo pode escolher-se o dobro do tempo para responder. O tempo só conta enquanto há uma pergunta por responder.'],
-        ['Que dados dos alunos são guardados?', 'Nenhum que diga quem são. Não há registo nem emails, e os alunos não podem escrever uns aos outros. A classificação só recebe um nome à sorte e os pontos, e é possível sair dela. Leia [a política de privacidade|privacy].'],
-        ['O que é preciso?', 'Um computador, um tablet ou um telemóvel com um navegador atual. Depois de abertos uma vez, os jogos também funcionam sem internet. Quem não tem nada disto em casa pode jogar em grupo ou na biblioteca. Se a rede de lá bloquear sites, basta deixar passar gameofknowledge.pt.'],
+        ['Que dados dos alunos são guardados?', 'Nenhum que diga quem são. Não há registo nem emails, e os alunos não podem escrever uns aos outros. A classificação só recebe um nome à sorte e os pontos, e é possível sair dela. Num jogo entre colegas, as jogadas ficam guardadas menos de um dia, com os mesmos nomes à sorte. Leia [a política de privacidade|privacy].'],
+        ['O que é preciso?', 'Um computador, um tablet ou um telemóvel com um navegador atual. Depois de abertos uma vez, os jogos também funcionam sem internet. Quem não tem nada disto em casa pode jogar em grupo ou na biblioteca. Se a rede de lá bloquear sites, basta deixar passar gameofknowledge.pt e, para os jogos entre colegas, zvzijgbrewpxfqnzvqnm.supabase.co.'],
         ['E se irmãos ou colegas usarem o mesmo computador?', `O jogo fica guardado no navegador. Para quem vem a seguir, escolha «${words.startOver}» no menu. O nome à sorte e os pontos são do computador, e por isso continuam.`],
         ['Encontrou um erro ou tem uma ideia?', `Diga-nos ${link(LINKS.report, 'no GitHub')}. Essa página é pública e precisa de conta.`],
       ],
@@ -256,13 +262,14 @@ export default {
       title: 'Política de privacidade | Joga com o Conhecimento',
       description: 'O Joga com o Conhecimento nunca pergunta quem és: sem registo, anúncios nem cookies. A classificação só recebe um nome à sorte e os teus pontos.',
       heading: 'Política de privacidade',
-      intro: '<b>Em poucas palavras: não sabemos quem és.</b> Não há registo, anúncios nem cookies. Para a classificação, o teu dispositivo envia um nome à sorte e os teus pontos. Também contamos as visitas, sem saber quem as fez.',
+      intro: '<b>Em poucas palavras: não sabemos quem és.</b> Não há registo, anúncios nem cookies. Para a classificação, o teu dispositivo envia um nome à sorte e os teus pontos. Se jogares com amigos, envia também as tuas jogadas, que apagamos em menos de um dia. E contamos as visitas, sem saber quem as fez.',
       sections: [
-        ['O que fica no teu dispositivo', 'A tua vila, a tua carreira de futebol, o teu passaporte da Rota dos Postais, as tuas lojas da Rua das Contas, as faixas etárias que escolheste, os temas, se pediste mais tempo para responder, o último idioma que usaste e uma cópia dos jogos para funcionarem sem internet. Fica tudo guardado no teu navegador. Só nos é enviado o que explicamos a seguir.'],
-        ['O que vai para a classificação', 'Quando começas um jogo, recebes um nome à sorte, como GuardanapoMaluco. A partir da primeira resposta certa, a classificação guarda esse nome, os teus pontos, quando entraste, quando pontuaste pela última vez e uma chave aleatória que prova que os pontos são teus. Toda a gente pode ver o nome e os pontos. A tua faixa etária e as tuas respostas nunca são enviadas.'],
+        ['O que fica no teu dispositivo', 'A tua vila, a tua carreira de futebol, o teu passaporte da Rota dos Postais, as tuas lojas da Rua das Contas, o teu lugar no último jogo com amigos, as faixas etárias que escolheste, os temas, se pediste mais tempo para responder, o último idioma que usaste e uma cópia dos jogos para funcionarem sem internet. Fica tudo guardado no teu navegador. Só nos é enviado o que explicamos a seguir.'],
+        ['O que vai para a classificação', 'Quando começas um jogo, recebes um nome à sorte, como GuardanapoMaluco. A partir da primeira resposta certa, a classificação guarda esse nome, os teus pontos, quando entraste, quando pontuaste pela última vez e uma chave aleatória que prova que os pontos são teus. Toda a gente pode ver o nome e os pontos. A classificação nunca recebe a tua faixa etária nem as tuas respostas.'],
         ['Sair da classificação', 'Abre a classificação e escolhe «Sair da classificação». O teu nome, os pontos e a chave são apagados de lá, e podes continuar a jogar sem ela.'],
+        ['Quando jogas com amigos', 'Na Rua das Contas podes jogar com quem tiver o convite, que só leva um número. Para todos verem o mesmo, guardamos o nome à sorte de cada um, as jogadas (lançar o dado, comprar ou seguir caminho, acertar ou errar uma conta, sair e voltar), quando cada um entrou e quando lá esteve pela última vez, e uma chave aleatória que prova qual é o teu lugar. Só quem está nesse jogo vê os nomes e as jogadas. A tua faixa etária, as contas que te saem e a resposta que escolhes nunca são enviadas, e ninguém pode escrever mensagens. Apagamos tudo em menos de um dia.'],
         ['Como contamos as visitas', 'Para sabermos quantas pessoas vêm cá, e de que países, cada visita soma um a alguns totais do dia: o fuso horário do teu dispositivo, que indica o país; se é um telemóvel, um tablet ou um computador; o idioma; a primeira página que abriste; o tipo de sítio de onde vieste, como o Google; e os jogos que abres. Só guardamos os totais. Não guardamos o teu endereço IP nem nada que te distinga das outras pessoas, e não deixamos nada no teu dispositivo para te contar. Uma visita só conta depois de tocares, deslizares ou escreveres. Se o teu navegador pedir aos sites para não te seguirem, não é contada.'],
-        ['Onde estão a classificação e os totais', `Numa base de dados na Supabase, uma empresa que trata de bases de dados. Quando o teu dispositivo fala com ela, a Supabase recebe o teu endereço IP, como acontece em qualquer site. Lê a ${link(LINKS.database, 'política de privacidade da Supabase')}.`],
+        ['Onde estão a classificação, os jogos com amigos e os totais', `Numa base de dados na Supabase, uma empresa que trata de bases de dados. Durante um jogo com amigos, o teu dispositivo fica ligado a ela para saber logo quando há novidades. Quando fala com ela, a Supabase recebe o teu endereço IP, como acontece em qualquer site. Lê a ${link(LINKS.database, 'política de privacidade da Supabase')}.`],
         ['O código da tua vila', 'Contém a tua vila, a faixa etária e as perguntas que já viste. Não leva nome nem contactos, e só sai do teu dispositivo se o partilhares.'],
         ['Onde estão os jogos', `Os jogos estão alojados no GitHub Pages. Quando os abres, o GitHub recebe o teu endereço IP, como acontece em qualquer site, e guarda-o por segurança. Nós não vemos esses registos. Lê a ${link(LINKS.host, 'declaração de privacidade do GitHub')}.`],
         ['Crianças', 'Os jogos nunca pedem nome, email, fotografia nem outros dados pessoais. Só perguntam a faixa etária, para escolher a dificuldade das perguntas.'],

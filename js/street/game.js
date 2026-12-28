@@ -1,10 +1,11 @@
 // The screens of Sum Street: the street, the shops and the end of the day. Loaded when the game is first opened (js/main.js).
 
-import { COLOURS, coin } from './art.js';
+import { COLOURS } from './art.js';
 import * as S from './engine.js';
-import { STREET, loadStreet } from './save.js';
+import { STREET, loadStreet, tableWaits } from './save.js';
+import { pieces } from './sheet.js';
 import { Stage } from './stage.js';
-import { KINDS, steps } from './sums.js';
+import { steps } from './sums.js';
 import en from './words/en.js';
 import pt from './words/pt.js';
 import { Clock, begin, clockRow, left, seconds } from '../clock.js';
@@ -14,13 +15,16 @@ import { $, opening, plus } from '../ui.js';
 
 const W = { en, pt }[T.code];
 const SKY = { street: '#95ca6b', shop: '#c6e8f4', evening: '#ffd9ae' };
-const purse = `<svg viewBox="-11 -11 22 22" aria-hidden="true">${coin}</svg>`;
+const { format, bar: heading, wording, answers } = pieces(W);
 
-export function createStreet({ openMenu }) {
+// invited: gives the code of the invitation that brought the player here, once.
+export function createStreet({ openMenu, invited = () => null }) {
   const panel = $('#st-panel'), bar = $('#st-bar'), clock = new Clock();
   let state = loadStreet(), playing = false, stage = null;
-  let screen = null; // home, ready, rolling, offer, question, verdict, report or full
+  let screen = null; // ask, home, ready, rolling, offer, question, verdict, report or full
   let last = null;   // the answer just given: { question, choice, result, spot, before }
+  let friends = null; // the game with friends, loaded when it is needed
+  let notice = null, asked = false; // what happened to it, said once; and whether you have just said that you want to play alone
 
   function save() {
     if (state) try { localStorage.setItem(STREET, JSON.stringify(state)); } catch { /* private mode: play on, unsaved */ }
@@ -29,9 +33,7 @@ export function createStreet({ openMenu }) {
   /* Always-visible parts */
 
   function drawBar() {
-    bar.innerHTML = `<div class="club"><h1>${W.street(state.street)}</h1>${state.days && screen !== 'home' ? `<span class="soft">${W.day(state.days)}</span>` : ''}
-      <span class="purse">${purse}<span aria-hidden="true">${W.number(state.coins)}</span><span class="unseen">${W.coins(state.coins)}</span></span></div>
-      <button class="square" data-st="menu" aria-label="${T.menu}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>`;
+    bar.innerHTML = heading(W.street(state.street), state.days && screen !== 'home' && screen !== 'ask' ? W.day(state.days) : '', state.coins);
   }
 
   /* Panels */
@@ -41,28 +43,17 @@ export function createStreet({ openMenu }) {
   const progress = () => { const n = S.mine(state), all = state.shops.length; return `<div class="progress"><div class="meter" aria-hidden="true"><i style="width:${n / all * 100}%"></i></div><p>${W.have(n, all)}</p></div>`; };
   const gossip = news => news.length ? `<ul class="gossip">${news.map(({ who, what, plot, coins }) => `<li>${what === 'paid' ? W.paid(who, shopAt(plot), coins) : W.took(who, shopAt(plot))}</li>`).join('')}</ul>` : '';
 
-  // How the numbers of a sum are written. If one answer has cents, they all do.
-  const format = { n: W.number, e: cents => W.euro(cents), x: W.number, by: W.divide };
-  function figure({ kind, opts }, n) {
-    const { unit } = KINDS[kind];
-    return unit === '€' ? W.euro(n, opts.some(o => o % 100)) : unit === '%' ? `${n}%` : unit === 'cm' ? `${W.number(n / 100)}\u00a0m` : unit ? `${W.number(n)}\u00a0${unit}` : W.number(n);
-  }
-  const wording = ({ kind, args }, plot) => W.sums[kind](shopAt(plot))(...args);
-
-  function answers(question, choice, result) {
-    return `<div class="answers ${result ? 'told' : ''}">${question.opts.map((n, i) => {
-      const mark = !result ? '' : i === result.correct ? 'good' : i === choice ? 'bad' : '';
-      if (result && !mark) return '';
-      return `<button class="answer ${mark}" data-choice="${i}" ${result ? 'disabled' : ''}><span>${figure(question, n)}</span>${mark ? `<em>${mark === 'good' ? T.correct : T.yourAnswer}</em>` : ''}</button>`;
-    }).join('')}</div>`;
-  }
   const throwButton = () => `<button class="btn" data-st="roll">${W.roll}</button>`;
 
   const panels = {
+    ask: () => `<h2 id="st-title" tabindex="-1">${W.friends.ask}</h2>${notice ? `<p class="notice" role="alert">${W.friends.problems[notice]}</p>` : ''}<p>${W.friends.about}</p>
+      <button class="btn" data-st="alone">${W.friends.alone}</button><button class="btn quiet" data-st="together">${W.friends.together}</button>
+      <button class="link" data-st="code">${W.friends.have}</button>`,
+
     home() {
       const { days, best, before } = state;
       return `${days ? `${progress()}${owners()}${before ? `<p>${W.before(before)}</p>` : ''}${best ? `<p class="soft">${W.best(best)}</p>` : ''}` : `<p>${W.how(seconds(state.band), S.THROWS)}</p>`}
-        <button class="btn" data-st="go">${days ? W.another(days + 1) : W.start}</button>`;
+        <button class="btn" data-st="go">${days ? W.another(days + 1) : W.start}</button>${asked ? '' : `<button class="btn quiet" data-st="together">${W.friends.together}</button>`}`;
     },
 
     ready() {
@@ -71,7 +62,7 @@ export function createStreet({ openMenu }) {
         <p>${state.owners[state.at] === null ? '' : `${W.standing(shopAt(state.at))} `}${W.left(S.THROWS - throws)}</p><p class="unseen">${W.ahead(S.ahead(state))}</p>${owners()}${throwButton()}`;
     },
 
-    rolling: () => `<h2 id="st-title" tabindex="-1" role="status">${W.rolling}</h2>${owners()}`,
+    rolling: () => `<div role="status"><h2 id="st-title" tabindex="-1">${W.rolling}</h2></div>${owners()}`,
 
     offer() {
       const { die, plot, what, pay } = state.day.spot, id = shopAt(plot), owner = state.owners[plot];
@@ -83,14 +74,14 @@ export function createStreet({ openMenu }) {
 
     question() {
       const { question, spot: { plot, what, pay } } = state.day;
-      return `${clockRow()}<h2 id="st-title">${wording(question, plot)}</h2>${answers(question)}
+      return `${clockRow()}<h2 id="st-title">${wording(question, shopAt(plot))}</h2>${answers(question)}
         <p class="stakes">${question.back ? `${W.fromBefore} ` : ''}${what === 'buy' ? W.stakesBuy(shopAt(plot)) : W.stakes(pay)}</p>`;
     },
 
     verdict() {
       const { question, choice, result, spot: { plot, what } } = last, id = shopAt(plot), news = (state.day ?? state.report).news;
       const said = result.right ? (what === 'buy' ? W.bought(id) : W.earned(result.got)) : what === 'buy' ? W.stillForSale(id) : '';
-      return `<p class="asked" id="st-title">${wording(question, plot)}</p>${answers(question, choice, result)}
+      return `<p class="asked" id="st-title">${wording(question, shopAt(plot))}</p>${answers(question, choice, result)}
         <p class="verdict ${result.right ? 'good' : 'bad'}" role="status">${opening(choice, result)}${said}${plus(result)}</p>
         ${result.right ? '' : `<div class="working"><p>${W.steps}</p>${steps(question, format).map(line => `<b>${line}</b>`).join('')}</div>`}
         ${gossip(news)}
@@ -117,6 +108,7 @@ export function createStreet({ openMenu }) {
   /* What the stage shows on each screen */
 
   const views = {
+    ask: () => ({ scene: 'street', state }),
     home: () => ({ scene: 'street', state }),
     ready: () => ({ scene: 'street', state }),
     offer: () => ({ scene: 'street', state, die: state.day.spot.die }),
@@ -144,6 +136,29 @@ export function createStreet({ openMenu }) {
     stage.show(view);
   }
 
+  // Alone or with friends? Asked on arrival, unless a day was left halfway.
+  function ask(why = null) {
+    notice = why;
+    screen = 'ask';
+    draw('#st-title');
+    notice = null;
+  }
+
+  // how: 'open' a room, 'code' to type one, 'resume' the game that was going on, or the number of an invitation.
+  let coming = false;
+  async function together(how) {
+    if (coming) return;
+    coming = true;
+    clock.stop();
+    try {
+      const { createFriends } = await import('./friends.js');
+      friends ??= createFriends({ W, stage, band: () => state.band, back: why => { if (playing) ask(why); } });
+    } catch { return playing && ask('offline'); } finally { coming = false; }
+    if (!playing) return;
+    screen = null;
+    friends.open(how);
+  }
+
   // Works out where the day is and shows it.
   function go() {
     last = null;
@@ -169,7 +184,7 @@ export function createStreet({ openMenu }) {
     screen = 'rolling';
     draw('#st-title');
     document.querySelector('meta[name="theme-color"]').content = SKY.street;
-    const there = await stage.roll(state, from, () => { if (screen === 'rolling') $('#st-title').textContent = W.walking(die); });
+    const there = await stage.roll(state, { from, die }, () => { if (screen === 'rolling') $('#st-title').textContent = W.walking(die); });
     if (there && playing && screen === 'rolling' && state === now) go();
   }
 
@@ -188,6 +203,9 @@ export function createStreet({ openMenu }) {
 
   const actions = {
     menu: () => openMenu(),
+    alone: () => { asked = true; go(); asked = false; },
+    together: () => together('open'),
+    code: () => together('code'),
     go: () => { S.startDay(state); go(); },
     roll: () => roll(),
     ask: () => { if (screen === 'offer') { S.ask(state); go(); } },
@@ -200,6 +218,7 @@ export function createStreet({ openMenu }) {
   $('#street').addEventListener('click', e => {
     const button = e.target.closest('button');
     if (!button || button.disabled) return;
+    if (friends?.on && button.dataset.st !== 'menu') return friends.tap(button);
     if (button.dataset.choice) return answer(+button.dataset.choice);
     actions[button.dataset.st]?.();
   });
@@ -211,9 +230,16 @@ export function createStreet({ openMenu }) {
     open() {
       playing = true;
       stage ??= new Stage($('#st-stage'), $('#st-free'));
-      go();
+      const code = invited();
+      if (code || tableWaits()) together(code ?? 'resume');
+      else if (S.phase(state) === 'home') ask();
+      else go();
     },
-    leave() { playing = false; clock.stop(); },
+    leave() { playing = false; clock.stop(); friends?.pause(); },
+    // The game with friends, while it is on the screen.
+    get together() { return !!friends?.on; },
+    leaveFriends() { friends.leave(); },
+    ask() { clock.stop(); ask(); },
 
     start(band) {
       state = S.newGame(band);
@@ -227,7 +253,7 @@ export function createStreet({ openMenu }) {
     // After a change of the save in another tab.
     reload() {
       state = loadStreet();
-      if (playing && state) go();
+      if (playing && state && !friends?.on) go();
       return !!state;
     },
   };

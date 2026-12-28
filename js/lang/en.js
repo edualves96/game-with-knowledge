@@ -318,6 +318,10 @@ export default {
     changeAgeAsk: band => `<b>Change to “${band}”?</b> Your shops and coins will be gone for good, and you start on a new street.`,
     startOverAsk: '<b>Start over?</b> Your shops and coins will be gone for good.',
     keep: 'Keep my shops',
+    friends: 'Play with friends',
+    friendsHow: 'Everyone throws the die in turn. Get a sum right and you buy a shop or earn coins. In the end, whoever has the most shops wins.',
+    friendsLeave: 'Leave the game with friends',
+    friendsHome: 'Your seat is kept. If your turn comes, the game plays for you until you are back.',
   },
 
   numbers: {

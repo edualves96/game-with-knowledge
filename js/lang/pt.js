@@ -321,6 +321,10 @@ export default {
     changeAgeAsk: band => `<b>Mudar para «${band}»?</b> As tuas lojas e moedas desaparecem para sempre e começas numa rua nova.`,
     startOverAsk: '<b>Começar de novo?</b> As tuas lojas e moedas desaparecem para sempre.',
     keep: 'Manter as lojas',
+    friends: 'Jogar com amigos',
+    friendsHow: 'Cada um lança o dado na sua vez. Quando acertas numa conta, compras uma loja ou ganhas moedas. No fim, ganha quem tiver mais lojas.',
+    friendsLeave: 'Sair do jogo com amigos',
+    friendsHome: 'O teu lugar fica guardado. Se for a tua vez, o jogo joga por ti até voltares.',
   },
 
   numbers: {

@@ -56,7 +56,7 @@ export class Clock {
 
 // A tap meant for an answer must not land on what takes its place when the time runs out.
 let heldUntil = 0;
-const holdTaps = () => { heldUntil = Date.now() + 700; };
+export const holdTaps = () => { heldUntil = Date.now() + 700; };
 globalThis.document?.addEventListener('click', e => {
   if (Date.now() < heldUntil) { e.stopPropagation(); e.preventDefault(); }
 }, true);

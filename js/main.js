@@ -29,8 +29,18 @@ const openPostcards = async () => {
 };
 const openStreet = async () => {
   const { createStreet } = await import('./street/game.js');
-  return street ??= createStreet({ openMenu: () => showGameMenu() });
+  return street ??= createStreet({ openMenu: () => showGameMenu(), invited });
 };
+
+// An invitation to play with friends, such as #join-482915. The number is handed to the game, and the address becomes the one of the game.
+let invitation = null;
+function invited() { const code = invitation; invitation = null; return code; }
+function readInvitation() {
+  const [, code] = location.hash.match(/^#join-(\d{6})$/) ?? [];
+  if (!code) return;
+  invitation = +code;
+  history.replaceState(history.state, '', '#play-street');
+}
 // The games in their own folders. W: their texts. anySubject: whether the subjects chosen in the menu matter.
 const GAMES = {
   football: { W: T.football, anySubject: true, saved: () => football.career, get: async () => football },
@@ -413,7 +423,7 @@ function route(left) {
     if (left) focusCard(left);
     return;
   }
-  if (wanted === game) return;
+  if (wanted === game) { if (invitation) street.open(); return; }
   if (game) goHome();
   if (wanted === 'town') { if (state) play(); else showStart(); } else if (GAMES[wanted].saved()) playGame(wanted); else showGameStart(wanted);
 }
@@ -425,6 +435,7 @@ function toHome() {
   if (game) goHome(); else focusCard(left);
 }
 addEventListener('hashchange', e => {
+  readInvitation();
   const left = PLAY[new URL(e.oldURL).hash];
   page.left = !left && !!PLAY[location.hash];
   route(left);
@@ -566,6 +577,7 @@ function showGameStart(name) {
 
 // Both ways of losing what you have ask first, like in the town's menu.
 function showGameMenu(confirming = null) {
+  if (game === 'street' && street.together) return showFriendsMenu();
   view = { mode: 'game-menu', game };
   const { W, saved, anySubject } = GAMES[game], { right, wrong, band } = saved();
   const sure = (text, button) => `<p>${text}</p><div class="row"><button class="btn quiet" data-do="game-menu">${W.keep}</button><button class="btn danger" ${button}>${T.startOver}</button></div>`;
@@ -573,6 +585,7 @@ function showGameMenu(confirming = null) {
     <p>${W.menuHow}</p>
     ${right + wrong ? `<p>${W.answered(right, right + wrong)}</p>` : ''}
     ${yourPoints()}
+    ${W.friends ? `<div class="group"><button class="btn quiet" data-do="friends">${W.friends}</button></div>` : ''}
     <div class="group"><h3>${T.difficulty}</h3><div class="choices">${BANDS.map(b => `<button class="btn" data-recareer="${b.id}" aria-pressed="${b.id === band}">${T.bands[b.id]}</button>`).join('')}</div>
       ${T.bands[confirming] ? sure(W.changeAgeAsk(T.bands[confirming]), `data-career="${confirming}"`) : ''}</div>
     ${anySubject ? subjectChoice() : ''}
@@ -584,6 +597,19 @@ function showGameMenu(confirming = null) {
       ? sure(W.startOverAsk, 'data-do="game-wipe"')
       : `<button class="btn quiet" data-do="game-confirm">${T.startOver}</button>`}</div>`);
   if (confirming) sheet.querySelector('[data-do="game-menu"]').focus({ focusVisible: false });
+}
+
+// In a game with friends: nothing here touches your own street.
+function showFriendsMenu() {
+  view = { mode: 'game-menu', game };
+  const { W, saved } = GAMES[game];
+  show(`<div class="top plain"><h2 id="sheet-title">${W.title}</h2>${closeButton()}</div>
+    <p>${W.friendsHow}</p>
+    ${yourPoints()}
+    ${answerTime(saved().band)}
+    <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
+    <div class="group"><button class="btn quiet" data-do="friends-leave">${W.friendsLeave}</button></div>
+    <div class="group"><button class="btn quiet" data-do="home">${T.home.back}</button><p class="stakes">${W.friendsHome}</p></div>`);
 }
 
 async function wipeGame() {
@@ -696,6 +722,8 @@ sheet.addEventListener('click', e => {
     'leave-now': async () => { button.disabled = true; try { await leave(); showRanking(); } catch { askLeave(true); } },
     'come-back': () => { comeBack(); showRanking(); },
     'game-menu': () => showGameMenu(),
+    friends: () => { sheet.close(); street.ask(); },
+    'friends-leave': () => { sheet.close(); street.leaveFriends(); },
     'game-confirm': () => showGameMenu('wipe'),
     'game-wipe': () => wipeGame(),
     again: () => location.reload(), // a browser may remember that a file did not arrive
@@ -813,6 +841,7 @@ if (worker) {
 drawWords();
 state = load();
 drawHome();
+readInvitation();
 route();
 send(); // points from the last time without internet
 if (arrival) showArrival();

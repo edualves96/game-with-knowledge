@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BANDS, CATEGORIES, DATABASE, LINKS } from '../js/config.js';
+import { MOST } from '../js/street/together.js';
 import { BANK, linesOf } from '../js/questions/index.js';
 import { moving, pictures } from './art.js';
 import en from '../site/en.js';
@@ -81,7 +82,9 @@ function facts(site, id) {
   const game = key => ({
     '@type': ['VideoGame', 'WebApplication'], '@id': `${SITE}${pathOf(site, key)}#game`,
     name: site.games[key].name, url: SITE + pathOf(site, key), description: site.pages[key].description, image: `${SITE}art/${key}.svg`,
-    inLanguage: site.html, applicationCategory: 'GameApplication', operatingSystem: 'Any', gamePlatform: 'Web browser', playMode: 'https://schema.org/SinglePlayer',
+    inLanguage: site.html, applicationCategory: 'GameApplication', operatingSystem: 'Any', gamePlatform: 'Web browser',
+    playMode: key === 'street' ? ['https://schema.org/SinglePlayer', 'https://schema.org/MultiPlayer'] : 'https://schema.org/SinglePlayer',
+    ...(key === 'street' && { numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 1, maxValue: MOST } }),
     typicalAgeRange: '6-', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' }, publisher: maker,
   });
   if (id === 'home') return [{ '@type': 'WebSite', name: site.name, url, description: page.description, inLanguage: site.html, publisher: maker }, ...GAMES.map(game)];
@@ -97,7 +100,7 @@ function head(site, id) {
   const page = site.pages[id], path = pathOf(site, id), url = SITE + path, home = id === 'home';
   const scripts = home ? [...(site.path ? [] : [CHOOSE_LANGUAGE]), recovery(site.trouble)] : [];
   // These pages may talk to no other site but our own database: the browser itself keeps the promise made on the privacy page.
-  const policy = `default-src 'none'; script-src ${["'self'", ...scripts.map(sha)].join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'${DATABASE ? ` ${DATABASE.url}` : ''}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'`;
+  const policy = `default-src 'none'; script-src ${["'self'", ...scripts.map(sha)].join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'${DATABASE ? ` ${DATABASE.url}${home ? ` ${DATABASE.url.replace(/^http/, 'ws')}` : ''}` : ''}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'`;
   const other = [...SITES.map(s => [s.html, SITE + pathOf(s, id)]), ['pt', SITE + pathOf(pt, id)], ['x-default', SITE + pathOf(en, id)]];
   return lines(
     '<meta charset="utf-8">',

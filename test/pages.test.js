@@ -81,7 +81,8 @@ test('what search engines read about the games is valid', () => {
 test('the pages only trust their own scripts', () => {
   for (const { file, html } of pages) {
     const policy = one(html, /http-equiv="Content-Security-Policy" content="([^"]+)"/g);
-    assert.ok(!/https?:/.test(policy.replace(` ${DATABASE?.url};`, ';')), file); // nothing from, or to, any other site but our own database
+    const others = policy.split(/[\s;]+/).filter(word => /^\w+:/.test(word)), line = DATABASE?.url.replace(/^http/, 'ws');
+    assert.ok(others.every(word => word === DATABASE?.url || word === line), file); // nothing from, or to, any other site but our own database
     for (const [, script] of html.matchAll(/<script>([^]*?)<\/script>/g)) {
       assert.ok(policy.includes(createHash('sha256').update(script).digest('base64')), `${file} would block one of its scripts`);
     }

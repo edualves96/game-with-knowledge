@@ -28,6 +28,34 @@
 .practise li { background: var(--well); border-radius: 8px; padding: 8px 12px; font-weight: 800; font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 0 20px; }
 .practise span { white-space: nowrap; }
 
+/* With friends */
+.notice { background: #fff1cf; border-radius: 10px; padding: 10px 14px; font-weight: 700; }
+.link { justify-self: center; background: none; border: 0; padding: 12px; min-height: 44px; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.small { font-size: .95rem; }
+.body-form { display: grid; gap: 12px; }
+#street .digits { width: 100%; text-align: center; font-size: 1.7rem; font-weight: 800; letter-spacing: .14em; }
+.invite { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+.invite .number { margin: 0; display: grid; place-content: center; background: var(--well); border-radius: 12px; font-size: 1.7rem; font-weight: 800; letter-spacing: .04em; font-variant-numeric: tabular-nums; user-select: all; white-space: nowrap; }
+.seats { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
+.seats li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 11px; min-height: 42px; padding: 6px 14px; background: var(--well); border-radius: 10px; }
+.seats b { max-width: calc(100% - 30px); overflow-wrap: anywhere; }
+.seats .soft { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; }
+.seats i { flex: none; width: 18px; height: 18px; border-radius: 5px; background: var(--who); }
+.seats .empty { background: none; box-shadow: inset 0 0 0 2px var(--well); color: var(--soft); font-weight: 700; }
+.seats .empty i { background: none; border: 2px dashed #7d5133; }
+.foot.two { grid-template-columns: 1fr auto; gap: 8px 10px; }
+.foot.two .btn:only-of-type, .foot.two .wants { grid-column: 1 / -1; }
+.foot.two .quiet:not(:only-of-type) { padding-inline: 26px; }
+.foot .wants { margin: 0; text-align: center; font-weight: 700; }
+.now, .now .news { display: grid; gap: 8px; }
+.now p:empty, .wants:empty { display: none; }
+.while:not(:empty) { background: #fff1cf; border-radius: 14px; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: baseline; }
+.while h3 { font-size: 1.05rem; margin: 0; }
+.while b { white-space: nowrap; }
+.while .clock, .while .answers, .while .verdict { grid-column: 1 / -1; }
+#street .while .answers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#street .while .answer { min-height: 48px; padding-inline: 4px; font-size: 1.12rem; }
+
 /* So that the street does not jump when there is little to say. */
 @media (max-width: 859px) and (min-height: 481px) { #st-panel .body { min-height: 190px; align-content: start; } }
 

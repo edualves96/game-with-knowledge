@@ -1,13 +1,13 @@
 # Game With Knowledge / Joga com o Conhecimento
 
-Calm, single-player games where knowledge is the only currency. Nothing to buy, no accounts, no ads. In European Portuguese and English.
+Calm games where knowledge is the only currency. Nothing to buy, no accounts, no ads. In European Portuguese and English.
 
 There are four games, all played by answering questions:
 
 - **Age of Quests**: build a town through four Ages, train soldiers, and send them hunting or raiding.
 - **Tactical Knowledge** (Conhecimento Tático): take a football player from a village team to the Planet Cup.
 - **Postcard Trail** (Rota dos Postais): deliver postcards across Europe, learning where each country is, its capital and its flag.
-- **Sum Street** (Rua das Contas): throw a die, walk round a street and buy its shops, doing the sums of every purchase and every customer.
+- **Sum Street** (Rua das Contas): throw a die, walk round a street and buy its shops, doing the sums of every purchase and every customer. Alone, or with up to three friends.
 
 **Play it: https://gameofknowledge.pt/**
 
@@ -35,6 +35,7 @@ Then open http://localhost:4310. Node is the only requirement; there is nothing 
 | Every word of Postcard Trail: countries, cities, facts, descriptions of the flags | `js/postcards/words/pt.js` and `js/postcards/words/en.js` |
 | Sums of Sum Street: the kinds, which ones each age gets and with what numbers | `js/street/sums.js` |
 | Throws in a day, prices, tips and how the neighbours behave in Sum Street | the top of `js/street/engine.js` |
+| Rounds, prices and coins of Sum Street with friends | the top of `js/street/together.js`. If the same moves would then give another game, add one to `RULES` |
 | Every word of Sum Street: shops, what they sell, and how each sum is said | `js/street/words/pt.js` and `js/street/words/en.js` |
 | How the web pages are put together, and a new game on the home page | `tools/pages.js`, with the look in `css/site.css` |
 | Subjects of the questions, and the links that open a game with only some of them, such as `/?only=hist-geo#play-football` | `CATEGORIES` in `js/config.js`, and `js/subjects.js` |
@@ -44,7 +45,7 @@ Then open http://localhost:4310. Node is the only requirement; there is nothing 
 | Artwork | `js/art.js`, `js/football/art.js` for the football game, `js/postcards/flags.js` and `js/postcards/scenes.js` for the flags and the postcards, and `js/street/art.js` for the shops. `tools/art.js` turns it into the pictures of the web pages |
 | Colours of each Age | top of `css/game.css`. Text and button colours: top of `css/site.css` |
 | Rules | `js/engine.js`, and `engine.js` in `js/football/`, `js/postcards/` and `js/street/` |
-| Screens | `js/main.js` (Age of Quests, and what the home page remembers about you), `js/football/game.js`, with the moving pitch in `js/football/pitch.js`, `js/postcards/game.js`, with the moving map in `js/postcards/atlas.js`, and `js/street/game.js`, with the moving street in `js/street/stage.js` |
+| Screens | `js/main.js` (Age of Quests, and what the home page remembers about you), `js/football/game.js`, with the moving pitch in `js/football/pitch.js`, `js/postcards/game.js`, with the moving map in `js/postcards/atlas.js`, and `js/street/game.js`, with the moving street in `js/street/stage.js` and the game with friends in `js/street/friends.js` |
 
 The map of Postcard Trail, `js/postcards/map.js`, is made by `tools/make-map.js` from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. Its borders are the ones Portugal recognises.
 
@@ -66,7 +67,7 @@ GitHub Pages serves the `main` branch as it is, so every push updates the live g
 
 Every question has a time to answer (`js/clock.js`), so that nobody can look it up. It counts from when the question is first seen, and closing the game does not stop it. Running out of time is a wrong answer.
 
-Progress is saved in each player's browser, tied to the web address. Each game has its own save, and Age of Quests and Tactical Knowledge avoid questions already seen in the other. The menu of Age of Quests can turn a town into a code to paste on another device (`js/backup.js`). The only things that leave the device are the ones the ranking and the statistics need, below. The pages forbid the browser to contact any other site (`Content-Security-Policy` in `tools/pages.js`). If that ever changes, update the privacy page too: https://gameofknowledge.pt/privacy/.
+Progress is saved in each player's browser, tied to the web address. Each game has its own save, and Age of Quests and Tactical Knowledge avoid questions already seen in the other. The menu of Age of Quests can turn a town into a code to paste on another device (`js/backup.js`). The only things that leave the device are the ones the ranking, the games with friends and the statistics need, below. The pages forbid the browser to contact any other site (`Content-Security-Policy` in `tools/pages.js`). If that ever changes, update the privacy page too: https://gameofknowledge.pt/privacy/.
 
 A browser keeps the saves of each address apart, so moving the games to another one would start everyone from zero. That is why the first address, https://edualves96.github.io/age-of-quests/, is still there, in a repository of its own: it sends players here with what they had (`tools/old-address.js`), and `js/arrive.js` puts it away. Keep that repository for as long as someone may still come from there.
 
@@ -77,9 +78,22 @@ Whoever starts a game gets a random name, such as CrazyNapkin, and every right a
 1. Create a Supabase project, open its SQL Editor, paste all of `database/ranking.sql` and run it once.
 2. Put the project's address and its **publishable** key in `DATABASE`, in `js/config.js`. That key is made to be seen by everyone. The secret key and the database password never belong in this repository.
 
-The database accepts three requests and nothing else: save points, show the ranking, and leave it. It only takes names from its own list, so nobody can put a rude word there. The answers are checked on the player's device, so someone who knows how could still send false points; the database only makes that slow. To remove a player, delete the row in the table `players` of the schema `ranking`.
+For the ranking, the database accepts three requests and nothing else: save points, show the ranking, and leave it. It only takes names from its own list, so nobody can put a rude word there. The answers are checked on the player's device, so someone who knows how could still send false points; the database only makes that slow. To remove a player, delete the row in the table `players` of the schema `ranking`.
 
 A free Supabase project is paused after about a week with little use, and comes back from its dashboard. Meanwhile the games work as usual and keep the points until the ranking is back.
+
+## Playing together
+
+Two to four people can share one street in Sum Street, each on their own device. To set it up, paste all of `database/together.sql` in the SQL Editor of the same Supabase project and run it once, after `database/ranking.sql`.
+
+The database knows no game rules. It keeps an ordered list of moves, which are small numbers, and draws a random number for each one. Every device follows the same list with the same rules (`js/street/together.js`), so they all see the same street, and a move out of turn changes nothing. Whether a sum was right is decided on the player's own device, so this is for friends and not for prizes. Another game can use the same tables: it only needs rules and screens of its own.
+
+- `js/together/room.js` is the room: coming in with the six digits or the link (`#join-482915`), sending moves until they get through, and finding the same seat again after a reload.
+- `js/together/line.js` is a live line on Supabase Realtime. All it ever says is "look again", so nothing about the game goes through it. Where it is blocked, the devices ask for news every few seconds instead.
+- If someone leaves, or is silent for 35 seconds, the other devices play for them until they are back.
+- Only the random names are shown, nobody can write anything, and the age stays on the device. Rooms are erased within a day.
+
+The free plan of Supabase allows 200 devices connected at the same time, which is about 50 games of four.
 
 ## The statistics
 

@@ -7,6 +7,7 @@ import { MATCH, STARS, STARS_NEEDED } from '../js/football/config.js';
 import { DAYS } from '../js/postcards/engine.js';
 import { COUNTRIES, LEVELS } from '../js/postcards/facts.js';
 import { THROWS, plots } from '../js/street/engine.js';
+import { MOST, ROUNDS } from '../js/street/together.js';
 import words from '../js/lang/en.js';
 
 const link = (url, text) => `<a href="${url}">${text}</a>`;
@@ -42,7 +43,7 @@ export default {
     },
     street: {
       name: words.street.title, about: 'Throw the die, walk round the street and buy the shops. Every purchase and every customer is a sum.',
-      facts: 'Days of about 4 minutes.',
+      facts: 'Days of about 4 minutes. On your own or with friends.',
       picture: 'A round street seen from above, with shops, plots for sale, a die in the middle and three wooden people out for a walk.',
     },
     next: { name: 'Next game', about: 'Still a secret.' },
@@ -87,11 +88,12 @@ export default {
         ['How long do I have to answer?', `It depends on the age you chose: ${times}. If you need more time to read, the menu of each game gives you double. When the time runs out, it counts as a wrong answer. The time keeps running if you close the game in the middle of a question, so stop between two.`],
         ['Can I choose the subjects of the questions?', `Yes, in the menu of Age of Quests and ${words.football.title}: only history, for example, or history and science. It is the same for both and you can change it whenever you like. ${words.postcards.title} is always about geography, and ${words.street.title} is all sums. For homework, there are [links that already open with one subject|teachers].`],
         ['Do the games share questions?', `Age of Quests and ${words.football.title} use the same ones, but each first gives you those you have not seen in either of them. The ones in ${words.postcards.title} are different: they come from the map. And the sums in ${words.street.title} are made on the spot.`],
+        ['Can I play with friends?', `In [${words.street.title}|street], yes: up to ${MOST} of you, each on your own device. The other games are for one person.`],
         ['Can I play on another device?', 'Your town, yes. In the menu of Age of Quests, “Get my code” turns it into a code. On the other device, choose “I have a code” and paste it. Your name and your points, and for now your football career, your passport and your shops, stay on the device where you started.'],
         ['What are the points for?', `For the ranking, which is the same for all the games. Every right answer is worth ${POINTS} points, whatever your age. They buy nothing and nobody can buy them.`],
         ['Can I choose my name?', 'No. The games pick it at random, so nobody writes their real name or something rude. It never changes, unless you clear your browser data. If someone else already has it, yours gets a number.'],
         ['Can my town, my career, my passport or my shops disappear?', 'Yes, if you clear your browser data or play in a private window, because they are only saved in this browser. Some browsers also clear sites you have not opened in a while. To keep your town safe, save a copy of its code.'],
-        ['Does it work without internet?', 'Yes, once you have opened it with a connection.'],
+        ['Does it work without internet?', 'Yes, once you have opened it with a connection. Only the ranking and the games with friends need one.'],
         ['How do I install it?', 'In your browser menu, choose “Install” or “Add to Home screen”. On an iPhone or iPad, it is under the Share button.'],
         ['I found a mistake in a question. What now?', `Thank you for noticing! Tell us ${link(LINKS.report, 'on GitHub')}. That page is public and needs an account, so if you are a child, ask an adult.`],
       ],
@@ -152,7 +154,7 @@ export default {
     street: {
       slug: 'maths-game/', label: words.street.title,
       title: 'Free Maths Game: Sums, Times Tables and Percentages',
-      description: 'A free online maths game: throw the die, get the sums right and buy the shops on the street. Times tables, change and percentages, for ages 6 and up.',
+      description: 'A free online maths game to play alone or with friends: get the sums right and buy the shops. Times tables, change and percentages, for ages 6 and up.',
       heading: 'Sum Street: a maths game with shops, customers and change',
       intro: 'You walk round a street full of plots for sale. Every right sum gets you a shop or some coins, until there is no plot left.',
       sections: [
@@ -160,6 +162,9 @@ export default {
         ['What sums are there?', 'For ages 6 to 9, adding, taking away and giving change in euros. For ages 10 to 13, times tables, divisions, money with cents and areas. From 14 on, percentages, discounts, averages, fractions and scales. Adults also get VAT, interest and profit margins. They get harder from street to street.'],
         ['What if I get one wrong?', 'You lose nothing, neither coins nor shops. You see the sum worked out step by step, and from the next day on it comes back, until you get it right. Running out of time is the same.'],
         ['Who are Ana and Rui?', 'They are your neighbours, and the game plays for them. They buy shops too and, when they visit yours, they pay you. You get a tip for helping in theirs. Nobody ends up with nothing.'],
+        ['Can I play with friends?', `Yes, up to ${MOST} people on the same street, each on their own device. Choose “With friends” and send the invitation, which is a link or a six-digit code. Everyone gets sums and time for their own age, and throws the die ${ROUNDS} times. In the end, whoever has the most shops wins. If there are only two of you, Ana plays too. Your own street stays saved for later.`],
+        ['What do I do while my friends play?', 'You see what happens to them, and you can do a small sum, worth 1 coin. A game for two takes about 6 minutes, and one for four about 12.'],
+        ['What if someone leaves halfway?', 'The game plays for them, so nobody has to wait. If they want to come back, they only have to open the invitation again.'],
         ['What happens when the street is full?', `Your shops stay yours for good and you move to a bigger street. The first one has ${plots(1)} plots and the fourth has ${plots(4)}. With four full streets you have won the game, but you can go on.`],
         ['How long does it take?', 'A day takes about 4 minutes, and you can stop between two sums. The four streets take about an hour, and longer if you get some wrong.'],
         ['Are the coins real money?', 'No. They only exist inside the game, you earn them with right answers and nobody can buy them.'],
@@ -181,7 +186,7 @@ export default {
         ['What happens after a wrong answer?', 'The game shows the right one and only moves on when you want it to. It is a good moment to talk about it, with no clock running.'],
         ['Is there a time limit?', `Yes: ${times}. It is enough to read and think, but not to go and look the answer up on the internet. Anyone who needs more time to read can have double: choose it in the menu of each game.`],
         ['For homework', 'The games open in the browser of a computer, tablet or phone, and there is nothing to sign up for. A football match, a trip in Postcard Trail or a day in Sum Street takes about 4 minutes, so it fits well into homework. Once opened, the games also work without internet. There is [a page for teachers|teachers], with ideas for homework and group work.'],
-        ['For parents', 'There is nothing to buy, there are no ads and players cannot write to each other. The ranking only shows random names. Read [what we keep and what we do not|privacy].'],
+        ['For parents', 'There is nothing to buy, there are no ads and players cannot write to each other. The ranking only shows random names. Only people with the invitation can join a game with friends. Read [what we keep and what we do not|privacy].'],
       ],
     },
 
@@ -215,10 +220,11 @@ export default {
         ['Do the questions follow a curriculum?', 'No. They are general knowledge, and do not follow any textbook or curriculum. Before you send a link, play a match on that subject to see if it suits you.'],
         ['How do I know the homework was done?', 'From the notebook. The games do not send results or names to the teacher. In the menu of each game, pupils see how many questions they got right.'],
         ['What about a quiz in class, without phones?', 'You can read out [the 100 questions, with the answers|questions]. They are grouped by age.'],
+        ['Can pupils play with each other?', `Yes, in [${words.street.title}|street]: up to ${MOST} pupils on the same street, each at home. One of them chooses “With friends” and sends the invitation to the others. Everyone gets sums for the age they chose, so brothers, sisters and classmates of different years can play together too.`],
         ['How many questions are there?', `In each subject, more than ${young} for ages 6 to 9 and more than ${others} at each of the next levels. Once a pupil has seen them all, they start again. Sums are made on the spot, so they never run out.`],
         ['What if someone needs more time?', 'The menu of each game has a choice of double time to answer. The clock only runs while a question is waiting for its answer.'],
-        ['What data about pupils is kept?', 'None that says who they are. There are no accounts and no emails, and pupils cannot write to each other. The ranking only gets a random name and the points, and anyone can leave it. Read [the privacy policy|privacy].'],
-        ['What do we need?', 'A computer, tablet or phone with an up-to-date browser. Once opened, the games also work without internet. Anyone with none of these at home can play in a group or in the library. If the network there blocks websites, it is enough to allow gameofknowledge.pt.'],
+        ['What data about pupils is kept?', 'None that says who they are. There are no accounts and no emails, and pupils cannot write to each other. The ranking only gets a random name and the points, and anyone can leave it. In a game between classmates, the moves are kept for less than a day, with the same random names. Read [the privacy policy|privacy].'],
+        ['What do we need?', 'A computer, tablet or phone with an up-to-date browser. Once opened, the games also work without internet. Anyone with none of these at home can play in a group or in the library. If the network there blocks websites, it is enough to allow gameofknowledge.pt and, for games between classmates, zvzijgbrewpxfqnzvqnm.supabase.co.'],
         ['What if brothers, sisters or classmates share a computer?', `The game is saved in the browser. For the next player, choose “${words.startOver}” in the menu. The random name and the points belong to the computer, so they stay.`],
         ['Found a mistake, or have an idea?', `Tell us ${link(LINKS.report, 'on GitHub')}. That page is public and needs an account.`],
       ],
@@ -256,13 +262,14 @@ export default {
       title: 'Privacy Policy | Game With Knowledge',
       description: 'Game With Knowledge never asks who you are: no accounts, no ads and no cookies. The ranking only gets a random name and your points. See how it works.',
       heading: 'Privacy policy',
-      intro: '<b>In short: we do not know who you are.</b> There are no accounts, no ads and no cookies. For the ranking, your device sends a random name and your points. We also count visits, without knowing who made them.',
+      intro: '<b>In short: we do not know who you are.</b> There are no accounts, no ads and no cookies. For the ranking, your device sends a random name and your points. If you play with friends, it also sends your moves, which we delete in less than a day. And we count visits, without knowing who made them.',
       sections: [
-        ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, your shops from Sum Street, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
-        ['What goes to the ranking', 'When you start a game you get a random name, such as CrazyNapkin. From your first right answer on, the ranking keeps that name, your points, when you joined, when you last scored, and a random key that proves the points are yours. Everyone can see the name and the points. Your age group and your answers are never sent.'],
+        ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, your shops from Sum Street, your seat in the last game with friends, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
+        ['What goes to the ranking', 'When you start a game you get a random name, such as CrazyNapkin. From your first right answer on, the ranking keeps that name, your points, when you joined, when you last scored, and a random key that proves the points are yours. Everyone can see the name and the points. The ranking never gets your age group or your answers.'],
         ['Leaving the ranking', 'Open the ranking and choose “Leave the ranking”. Your name, points and key are deleted from it, and you can go on playing without it.'],
+        ['When you play with friends', 'In Sum Street you can play with whoever has the invitation, which only carries a number. So that you all see the same, we keep the random name of each player, the moves (throwing the die, buying or walking on, getting a sum right or wrong, leaving and coming back), when each player joined and was last there, and a random key that proves which seat is yours. Only the people in that game see the names and the moves. Your age group, the sums you get and the answer you choose are never sent, and nobody can write messages. We delete all of it in less than a day.'],
         ['How we count visits', 'To know how many people come, and from which countries, each visit adds one to a few totals of the day: the time zone of your device, which tells the country; whether it is a phone, a tablet or a computer; the language; the first page you opened; the kind of place you came from, such as Google; and the games you open. Only the totals are saved. We do not save your IP address or anything that tells you apart from other people, and we leave nothing on your device to count you. A visit only counts after you tap, scroll or type. If your browser asks sites not to track you, it is not counted.'],
-        ['Where the ranking and the totals live', `In a database at Supabase, a company that looks after databases. When your device talks to it, Supabase receives your IP address, as any website does. Read ${link(LINKS.database, "Supabase's privacy policy")}.`],
+        ['Where the ranking, the games with friends and the totals live', `In a database at Supabase, a company that looks after databases. During a game with friends, your device stays connected to it, to know at once when something happens. When it talks to it, Supabase receives your IP address, as any website does. Read ${link(LINKS.database, "Supabase's privacy policy")}.`],
         ['Your town code', 'It holds your town, your age group and which questions you have seen. It has no name or contact details in it, and it only leaves your device if you share it.'],
         ['Where the games live', `The games are hosted on GitHub Pages. When you open them, GitHub receives your IP address, as any website does, and keeps it for security. We cannot see those records. Read ${link(LINKS.host, "GitHub's privacy statement")}.`],
         ['Children', 'The games never ask for a name, email, photo or any other personal detail. They only ask for an age group, to choose how hard the questions are.'],

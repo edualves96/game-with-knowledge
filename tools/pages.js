@@ -17,7 +17,7 @@ import { inAddress } from '../js/subjects.js';
 
 export const SITE = 'https://gameofknowledge.pt/'; // the old address knows it too: tools/old-address.js
 export const SITES = [en, pt];
-const GAMES = ['town', 'football', 'postcards', 'street', 'island', 'footprint']; // each has a page, a card on the home page and a picture in tools/art.js
+const GAMES = ['town', 'football', 'postcards', 'street', 'island', 'footprint', 'express']; // each has a page, a card on the home page and a picture in tools/art.js
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 const words = site => LANGUAGES[site.code]; // those of the games
@@ -243,7 +243,7 @@ function teachers(site, path) {
   const page = site.pages.teachers, { plans, links, ages } = page, names = words(site).categories;
   const least = [1, 2].map(level => Math.min(...CATEGORIES.filter(c => c !== 'num').map(c => linesOf('en', level, c).length)));
   // Some games are always about one subject, so their links leave the subjects of the other games alone.
-  const always = { geo: 'postcards', nature: 'footprint', num: 'street' };
+  const always = { geo: 'postcards', hist: 'express', nature: 'footprint', num: 'street' };
   const open = (cat, game) => `<a class="btn" href="${to(path, site.path)}${game === always[cat] ? '' : new URL(inAddress(SITE, [cat])).search}#play-${game}">${site.games[game].name}<span class="unseen">, ${names[cat]}</span></a>`;
   return `<main id="content">
   <div class="sky short"><h1>${page.heading}</h1><p>${page.intro}</p></div>

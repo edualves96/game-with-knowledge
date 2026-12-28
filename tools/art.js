@@ -10,6 +10,7 @@ import { at as put, board, die, layout, person } from '../js/street/art.js';
 import { island as wholeIsland } from '../js/island/art.js';
 import { MAPS } from '../js/island/map.js';
 import { ART as ANIMAL, paw } from '../js/footprint/art.js';
+import { ART as EVENT, locomotive } from '../js/express/art.js';
 import { IDS } from '../js/engine.js';
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} }); // js/scene.js expects a browser
@@ -94,6 +95,19 @@ function footprint() {
   return picture('0 0 448 250', '--leaf:#3f8d4d;--leaf2:#4b9a57;--trim:#7d5133', `<rect width="448" height="250" fill="#7fae66"/>${trees}${cards}`);
 }
 
+// A train across the hills, with a place still to fill.
+function express() {
+  const hill = (y, bend, fill) => `<path d="M0 ${y + bend}C130 ${y - bend * 2} 290 ${y + bend * 2} 448 ${y - bend}V250H0Z" fill="${fill}"/>`;
+  const rails = y => `<path d="M0 ${y + 4}H448" stroke="#8a5a34" stroke-width="5" stroke-dasharray="6 9"/><path d="M0 ${y}H448" stroke="#5f6d7b" stroke-width="3.5"/>`;
+  const wheel = x => `<circle cx="${x}" cy="-7" r="8" fill="#3a4756"/><circle cx="${x}" cy="-7" r="3" fill="#cfd6de"/>`;
+  const wagon = (x, y, id, colour) => at(x, y, `<path d="M-14 -15H94" stroke="#3a4756" stroke-width="5"/><rect y="-84" width="80" height="70" rx="8" fill="#fffaf0" stroke="${colour}" stroke-width="6"/><svg x="10" y="-79" width="60" height="60" viewBox="-32 -32 64 64">${EVENT[id]}</svg>${wheel(17)}${wheel(63)}`);
+  const engine = at(18, 24, `<svg width="132" height="88" viewBox="0 0 150 100">${locomotive.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`);
+  return picture('0 0 448 250', '--s:0', `<rect width="448" height="250" fill="#c5e7f2"/>${hill(66, 9, '#b5dc93')}${rails(112)}${hill(152, -8, '#93ca6c')}${rails(218)}`
+    + engine + wagon(166, 112, 'dinosaurs', '#a8743f') + wagon(262, 112, 'pyramid', '#d98e1f') + wagon(358, 112, 'colosseum', '#d98e1f')
+    + wagon(22, 218, 'india', '#3f86c4') + `<path d="M108 203H214" stroke="#3a4756" stroke-width="5"/><rect x="126" y="136" width="72" height="62" rx="8" fill="#fffaf0" stroke="#a85400" stroke-width="4" stroke-dasharray="9 7"/><text x="162" y="182" text-anchor="middle" font-family="system-ui,sans-serif" font-size="42" font-weight="800" fill="#8a4500">?</text>`
+    + wagon(222, 218, 'eiffel', '#3a9159') + wagon(318, 218, 'moon', '#cf4034'));
+}
+
 // The top of the home page: the town at one end of the field, and a kickabout at the other.
 // Its ground is the colour of the meadow under it, --meadow in css/site.css.
 // What moves is a few small pieces on top of the picture, which the browser can slide and turn
@@ -132,4 +146,4 @@ function home() {
 // The sea at the bottom of every page, as a tile.
 const waves = () => '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 240 60"><path d="M14 12q9-7 18 0t18 0M130 26q9-7 18 0t18 0M62 46q9-7 18 0t18 0M196 50q7-6 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/></svg>\n';
 
-export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/postcards.svg': postcards(), 'art/street.svg': street(), 'art/island.svg': island(), 'art/footprint.svg': footprint(), 'art/waves.svg': waves() });
+export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/postcards.svg': postcards(), 'art/street.svg': street(), 'art/island.svg': island(), 'art/footprint.svg': footprint(), 'art/express.svg': express(), 'art/waves.svg': waves() });

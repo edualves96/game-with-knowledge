@@ -323,6 +323,18 @@ export default {
     keep: 'Manter o caderno',
   },
 
+  // Comboio da História. O resto dos textos está em js/express/words.
+  express: {
+    title: 'Comboio da História',
+    waiting: n => n ? `Já puseste <b>${n} ${n === 1 ? 'acontecimento' : 'acontecimentos'}</b> na linha do tempo.` : 'O teu primeiro comboio está à espera.',
+    howOldNote: 'Só serve para escolher os acontecimentos e o tempo para responder. Se a mudares mais tarde, começas uma linha do tempo nova.',
+    menuHow: 'O comboio leva os acontecimentos por ordem: primeiro os mais antigos. Descobre onde entra cada vagão novo. Os que puseres no lugar certo ficam na tua linha do tempo.',
+    answered: (right, total) => `Já acertaste no lugar de <b>${right} de ${total}</b> vagões neste jogo.`,
+    changeAgeAsk: band => `<b>Mudar para «${band}»?</b> A tua linha do tempo desaparece para sempre e começas uma nova.`,
+    startOverAsk: '<b>Começar de novo?</b> A tua linha do tempo desaparece para sempre.',
+    keep: 'Manter a linha do tempo',
+  },
+
   // Rota dos Postais. O resto dos textos está em js/postcards/words, que só se carrega com o jogo.
   postcards: {
     title: 'Rota dos Postais',

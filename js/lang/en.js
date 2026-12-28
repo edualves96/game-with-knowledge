@@ -320,6 +320,18 @@ export default {
     keep: 'Keep my notebook',
   },
 
+  // History Express. The rest of its texts is in js/express/words.
+  express: {
+    title: 'History Express',
+    waiting: n => n ? `You have put <b>${n} ${n === 1 ? 'event' : 'events'}</b> in your timeline.` : 'Your first train is waiting.',
+    howOldNote: 'This only sets the events and the time to answer. Changing it later starts a new timeline.',
+    menuHow: 'The train carries events in order: the oldest first. Find out where each new wagon goes. The ones you put in the right place stay in your timeline.',
+    answered: (right, total) => `<b>${right} of ${total}</b> wagons in the right place in this game.`,
+    changeAgeAsk: band => `<b>Change to “${band}”?</b> Your timeline will be gone for good, and you start a new one.`,
+    startOverAsk: '<b>Start over?</b> Your timeline will be gone for good.',
+    keep: 'Keep my timeline',
+  },
+
   // Postcard Trail. The rest of its texts are in js/postcards/words, which only comes with the game.
   postcards: {
     title: 'Postcard Trail',

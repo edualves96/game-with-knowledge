@@ -1,0 +1,79 @@
+/* History Express. Where everything goes on the screen is in game.css. */
+
+#ex-stage { background: #c5e7f2; }
+.hills { position: absolute; inset: 0; width: 100%; height: 100%; }
+.convoy { position: absolute; inset: 0; }
+.unit { position: absolute; }
+
+/* Each chapter of the timeline has its colour. */
+.prehistory { --era: #a8743f; }
+.ancient { --era: #d98e1f; }
+.middle { --era: #8f63bf; }
+.modern { --era: #3f86c4; }
+.century19 { --era: #3a9159; }
+.century20 { --era: #cf4034; }
+.century21 { --era: #2b938f; }
+
+/* The train */
+.engine svg { position: absolute; right: 0; bottom: 0; width: 100%; height: 100%; }
+.wagon { display: grid; padding-bottom: 15px; }
+.wagon::before { content: ""; position: absolute; inset: auto 0 9px; height: 5px; background: #3a4756; }
+.wagon::after { content: ""; position: absolute; inset: auto 12% 0; height: 14px; background: radial-gradient(circle at 7px 7px, #cfd6de 2.4px, #3a4756 2.9px 7px, transparent 7.5px) 0 0 / 14px 14px no-repeat, radial-gradient(circle at 7px 7px, #cfd6de 2.4px, #3a4756 2.9px 7px, transparent 7.5px) 100% 0 / 14px 14px no-repeat; }
+.load { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 1px; padding: 3px 3px 4px; background: #fffaf0; border: 4px solid var(--era); border-radius: 9px 9px 3px 3px; text-align: center; color: var(--ink); }
+.load svg { width: 100%; height: 100%; min-height: 0; }
+.load b { display: block; font-size: .8rem; line-height: 1.08; }
+.load em { display: block; font-style: normal; font-weight: 800; font-size: .82rem; line-height: 1.15; color: #17567f; font-variant-numeric: tabular-nums; }
+.tight .wagon { padding-bottom: 10px; }
+.tight .wagon::before, .tight .gap::before { bottom: 6px; height: 4px; }
+.tight .wagon::after { height: 11px; }
+.tight .gap i { inset: 3px 2px 14px; }
+.tight .gap[aria-pressed="true"] i { inset: 0 -4px 11px; }
+.tight .load { grid-template: minmax(0, 1fr) / 34% minmax(0, 1fr); gap: 3px; padding: 1px 3px; border-width: 3px; }
+.tight .long .load { grid-template-columns: 24% minmax(0, 1fr); }
+.tight .load b { font-size: .7rem; line-height: 1.04; }
+.tight .load em { font-size: .72rem; line-height: 1.1; }
+.wagon.good .load { background: #dff5e3; box-shadow: 0 0 0 4px var(--right); animation: couple .6s ease-out; }
+.wagon.bad .load { background: #fff0d0; box-shadow: 0 0 0 4px #c96f00; animation: couple .6s ease-out; }
+.big .load { grid-template-rows: minmax(0, 1fr); border-width: 7px; padding: 8px; }
+
+/* The places between the wagons */
+.gap::before { content: ""; position: absolute; inset: auto -1px 11px; height: 3px; background: #3a4756; }
+.gap i { position: absolute; inset: 8% 3px 22px; display: grid; place-items: center; border: 2.5px dashed #a85400; border-radius: 8px; background: rgba(255, 250, 240, .8); color: #8a4500; font: 800 1.15rem/1 inherit; }
+button.gap { cursor: pointer; background: none; border-radius: 8px; }
+button.gap i::after { content: "+"; }
+button.gap:hover i { background: #fff3d9; }
+.gap[aria-pressed="true"] i { background: #ffe1a8; border-style: solid; inset: 2% -4px 18px; z-index: 1; }
+.gap[aria-pressed="true"] i::after { content: none; }
+.gap i svg { width: 100%; height: 100%; min-height: 0; max-height: 44px; }
+.gap.no i { border: 2.5px solid var(--wrong); color: var(--wrong); background: #fde3e0; }
+.gap.no i::after { content: "✕"; font-size: .95rem; }
+
+/* Off it goes, and round again from the other side */
+.leaving .unit { animation: depart 3.2s cubic-bezier(.6, 0, .4, 1) .5s backwards; }
+.leaving .turning { animation: roll 1.1s linear infinite; }
+.puffs { animation: chug 1.8s ease-in-out infinite; transform-origin: 36px 26px; }
+
+/* The panel */
+.arriving { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 12px; }
+.arriving .icon { width: 52px; height: 52px; padding: 3px; border-radius: 10px; background: #f8ecd2; }
+.arriving .icon svg { display: block; width: 100%; height: 100%; }
+.where { min-height: 2.7em; display: grid; align-items: center; }
+.moments { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 7px; }
+.moment { width: 100%; min-height: 58px; display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 12px; padding: 5px 10px; text-align: left; color: var(--ink); background: #fffaf0; border-radius: 10px; box-shadow: inset 6px 0 0 var(--era), inset 0 0 0 1px #e5d9bd; padding-left: 16px; }
+.moment:hover { background: #fff3d9; }
+.moment svg { width: 46px; height: 46px; }
+.moment em { display: block; font-style: normal; font-weight: 800; font-size: .88rem; color: #17567f; }
+.moment b { display: block; line-height: 1.2; }
+
+/* On a small phone the train needs the room: the wagon that came in is lit there, and so is the place chosen. */
+@media (max-height: 600px) {
+  .again { display: none; }
+  .arriving h2 { font-size: 1.12rem; }
+  .where { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+}
+
+@keyframes couple { from { transform: translateX(26px); opacity: 0; } }
+@keyframes depart { from { transform: none; } 49% { transform: translateX(-110vw); opacity: 1; } 49.5% { transform: translateX(-110vw); opacity: 0; } 50% { transform: translateX(110vw); opacity: 0; } 50.5% { transform: translateX(110vw); opacity: 1; } }
+@keyframes roll { to { transform: rotate(-360deg); } }
+@keyframes chug { 50% { transform: translate(5px, -4px) scale(1.08); } }
+@media (forced-colors: active) { .load, .gap i, .moment { border: 2px solid; } .gap[aria-pressed="true"] i { border: 5px double Highlight; } }

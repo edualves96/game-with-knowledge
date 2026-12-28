@@ -72,12 +72,14 @@ export const ENEMIES = {
   fortress: { age: 3, soldiers: 12, loot: { stone: 60, coin: 60 } },
 };
 
+// seconds: time to answer each question (js/clock.js).
 // levels: chance of drawing from each question level (1 easiest, 4 hardest).
 export const BANDS = [
-  { id: 'b1', levels: { 1: 1 } },
-  { id: 'b2', levels: { 2: 0.8, 1: 0.2 } },
-  { id: 'b3', levels: { 3: 0.75, 2: 0.2, 4: 0.05 } },
-  { id: 'b4', levels: { 4: 0.7, 3: 0.25, 2: 0.05 } },
+  { id: 'b1', seconds: 60, levels: { 1: 1 } },
+  { id: 'b2', seconds: 45, levels: { 2: 0.8, 1: 0.2 } },
+  { id: 'b3', seconds: 30, levels: { 3: 0.75, 2: 0.2, 4: 0.05 } },
+  { id: 'b4', seconds: 20, levels: { 4: 0.7, 3: 0.25, 2: 0.05 } },
 ];
+export const MORE_TIME = 2; // times as long, for whoever chooses more time in the menu
 
 export const CATEGORIES = ['geo', 'hist', 'sci', 'art', 'sport', 'nature', 'num'];

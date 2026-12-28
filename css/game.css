@@ -106,6 +106,10 @@ dialog[open] { animation: lift .22s cubic-bezier(.2, .8, .3, 1); }
 .meter i { display: block; height: 100%; background: var(--go); border-radius: 7px; transition: width .4s; }
 
 /* Question */
+.clock { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+.clock .meter { height: 8px; }
+.clock i { transition: transform linear; }
+.clock b { min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; line-height: 1; }
 .subject { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; }
 .subject::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 4px; background: var(--cat); }
 [data-cat="geo"] { --cat: #2f7fc1; } [data-cat="hist"] { --cat: #a8642f; } [data-cat="sci"] { --cat: #3f9b62; }
@@ -119,6 +123,10 @@ dialog[open] { animation: lift .22s cubic-bezier(.2, .8, .3, 1); }
 .answer:disabled { cursor: default; color: var(--soft); box-shadow: none; }
 .answer.good { background: var(--right-bg); color: #12613a; }
 .answer.bad { background: var(--wrong-bg); color: #8f2626; animation: shake .35s; }
+@media (max-height: 480px) { /* a phone held sideways: all the answers in sight, because there is a clock */
+  dialog { max-width: 620px; }
+  .answers { grid-template-columns: 1fr 1fr; }
+}
 .answer em { font-style: normal; font-size: .85rem; flex: none; }
 .verdict { font-weight: 700; border-radius: 12px; padding: 12px 14px; }
 .verdict.good { background: var(--right-bg); color: #12613a; }

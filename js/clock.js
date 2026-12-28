@@ -1,0 +1,62 @@
+// The time to answer a question: enough to read it and think, not enough to go and look it up.
+// It counts from the moment the question is first seen, and that moment is saved with the question (since),
+// so closing the game, or going to look somewhere else, does not stop it.
+
+import { BANDS, MORE_TIME } from './config.js';
+import { T } from './i18n.js';
+
+// Whoever needs longer to read can choose more time, in the menu of any game. It is kept on this device.
+const CHOICE = 'game-with-knowledge-time';
+let chosen = false;
+export function moreTime() {
+  try { chosen = localStorage.getItem(CHOICE) === 'more'; } catch { /* private mode: until the page is closed */ }
+  return chosen;
+}
+export function chooseTime(more) {
+  chosen = more;
+  try { if (more) localStorage.setItem(CHOICE, 'more'); else localStorage.removeItem(CHOICE); } catch { /* as above */ }
+}
+
+export const seconds = (band, more = moreTime()) => BANDS.find(b => b.id === band).seconds * (more ? MORE_TIME : 1);
+
+// The question is on the screen. Only the first time counts, unless the device clock went backwards.
+export function begin(question, now) {
+  if (!(question.since <= now)) question.since = now;
+}
+export const left = (question, band, now) => question.since + seconds(band) * 1000 - now;
+
+export const clockRow = () => '<div class="clock"><div class="meter" aria-hidden="true"><i></i></div><b role="timer"></b><span class="unseen" role="status"></span></div>';
+
+// Keeps the clock of a question going, inside box (which has a clockRow), and calls onEnd if it gets to zero.
+const WARN = 10; // seconds left when screen readers are told
+export class Clock {
+  run(box, question, band, onEnd) {
+    this.stop();
+    const [bar, count, spoken] = ['i', 'b', 'span'].map(tag => box.querySelector(`.clock ${tag}`));
+    const at = ms => `translateX(${(ms / 1000 / seconds(band) - 1) * 100}%)`;
+    const tick = () => {
+      const ms = left(question, band, Date.now());
+      if (ms <= 0) {
+        holdTaps();
+        return onEnd();
+      }
+      const next = ms % 1000 || 1000, whole = Math.ceil(ms / 1000);
+      count.textContent = T.time.short(whole);
+      if (whole === WARN) spoken.textContent = T.time.soon(whole);
+      bar.style.transitionDuration = `${next}ms`;
+      bar.style.transform = at(ms - next);
+      this.timer = setTimeout(tick, next);
+    };
+    bar.style.transform = at(left(question, band, Date.now()));
+    bar.getBoundingClientRect(); // so that it moves from there
+    tick();
+  }
+  stop() { clearTimeout(this.timer); }
+}
+
+// A tap meant for an answer must not land on what takes its place when the time runs out.
+let heldUntil = 0;
+const holdTaps = () => { heldUntil = Date.now() + 700; };
+globalThis.document?.addEventListener('click', e => {
+  if (Date.now() < heldUntil) { e.stopPropagation(); e.preventDefault(); }
+}, true);

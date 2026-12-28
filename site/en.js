@@ -8,6 +8,8 @@ import words from '../js/lang/en.js';
 
 const link = (url, text) => `<a href="${url}">${text}</a>`;
 const ages = BANDS.map(b => words.bands[b.id]);
+const [six, ten, fourteen, eighteen] = BANDS.map(b => b.seconds);
+const times = `${six} seconds for ages 6 to 9, ${ten} for 10 to 13, ${fourteen} for 14 to 17 and ${eighteen} from 18 on`;
 
 export default {
   code: 'en', html: 'en', locale: 'en_GB', label: 'English', path: '', manifest: 'manifest.webmanifest',
@@ -22,7 +24,7 @@ export default {
     play: 'Play', how: 'How to play',
     town: {
       name: 'Age of Quests', about: 'Build a town from the Dark Age to the Imperial Age. Every building starts with a question.',
-      facts: 'About 2 h 40 min, as slowly as you like.',
+      facts: 'About 2 h 40 min, in one go or a little at a time.',
       picture: 'A town at sunset, with a castle, a library, a windmill and a harbour.',
     },
     football: {
@@ -43,7 +45,7 @@ export default {
     facts: questions => [
       ['Nothing to buy', 'There are no ads, no accounts and no way to pay to win.'],
       ['Questions for your age', `Choose ${ages[0]}, ${ages[1]}, ${ages[2]} or ${ages[3]}, and the questions change to match.`],
-      ['No hurry', 'No answer has a clock. Stop whenever you like and carry on another day.'],
+      ['Time to think', `Each question gives you from ${eighteen} to ${six} seconds, depending on your age. Between questions, stop whenever you like and carry on another day.`],
       [`More than ${questions} questions`, 'Geography, history, science, art and music, sport, nature and numbers.'],
     ],
     install: 'Install on this device',
@@ -61,7 +63,7 @@ export default {
       title: 'Free General Knowledge Games Online | Game With Knowledge',
       description: 'Free educational games for ages 6 and up. Build a town or make it in football by answering general knowledge questions. No ads, no accounts, even offline.',
       heading: 'General knowledge games where what you know takes you further',
-      intro: 'Build a town or make it in football, one question at a time. Free educational games, with no ads and no hurry, for ages 6 and up.',
+      intro: 'Build a town or make it in football, one question at a time. Free educational games with no ads, for ages 6 and up.',
       picture: 'A town on a green hill, with peg-doll villagers playing football beside it.',
       faq: 'Frequently asked questions',
       questions: [
@@ -69,6 +71,7 @@ export default {
         ['Are these educational games?', 'Yes. You practise geography, history, science, art, sport, nature and sums while you play. See [what each age learns|learn].'],
         ['What are the questions like?', 'They go from very easy to really hard. Here are [100 of them, with the answers|questions].'],
         ['Can I change how hard the questions are?', 'Yes, in the menu of each game, by choosing another age. That starts the game from the beginning.'],
+        ['How long do I have to answer?', `It depends on the age you chose: ${times}. If you need more time to read, the menu of each game gives you double. When the time runs out, it counts as a wrong answer. The time keeps running if you close the game in the middle of a question, so stop between two.`],
         ['Do the two games share questions?', 'They use the same ones, but each game first gives you those you have not seen in either of them.'],
         ['Can I play on another device?', 'Your town, yes. In the menu of Age of Quests, “Get my code” turns it into a code. On the other device, choose “I have a code” and paste it. Your name and your points, and for now your football career, stay on the device where you started.'],
         ['What are the points for?', `For the ranking, which is the same for all the games. Every right answer is worth ${POINTS} points, whatever your age. They buy nothing and nobody can buy them.`],
@@ -92,7 +95,7 @@ export default {
         ['The four Ages', 'Your town grows from the Dark Age to the Feudal Age, the Castle Age and the Imperial Age. Each one brings new buildings and another hour of the day, until the Great Library opens and your city is complete.'],
         ['What are the soldiers for?', 'For fetching more resources. In the Barracks, each right answer trains more soldiers. Send them hunting for grain, or, from the Feudal Age on, raiding enemies. Nobody ever attacks your town.'],
         ['How long does a building take?', `${RULES.buildMinutes} minutes. While you wait you can answer more questions: a right answer takes ${RULES.speedUpRight * 100}% off that time, and a wrong one adds ${RULES.slowDownWrong * 100}%.`],
-        ['What happens if I get it wrong?', `When you start a building, nothing: just try another question. When you speed one up, it takes a little longer. When you evolve one, you lose ${RULES.evolveWrongLoss * 100}% of the resource it makes. In a raid, one soldier goes home. You never lose buildings.`],
+        ['What happens if I get it wrong?', `When you start a building, nothing: just try another question. When you speed one up, it takes a little longer. When you evolve one, you lose ${RULES.evolveWrongLoss * 100}% of the resource it makes. In a raid, one soldier goes home. Running out of time is the same. You never lose buildings.`],
         ['Does my town keep going when I close the game?', 'Yes. Work carries on and your buildings keep making resources. Come back whenever you like.'],
         ['How long is the whole game?', 'About 2 hours and 40 minutes if you get every answer right, and longer with mistakes. You do not have to do it in one go.'],
       ],
@@ -105,12 +108,12 @@ export default {
       heading: 'Tactical Knowledge: a football quiz game where right answers score',
       intro: 'You begin on a muddy village pitch. Right answers move the ball, score goals and win it back, and good matches bring better clubs.',
       sections: [
-        ['How do I play a match?', `A match has ${MATCH.questions} questions and no clock. With the ball, choose who to pass to: each side has its own subject. A right answer takes the ball closer to their goal, and near the goal it is a goal. A wrong one gives the ball to the other team, and then a right answer wins it back. If you miss ${MATCH.theirSteps} in a row while they have it, they score.`],
+        ['How do I play a match?', `A match has ${MATCH.questions} questions, each with its own time to answer. With the ball, choose who to pass to: each side has its own subject. A right answer takes the ball closer to their goal, and near the goal it is a goal. A wrong one, or running out of time, gives the ball to the other team, and then a right answer wins it back. If you miss ${MATCH.theirSteps} in a row while they have it, they score.`],
         ['Are the questions about football?', 'Some are, but most are not. They are general knowledge: geography, history, science, art and music, sport, nature and numbers. Before each pass you choose between two subjects.'],
         ['How do I get to a better club?', `With stars. A win is worth ${STARS.win}, a draw ${STARS.draw} and a loss ${STARS.loss}, so you always move forward. At ${STARS_NEEDED} stars a better club invites you. After four clubs comes the national team, and with it the Planet Cup.`],
         ['What are the coins for?', 'For the looks of your player: hair, boots and goal celebrations. They never help you win.'],
         ['What if I lose a match in the cup?', 'You play it again, and your team helps you a little more each time.'],
-        ['How long does it take to lift the cup?', 'About an hour and a half if you get most answers right, and longer with more mistakes. A match takes around 4 minutes, and you can stop at any moment and carry on later.'],
+        ['How long does it take to lift the cup?', 'About an hour and a half if you get most answers right, and longer with more mistakes. A match takes around 4 minutes, and you can stop between two questions and carry on later.'],
         ['Are the clubs real?', 'No. The clubs, players and countries are all made up.'],
       ],
     },
@@ -127,7 +130,8 @@ export default {
         ['Educational games for ages 14 to 17', 'Closer to what you study at school, from chemistry to revolutions and great painters. For example: “In which year did the French Revolution begin?”'],
         ['Educational games for adults', 'For anyone who likes a challenge. For example: “Which hormone lowers blood sugar?” You can try [100 questions of every level|questions], with the answers.'],
         ['What do you practise?', 'Geography, history, science, art and music, sport, nature and mental maths. You also practise reading carefully and planning ahead: what to build next, or which subject to choose for a pass.'],
-        ['What happens after a wrong answer?', 'The game shows the right one and you carry on. No clock is running, so there is time to think, or to look for the answer together.'],
+        ['What happens after a wrong answer?', 'The game shows the right one and only moves on when you want it to. It is a good moment to talk about it, with no clock running.'],
+        ['Is there a time limit?', `Yes: ${times}. It is enough to read and think, but not to go and look the answer up on the internet. Anyone who needs more time to read can have double: choose it in the menu of each game.`],
         ['In the classroom', 'The games open in the browser of a computer, tablet or phone, and there is nothing to sign up for. A football match takes about 4 minutes, so it fits at the end of a lesson. Once opened, the games also work without internet.'],
         ['For parents', 'There is nothing to buy, there are no ads and players cannot write to each other. The ranking only shows random names. Read [what we keep and what we do not|privacy].'],
       ],
@@ -152,7 +156,7 @@ export default {
       heading: 'About us',
       intro: 'Game With Knowledge is a place for small, calm games where you get ahead with what you know, and with what you learn along the way.',
       sections: [
-        ['Just for fun', 'There is nothing to buy, there are no ads and nobody can pay to win. There is no rush either: the games wait for you.'],
+        ['Just for fun', 'There is nothing to buy, there are no ads and nobody can pay to win. Stop whenever you like, and the games wait for you.'],
         ['You can make things like this', `We also want to show kids that it is possible to make games like these. All of the code is there to see ${link(LINKS.code, 'on GitHub')}.`],
         ['Talk to us', `Found a mistake or have an idea? Write to us ${link(LINKS.report, 'on GitHub')}. That page is public and needs an account, so leave personal details out. If you are a child, ask an adult.`],
         ['Independent', 'This project is not connected to the Age of Empires series or to Microsoft. The clubs, players and countries in Tactical Knowledge are made up.'],
@@ -166,7 +170,7 @@ export default {
       heading: 'Privacy policy',
       intro: '<b>In short: we do not know who you are.</b> There are no accounts, no ads and no cookies. For the ranking, your device sends a random name and your points. We also count visits, without knowing who made them.',
       sections: [
-        ['What stays on your device', 'Your town, your football career, the age groups you chose, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
+        ['What stays on your device', 'Your town, your football career, the age groups you chose, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
         ['What goes to the ranking', 'When you start a game you get a random name, such as CrazyNapkin. From your first right answer on, the ranking keeps that name, your points, when you joined, when you last scored, and a random key that proves the points are yours. Everyone can see the name and the points. Your age group and your answers are never sent.'],
         ['Leaving the ranking', 'Open the ranking and choose “Leave the ranking”. Your name, points and key are deleted from it, and you can go on playing without it.'],
         ['How we count visits', 'To know how many people come, and from which countries, each visit adds one to a few totals of the day: the time zone of your device, which tells the country; whether it is a phone, a tablet or a computer; the language; the first page you opened; the kind of place you came from, such as Google; and the games you open. Only the totals are saved. We do not save your IP address or anything that tells you apart from other people, and we leave nothing on your device to count you. A visit only counts after you tap, scroll or type. If your browser asks sites not to track you, it is not counted.'],

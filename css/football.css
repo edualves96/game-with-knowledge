@@ -56,6 +56,7 @@
 /* The panel */
 #fb-panel { position: relative; display: block; width: calc(100% + 16px); max-width: 620px; max-height: 66dvh; overflow: auto; background: var(--panel); border-radius: 18px 18px 0 0; }
 #fb-panel .body { grid-template-columns: minmax(0, 1fr); padding: 16px 16px max(16px, env(safe-area-inset-bottom)); gap: 12px; }
+@media (max-height: 600px) { #fb-panel { max-height: 73dvh; } } /* for the longest questions on the smallest phones */
 #fb-panel .answers { gap: 7px; }
 #fb-panel .answer { min-height: 48px; padding-block: 8px; }
 .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

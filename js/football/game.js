@@ -4,16 +4,17 @@ import { CLUBS, CUP, LOOKS, MATCH, SKINS, STARS_NEEDED } from './config.js';
 import * as F from './engine.js';
 import { KITS, crest, portrait, rivalKit, skinColour, surroundings } from './art.js';
 import { Pitch } from './pitch.js';
+import { Clock, begin, clockRow, left, seconds } from '../clock.js';
 import { T } from '../i18n.js';
 import { wording } from '../questions/index.js';
 import { rightAnswer } from '../player.js';
-import { $, answerList, esc, icon, num, plus } from '../ui.js';
+import { $, answerList, esc, icon, num, opening, plus } from '../ui.js';
 
 const SAVE = 'tactical-knowledge';
 
 // met: questions already seen in the other games. openMenu: called by the menu button.
 export function createFootball({ met, openMenu }) {
-  const panel = $('#fb-panel'), bar = $('#fb-bar');
+  const panel = $('#fb-panel'), bar = $('#fb-bar'), clock = new Clock();
   let state = load(), playing = false, pitch = null;
   let screen = null; // club, look, choose, question, verdict, report, invited or cup
   let last = null;   // the answer just given: { question, choice, result, match }
@@ -62,7 +63,7 @@ export function createFootball({ met, openMenu }) {
       const goal = cup
         ? `${cupRow(state.cup.won)}${state.cup.lost ? `<p class="soft">${W().helped}</p>` : ''}${state.cups ? `<p class="soft">${W().cupsWon(state.cups)}</p>` : ''}`
         : `${starRow(state.stars)}<p class="soft">${W().starsNote(STARS_NEEDED - state.stars)}</p>`;
-      return `${state.played ? '' : `<p>${W().how}</p>`}${goal}
+      return `${state.played ? '' : `<p>${W().how(seconds(state.band))}</p>`}${goal}
         <div class="next"><span class="soft">${cup ? W().rounds[state.cup.won] : W().nextMatch}</span><b>${rivalName(state.club, rival)}</b>${crest(rivalKit(state.club, rival))}</div>
         <button class="btn" data-fb="kickoff">${W().play}</button>
         <div class="row"><button class="btn quiet" data-fb="look">${W().myPlayer}</button></div>
@@ -100,14 +101,14 @@ export function createFootball({ met, openMenu }) {
       const what = match.ball === 'them' ? 'tackle' : F.isShot(state) ? 'shot' : 'pass';
       const stakes = what === 'tackle' ? W().stakes.tackle(theirs - match.step) : W().stakes[what];
       return `<div class="line"><span class="subject" data-cat="${question.cat}">${T.categories[question.cat]} <span class="soft">${W().moves[what]}</span></span><span class="soft">${counter(match)}</span></div>
-        <h2 id="fb-title">${esc(wording(question, T).q)}</h2>${answerList(question)}<p class="stakes">${stakes}</p>`;
+        ${clockRow()}<h2 id="fb-title">${esc(wording(question, T).q)}</h2>${answerList(question)}<p class="stakes">${stakes}</p>`;
     },
 
     verdict() {
       const { question, choice, result, near } = last;
       return `<div class="line"><span class="subject" data-cat="${question.cat}">${T.categories[question.cat]}</span></div>
         <p class="asked" id="fb-title">${esc(wording(question, T).q)}</p>${answerList(question, choice, result, true)}
-        <p class="verdict ${result.right ? 'good' : 'bad'}" role="status">${result.over ? W().whistle[result.event] ?? W().whistle[result.right ? 'right' : 'wrong'] : W().verdict[result.event](near)}${plus(result)}</p>
+        <p class="verdict ${result.right ? 'good' : 'bad'}" role="status">${opening(choice, result)}${result.over ? W().whistle[result.event] ?? W().whistle[result.right ? 'right' : 'wrong'] : W().verdict[result.event](near)}${plus(result)}</p>
         <button class="btn" data-fb="next">${W().next}</button>`;
     },
 
@@ -141,6 +142,7 @@ export function createFootball({ met, openMenu }) {
   /* Putting a screen up */
 
   function draw(focus = null) {
+    clock.stop();
     drawBar();
     panel.innerHTML = `<div class="body">${panels[screen]()}</div>`;
     panel.scrollTop = 0;
@@ -155,11 +157,14 @@ export function createFootball({ met, openMenu }) {
     const phase = F.phase(state);
     if (phase === 'match') {
       F.prepare(state, Math.random, met());
+      const { question } = state.match;
+      screen = question ? 'question' : 'choose';
+      if (question) begin(question, Date.now());
       save();
-      screen = state.match.question ? 'question' : 'choose';
       draw(screen === 'question' ? '.answer' : '#fb-title');
       pitch.show(state, state.match, F.steps(state));
-      if (screen === 'choose') pitch.offer(state.match, F.steps(state), F.isShot(state));
+      if (question) clock.run(panel, question, state.band, () => answer(null));
+      else pitch.offer(state.match, F.steps(state), F.isShot(state));
       return;
     }
     if (phase === 'report') {
@@ -181,8 +186,10 @@ export function createFootball({ met, openMenu }) {
     go();
   }
 
+  // choice: null when the time ran out.
   function answer(choice) {
     if (screen !== 'question') return;
+    if (left(state.match.question, state.band, Date.now()) <= 0) choice = null;
     const { question } = state.match, steps = F.steps(state), before = { ball: state.match.ball, step: state.match.step }, match = state.match;
     const result = F.answer(state, choice), after = { ball: match.ball, step: match.step };
     if (state.match) F.prepare(state, Math.random, met()); // saved together, so two open windows never disagree
@@ -243,7 +250,7 @@ export function createFootball({ met, openMenu }) {
       pitch ??= new Pitch($('#fb-stage'), $('#fb-free'), side);
       go();
     },
-    leave() { playing = false; pitch?.stop(); },
+    leave() { playing = false; clock.stop(); pitch?.stop(); },
 
     start(band) {
       state = F.newCareer(band);
@@ -255,8 +262,7 @@ export function createFootball({ met, openMenu }) {
       localStorage.removeItem(SAVE);
       state = null;
     },
-    // After a change of language, or of the save in another tab.
-    redraw() { if (playing && state) draw(); },
+    // After a change of the save in another tab.
     reload() {
       state = load();
       if (playing && state) go();

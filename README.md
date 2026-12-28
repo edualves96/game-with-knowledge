@@ -22,6 +22,7 @@ Then open http://localhost:4310. Node is the only requirement; there is nothing 
 | What | Where |
 | --- | --- |
 | Build time, bonuses, penalties, costs, output, Ages, level limits, soldiers, enemies and what they are worth | `js/config.js` |
+| Time to answer at each age, and how much more there is for whoever asks for it | `seconds` in `BANDS`, and `MORE_TIME`, in `js/config.js` |
 | Name of the installed app | `manifest.pt.webmanifest` and `manifest.webmanifest` (and `app` in `js/lang/`) |
 | Questions (`question \| right \| wrong \| wrong \| wrong`) | `js/questions/pt/` and `js/questions/en/`, `level1.js` (easiest) to `level4.js` (hardest) |
 | Every word of the web pages: home, FAQ, how to play, About us, Privacy, and what Google shows | `site/pt.js` and `site/en.js`, then `npm run release` |
@@ -52,6 +53,8 @@ Each language has its own address: `/` is English and `/pt/` is Portuguese. `/` 
 GitHub Pages serves the `main` branch as it is, so every push updates the live game within a few minutes. The domain is in `CNAME`, which `npm run release` writes from `SITE` in `tools/pages.js`.
 
 **Before every push, run `npm run release`.** It writes the web pages, and a fingerprint of each file into `sw.js`. A player's device downloads the new release in the background and switches to it on the home page, only once every file is there and matches. Without that step players simply stay on the previous release (`npm test` warns about it).
+
+Every question has a time to answer (`js/clock.js`), so that nobody can look it up. It counts from when the question is first seen, and closing the game does not stop it. Running out of time is a wrong answer.
 
 Progress is saved in each player's browser, tied to the web address. Each game has its own save, and each one avoids questions already seen in the other. The menu of Age of Quests can turn a town into a code to paste on another device (`js/backup.js`). The only things that leave the device are the ones the ranking and the statistics need, below. The pages forbid the browser to contact any other site (`Content-Security-Policy` in `tools/pages.js`). If that ever changes, update the privacy page too: https://gameofknowledge.pt/privacy/.
 

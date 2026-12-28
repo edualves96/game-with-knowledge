@@ -2,6 +2,7 @@ import './shell.js';
 import { AGES, BANDS, BUILDINGS, DATABASE, ENEMIES, FINAL_BUILDING, POINTS, RULES } from './config.js';
 import * as E from './engine.js';
 import { building, emptyPlot, grove } from './art.js';
+import { Clock, begin, chooseTime, clockRow, left, moreTime, seconds } from './clock.js';
 import { Scene, time } from './scene.js';
 import { LANGUAGES, T } from './i18n.js';
 import { exists, wording } from './questions/index.js';
@@ -9,11 +10,12 @@ import { codeFromTown, townFromCode } from './backup.js';
 import { createFootball } from './football/game.js';
 import { CAREER, TOWN as SAVE, arrive, keep } from './arrive.js';
 import { PLAYER, comeBack, leave, newcomer, player, ranking, rightAnswer, send } from './player.js';
-import { $, answerList, closeButton, esc, icon, num, plus } from './ui.js';
+import { $, answerList, closeButton, esc, icon, num, opening, plus } from './ui.js';
 
 const arrival = arrive(); // before anything reads the saves
 const counter = import('./visit.js').catch(() => null); // some ad blockers stop it, and the games must work anyway
 const sheet = $('#sheet');
+const clock = new Clock();
 const scene = new Scene($('#town'), id => game === 'town' && openBuilding(id));
 const football = createFootball({ met: () => state?.seen ?? [], openMenu: () => showFootballMenu() });
 
@@ -125,6 +127,7 @@ function announce(finished) {
 /* The panel */
 
 function show(html) {
+  clock.stop();
   sheet.innerHTML = `<div class="body">${html}</div>`;
   if (!sheet.open) sheet.showModal();
   sheet.scrollTop = 0;
@@ -257,10 +260,10 @@ function questionPanel() {
   let foot = `<p class="stakes">${stakes(id, view.action)}</p>`;
   if (result) {
     const [tone, text] = verdict(view), next = followUp(view);
-    foot = `<p class="verdict ${tone}" role="status">${text}${plus(result)}</p><div class="row"><button class="btn quiet" data-do="close">${T.back}</button>${next ? `<button class="btn" data-ask="${next[0]}">${next[1]}</button>` : ''}</div>`;
+    foot = `<p class="verdict ${tone}" role="status">${opening(choice, result)}${text}${plus(result)}</p><div class="row"><button class="btn quiet" data-do="close">${T.back}</button>${next ? `<button class="btn" data-ask="${next[0]}">${next[1]}</button>` : ''}</div>`;
   }
   return `<div class="top plain"><span class="subject" data-cat="${question.cat}">${T.categories[question.cat]} <span class="soft">${fight || T.name(id)}</span></span>${closeButton()}</div>
-    <h2 id="sheet-title">${esc(wording(question, T).q)}</h2>${answerList(question, choice, result)}${foot}`;
+    ${result ? '' : clockRow()}<h2 id="sheet-title">${esc(wording(question, T).q)}</h2>${answerList(question, choice, result)}${foot}`;
 }
 
 function drawPanel() {
@@ -273,15 +276,20 @@ function askFor(action) {
   const question = E.ask(state, view.id, action, Math.random, football.seen());
   if (question) {
     view = { id: view.id, mode: 'question', action, question };
+    begin(question, Date.now());
     save();
   } else {
     view = { id: view.id, mode: 'info' };
   }
   drawPanel();
-  if (question) sheet.querySelector('.answer').focus({ focusVisible: false });
+  if (!question) return;
+  sheet.querySelector('.answer').focus({ focusVisible: false });
+  clock.run(sheet, question, state.band, () => choose(null));
 }
 
+// choice: null when the time ran out.
 function choose(choice) {
+  if (left(view.question, state.band, Date.now()) <= 0) choice = null;
   view.choice = choice;
   view.result = E.answer(state, view.id, view.action, choice, Date.now());
   save();
@@ -336,6 +344,7 @@ const focusCard = name => $(`#card-${name} .btn`).focus({ preventScroll: true })
 
 function goHome() {
   const from = game;
+  clock.stop();
   if (sheet.open) sheet.close();
   game = view = null;
   football.leave();
@@ -431,6 +440,7 @@ function showMenu(confirming = null) {
     ${yourPoints()}
     <div class="group"><h3>${T.difficulty}</h3><div class="choices">${BANDS.map(b => `<button class="btn" data-reband="${b.id}" aria-pressed="${b.id === state.band}">${T.bands[b.id]}</button>`).join('')}</div>
       ${T.bands[confirming] ? sure(T.changeAgeAsk(T.bands[confirming]), `data-band="${confirming}"`) : ''}</div>
+    ${answerTime(state.band)}
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
     <div class="group"><h3>${T.backup.heading}</h3><div class="row"><button class="btn quiet" data-do="code">${T.backup.get}</button><button class="btn quiet" data-do="enter">${T.backup.have}</button></div></div>
     ${installPrompt ? `<div class="group"><button class="btn quiet" data-do="install">${T.install}</button></div>` : ''}
@@ -440,6 +450,9 @@ function showMenu(confirming = null) {
       : `<button class="btn quiet" data-do="confirm">${T.startOver}</button>`}</div>`);
   if (confirming) sheet.querySelector('[data-do="menu"]').focus({ focusVisible: false }); // also scrolls to the question
 }
+
+const answerTime = band => `<div class="group"><h3>${T.time.heading}</h3><div class="choices">${[false, true].map(more =>
+  `<button class="btn" data-time="${more ? 'more' : 'normal'}" aria-pressed="${more === moreTime()}">${T.time.long(seconds(band, more))}</button>`).join('')}</div><p class="stakes">${T.time.note}</p></div>`;
 
 /* Coming from the old address (js/arrive.js) */
 
@@ -520,6 +533,7 @@ function showFootballMenu(confirming = null) {
     ${yourPoints()}
     <div class="group"><h3>${T.difficulty}</h3><div class="choices">${BANDS.map(b => `<button class="btn" data-recareer="${b.id}" aria-pressed="${b.id === band}">${T.bands[b.id]}</button>`).join('')}</div>
       ${T.bands[confirming] ? sure(W.changeAgeAsk(T.bands[confirming]), `data-career="${confirming}"`) : ''}</div>
+    ${answerTime(band)}
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
     ${installPrompt ? `<div class="group"><button class="btn quiet" data-do="install">${T.install}</button></div>` : ''}
     <div class="group"><button class="btn quiet" data-do="home">${T.home.back}</button></div>
@@ -595,10 +609,15 @@ sheet.addEventListener('click', e => {
   if (e.target === sheet) return sheet.close();
   const button = e.target.closest('button');
   if (!button || button.disabled) return;
-  const { ask, choice, band, reband, career, recareer, keep: which } = button.dataset;
+  const { ask, choice, band, reband, career, recareer, time: pace, keep: which } = button.dataset;
   if (ask) return askFor(ask);
   if (choice) return choose(+choice);
   if (which) return keepOne(which);
+  if (pace) {
+    chooseTime(pace === 'more');
+    for (const one of sheet.querySelectorAll('[data-time]')) one.setAttribute('aria-pressed', one === button);
+    return;
+  }
   if (band) return start(E.newGame(band, Date.now()));
   if (reband) return showMenu(reband === state.band ? null : reband);
   if (career) return playFootball(() => football.start(career));
@@ -627,6 +646,7 @@ sheet.addEventListener('click', e => {
 });
 sheet.addEventListener('close', () => {
   if (sheet.open) return; // already reopened for something else
+  clock.stop(); // on the screen: the time of the question goes on
   if (!game) { toHome(); return useNewRelease(); }
   const id = view?.id;
   view = null;

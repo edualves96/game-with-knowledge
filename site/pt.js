@@ -8,6 +8,8 @@ import words from '../js/lang/pt.js';
 
 const link = (url, text) => `<a href="${url}">${text}</a>`;
 const ages = BANDS.map(b => words.bands[b.id]);
+const [six, ten, fourteen, eighteen] = BANDS.map(b => b.seconds);
+const times = `${six} segundos dos 6 aos 9 anos, ${ten} dos 10 aos 13, ${fourteen} dos 14 aos 17 e ${eighteen} a partir dos 18`;
 
 export default {
   code: 'pt', html: 'pt-PT', locale: 'pt_PT', label: 'Português', path: 'pt/', manifest: 'manifest.pt.webmanifest',
@@ -22,7 +24,7 @@ export default {
     play: 'Jogar', how: 'Como se joga',
     town: {
       name: 'Age of Quests', about: 'Constrói uma vila, da Idade das Trevas à Idade Imperial. Cada edifício começa com uma pergunta.',
-      facts: 'Cerca de 2 h 40 min, ao teu ritmo.',
+      facts: 'Cerca de 2 h 40 min, de uma vez ou aos poucos.',
       picture: 'Uma vila ao pôr do sol, com um castelo, uma biblioteca, um moinho e um porto.',
     },
     football: {
@@ -43,7 +45,7 @@ export default {
     facts: questions => [
       ['Nada para comprar', 'Não há anúncios nem contas, e ninguém ganha por pagar.'],
       ['Perguntas para a tua idade', `Escolhes ${ages[0]}, ${ages[1]}, ${ages[2]} ou ${ages[3]}, e as perguntas mudam contigo.`],
-      ['Sem pressa', 'Nenhuma resposta tem relógio. Para quando quiseres e continua noutro dia.'],
+      ['Tempo para pensar', `Cada pergunta dá-te de ${eighteen} a ${six} segundos, conforme a idade. Entre perguntas, para quando quiseres e continua noutro dia.`],
       [`Mais de ${questions} perguntas`, 'Geografia, história, ciência, arte e música, desporto, natureza e números.'],
     ],
     install: 'Instalar neste dispositivo',
@@ -61,7 +63,7 @@ export default {
       title: 'Jogos de cultura geral grátis | Joga com o Conhecimento',
       description: 'Jogos educativos online e grátis, a partir dos 6 anos. Constrói uma vila ou faz carreira no futebol com perguntas de cultura geral. Sem anúncios nem registo.',
       heading: 'Jogos de cultura geral em\u00a0que o\u00a0que\u00a0sabes te leva mais longe',
-      intro: 'Constrói uma vila ou faz carreira no futebol, uma pergunta de cada vez. Jogos educativos grátis, sem anúncios e sem pressa, a partir dos 6 anos.',
+      intro: 'Constrói uma vila ou faz carreira no futebol, uma pergunta de cada vez. Jogos educativos grátis e sem anúncios, a partir dos 6 anos.',
       picture: 'Uma vila numa colina verde, com bonecos de madeira a jogar à bola ao lado.',
       faq: 'Perguntas frequentes',
       questions: [
@@ -69,6 +71,7 @@ export default {
         ['São jogos educativos?', 'Sim. Enquanto jogas, treinas geografia, história, ciência, arte, desporto, natureza e contas. Vê [o que se aprende em cada idade|learn].'],
         ['Como são as perguntas?', 'Vão das muito fáceis às mesmo difíceis. Vê aqui [100 delas, com as respostas|questions].'],
         ['Posso mudar a dificuldade das perguntas?', 'Sim, no menu de cada jogo, ao escolher outra idade. Nesse caso, esse jogo começa do princípio.'],
+        ['Quanto tempo tenho para responder?', `Depende da idade que escolheste: ${times}. Se precisares de mais tempo para ler, o menu de cada jogo dá-te o dobro. Se o tempo acabar, conta como uma resposta errada. O tempo continua a contar se fechares o jogo a meio de uma pergunta, por isso para entre duas.`],
         ['As perguntas são as mesmas nos dois jogos?', 'São, mas cada jogo dá-te primeiro as que ainda não viste em nenhum deles.'],
         ['Posso jogar noutro dispositivo?', 'A tua vila, sim. No menu do Age of Quests, «Ver o meu código» transforma-a num código. No outro dispositivo, escolhe «Tenho um código» e cola-o. O teu nome, os teus pontos e, para já, a carreira de futebol ficam no dispositivo onde começaste.'],
         ['Para que servem os pontos?', `Para a classificação, que é a mesma em todos os jogos. Cada resposta certa vale ${POINTS} pontos, seja qual for a tua idade. Não compram nada e ninguém os pode comprar.`],
@@ -92,7 +95,7 @@ export default {
         ['As quatro Idades', `A tua vila cresce da ${words.ages[0]} à ${words.ages[1]}, à ${words.ages[2]} e à ${words.ages[3]}. Cada uma traz novos edifícios e outra hora do dia, até a Grande Biblioteca abrir e a tua cidade ficar completa.`],
         ['Para que servem os soldados?', 'Para trazerem mais recursos. No Quartel, cada resposta certa treina mais soldados. Envia-os à caça, para trazerem cereal, ou, a partir da Idade Feudal, ao ataque a inimigos. Ninguém ataca a tua vila.'],
         ['Quanto tempo demora uma obra?', `${RULES.buildMinutes} minutos. Enquanto esperas, podes responder a mais perguntas: uma resposta certa tira ${RULES.speedUpRight * 100}% desse tempo e uma errada acrescenta ${RULES.slowDownWrong * 100}%.`],
-        ['O que acontece se eu errar?', `Ao começar uma obra, nada: tentas outra pergunta. Ao acelerar, a obra demora um pouco mais. Ao melhorar um edifício, perdes ${RULES.evolveWrongLoss * 100}% do recurso que ele produz. Num ataque, um soldado volta para casa. Nunca perdes edifícios.`],
+        ['O que acontece se eu errar?', `Ao começar uma obra, nada: tentas outra pergunta. Ao acelerar, a obra demora um pouco mais. Ao melhorar um edifício, perdes ${RULES.evolveWrongLoss * 100}% do recurso que ele produz. Num ataque, um soldado volta para casa. Se o tempo acabar, é igual. Nunca perdes edifícios.`],
         ['A vila continua quando fecho o jogo?', 'Sim. As obras avançam e os edifícios continuam a produzir. Volta quando quiseres.'],
         ['Quanto tempo demora o jogo todo?', 'Cerca de 2 horas e 40 minutos se acertares em tudo, e mais se fores errando. Não tens de o fazer de uma só vez.'],
       ],
@@ -105,12 +108,12 @@ export default {
       heading: 'Conhecimento Tático: um quiz de futebol em que as respostas certas dão golos',
       intro: 'Começas num campo enlameado de aldeia. As respostas certas fazem avançar a bola, marcam golos e recuperam-na, e os bons jogos trazem clubes melhores.',
       sections: [
-        ['Como se joga uma partida?', `Um jogo tem ${MATCH.questions} perguntas e não tem relógio. Com a bola, escolhes a quem passar: cada lado tem o seu tema. Uma resposta certa aproxima a bola da baliza deles e, perto da baliza, é golo. Uma errada dá a bola à outra equipa, e aí uma resposta certa recupera-a. Se errares ${MATCH.theirSteps} seguidas enquanto a bola é deles, eles marcam.`],
+        ['Como se joga uma partida?', `Um jogo tem ${MATCH.questions} perguntas, cada uma com o seu tempo para responder. Com a bola, escolhes a quem passar: cada lado tem o seu tema. Uma resposta certa aproxima a bola da baliza deles e, perto da baliza, é golo. Uma errada, ou o fim do tempo, dá a bola à outra equipa, e aí uma resposta certa recupera-a. Se errares ${MATCH.theirSteps} seguidas enquanto a bola é deles, eles marcam.`],
         ['As perguntas são sobre futebol?', 'Algumas são, mas a maioria não. São de cultura geral: geografia, história, ciência, arte e música, desporto, natureza e números. Antes de cada passe, escolhes entre dois temas.'],
         ['Como chego a um clube melhor?', `Com estrelas. Uma vitória vale ${STARS.win}, um empate ${STARS.draw} e uma derrota ${STARS.loss}, por isso avanças sempre. Com ${STARS_NEEDED} estrelas, um clube melhor convida-te. Depois de quatro clubes vem a Seleção Nacional e, com ela, a Taça do Planeta.`],
         ['Para que servem as moedas?', 'Para o aspeto do teu jogador: cabelo, chuteiras e festejos dos golos. Nunca ajudam a ganhar.'],
         ['E se eu perder um jogo da taça?', 'Podes repeti-lo, e a tua equipa ajuda-te um pouco mais de cada vez.'],
-        ['Quanto tempo demora até levantar a taça?', 'Cerca de uma hora e meia se acertares na maioria das perguntas, e mais se fores errando. Um jogo dura uns 4 minutos, e podes parar em qualquer momento e continuar depois.'],
+        ['Quanto tempo demora até levantar a taça?', 'Cerca de uma hora e meia se acertares na maioria das perguntas, e mais se fores errando. Um jogo dura uns 4 minutos, e podes parar entre duas perguntas e continuar depois.'],
         ['Os clubes são verdadeiros?', 'Não. Os clubes, os jogadores e os países são todos inventados.'],
       ],
     },
@@ -127,7 +130,8 @@ export default {
         ['Jogos educativos dos 14 aos 17 anos', 'Mais perto do que se estuda na escola, da química às revoluções e aos grandes pintores. Por exemplo: «Em que ano começou a Revolução Francesa?»'],
         ['Jogos educativos para adultos', 'Para quem gosta de um desafio. Por exemplo: «Que hormona baixa o açúcar no sangue?» Podes experimentar [100 perguntas de todos os níveis|questions], com as respostas.'],
         ['O que se treina?', 'Geografia, história, ciência, arte e música, desporto, natureza e cálculo mental. Também se treina a leitura atenta e o planeamento: o que construir a seguir, ou que tema escolher para um passe.'],
-        ['O que acontece depois de uma resposta errada?', 'O jogo mostra a certa e continuas. Não há relógio a contar, por isso há tempo para pensar, ou para procurarem a resposta juntos.'],
+        ['O que acontece depois de uma resposta errada?', 'O jogo mostra a certa e só avança quando quiseres. É uma boa altura para falarem sobre ela, sem relógio a contar.'],
+        ['Há um limite de tempo?', `Sim: ${times}. Chega para ler e pensar, mas não para ir procurar a resposta à internet. Quem precisar de mais tempo para ler pode ter o dobro: escolhe-se no menu de cada jogo.`],
         ['Na sala de aula', 'Os jogos abrem no navegador do computador, do tablet ou do telemóvel, e não é preciso registo. Uma partida de futebol dura cerca de 4 minutos, por isso cabe no fim de uma aula. Depois de abertos uma vez, os jogos também funcionam sem internet.'],
         ['Para os pais', 'Não há nada para comprar, não há anúncios e os jogadores não podem escrever uns aos outros. A classificação só mostra nomes à sorte. Lê [o que guardamos e o que não guardamos|privacy].'],
       ],
@@ -152,7 +156,7 @@ export default {
       heading: 'Sobre nós',
       intro: 'Joga com o Conhecimento é um sítio com jogos pequenos e calmos, em que avanças com o que sabes e com o que vais aprendendo.',
       sections: [
-        ['Só para divertir', 'Não há nada para comprar, não há anúncios e ninguém ganha por pagar. Também não há pressa: os jogos esperam por ti.'],
+        ['Só para divertir', 'Não há nada para comprar, não há anúncios e ninguém ganha por pagar. Paras quando quiseres, e os jogos esperam por ti.'],
         ['Também podes fazer coisas destas', `Queremos mostrar aos mais novos que é possível fazer jogos como estes. O código está todo à vista ${link(LINKS.code, 'no GitHub')}.`],
         ['Fala connosco', `Encontraste um erro ou tens uma ideia? Escreve-nos ${link(LINKS.report, 'no GitHub')}. Essa página é pública e precisa de conta, por isso não deixes lá dados pessoais. Se fores criança, pede ajuda a um adulto.`],
         ['Independente', 'Este projeto não tem ligação à série Age of Empires nem à Microsoft. Os clubes, os jogadores e os países do Conhecimento Tático são inventados.'],
@@ -166,7 +170,7 @@ export default {
       heading: 'Política de privacidade',
       intro: '<b>Em poucas palavras: não sabemos quem és.</b> Não há contas, anúncios nem cookies. Para a classificação, o teu dispositivo envia um nome à sorte e os teus pontos. Também contamos as visitas, sem saber quem as fez.',
       sections: [
-        ['O que fica no teu dispositivo', 'A tua vila, a tua carreira de futebol, as faixas etárias que escolheste, o último idioma que usaste e uma cópia dos jogos para funcionarem sem internet. Fica tudo guardado no teu navegador. Só nos é enviado o que explicamos a seguir.'],
+        ['O que fica no teu dispositivo', 'A tua vila, a tua carreira de futebol, as faixas etárias que escolheste, se pediste mais tempo para responder, o último idioma que usaste e uma cópia dos jogos para funcionarem sem internet. Fica tudo guardado no teu navegador. Só nos é enviado o que explicamos a seguir.'],
         ['O que vai para a classificação', 'Quando começas um jogo, recebes um nome à sorte, como GuardanapoMaluco. A partir da primeira resposta certa, a classificação guarda esse nome, os teus pontos, quando entraste, quando pontuaste pela última vez e uma chave aleatória que prova que os pontos são teus. Toda a gente pode ver o nome e os pontos. A tua faixa etária e as tuas respostas nunca são enviadas.'],
         ['Sair da classificação', 'Abre a classificação e escolhe «Sair da classificação». O teu nome, os pontos e a chave são apagados de lá, e podes continuar a jogar sem ela.'],
         ['Como contamos as visitas', 'Para sabermos quantas pessoas vêm cá, e de que países, cada visita soma um a alguns totais do dia: o fuso horário do teu dispositivo, que indica o país; se é um telemóvel, um tablet ou um computador; o idioma; a primeira página que abriste; o tipo de sítio de onde vieste, como o Google; e os jogos que abres. Só guardamos os totais. Não guardamos o teu endereço IP nem nada que te distinga das outras pessoas, e não deixamos nada no teu dispositivo para te contar. Uma visita só conta depois de tocares, deslizares ou escreveres. Se o teu navegador pedir aos sites para não te seguirem, não é contada.'],

@@ -153,6 +153,46 @@ dialog[open] { animation: lift .22s cubic-bezier(.2, .8, .3, 1); }
 #toasts { position: fixed; z-index: 5; inset: auto 0 calc(84px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 8px; pointer-events: none; padding: 0 16px; }
 .toast { background: var(--ink); color: #fff; font-weight: 700; padding: 11px 16px; border-radius: 12px; animation: rise .25s, leave .4s 3.8s forwards; }
 
+/* A game that fills the screen (football, postcards): a stage, with a bar on top and a panel below, or beside it on wide screens. */
+.play {
+  display: none; position: fixed; inset: 0; justify-items: center;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+}
+[data-game="football"] #football, [data-game="postcards"] #postcards { display: grid; }
+.play-stage { position: absolute; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.play-bar { container-type: inline-size; position: relative; width: 100%; max-width: 620px; background: var(--panel); border-radius: 12px; padding: 4px 4px 4px 10px; display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 6px; }
+.play-bar svg { display: block; }
+.club { display: flex; align-items: center; gap: 9px; min-height: 44px; }
+.club > svg { width: 32px; height: 32px; flex: none; }
+.club h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; flex: 1; }
+.play-free { width: 100%; pointer-events: none; }
+.play-panel { position: relative; display: block; width: calc(100% + 16px); max-width: 620px; max-height: 66dvh; overflow: auto; background: var(--panel); border-radius: 18px 18px 0 0; }
+.play-panel .body { grid-template-columns: minmax(0, 1fr); padding: 16px 16px max(16px, env(safe-area-inset-bottom)); gap: 12px; }
+@media (max-height: 600px) { .play-panel { max-height: 73dvh; } } /* for the longest questions on the smallest phones */
+.play-panel .answers { gap: 7px; }
+.play-panel .answer { min-height: 48px; padding-block: 8px; }
+.line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.line > .soft { font-size: .92rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.asked { font-weight: 700; }
+/* Messages go over the stage, not over the buttons of the panel. */
+:is([data-game="football"], [data-game="postcards"]) #toasts { inset: calc(68px + env(safe-area-inset-top)) 0 auto; }
+@media (min-width: 860px), (min-width: 560px) and (max-height: 480px) { /* side by side: computers, and phones held sideways */
+  :is([data-game="football"], [data-game="postcards"]) #toasts { right: 50%; }
+  .play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; padding-bottom: 8px; }
+  .play-bar { grid-area: 1 / 1; }
+  .play-free { grid-area: 2 / 1; }
+  .play-panel { grid-area: 1 / 2 / 3; align-self: center; width: 100%; max-height: 100%; border-radius: 18px; }
+}
+@media (min-width: 860px) {
+  .play { grid-template-columns: minmax(0, 1fr) 400px; padding: 14px 24px 14px 14px; }
+  :is([data-game="football"], [data-game="postcards"]) #toasts { right: 424px; }
+  .play-panel .body { padding: 20px; gap: 14px; }
+}
+.confetti { display: none; position: absolute; inset: 0; pointer-events: none; }
+.champion .confetti { display: block; }
+.confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; background: var(--c); animation: fall 4s linear infinite; }
+
 /* A phone held sideways: one slim bar on top, more room for the town. */
 @media (max-height: 480px) {
   #hud { display: flex; flex-direction: row-reverse; align-items: center; max-width: 720px; padding: 4px; }
@@ -195,6 +235,7 @@ dialog[open] { animation: lift .22s cubic-bezier(.2, .8, .3, 1); }
 @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
 @keyframes lift { from { transform: translateY(24px); } }
 @keyframes leave { to { opacity: 0; } }
+@keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
 @keyframes shake { 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }

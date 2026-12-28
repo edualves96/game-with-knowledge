@@ -3,6 +3,9 @@
 import { readFileSync } from 'node:fs';
 import { building, grove, peg, tree } from '../js/art.js';
 import { BOOTS, KEEPERS, KITS, ball, cap, ground, hero, rivalKit } from '../js/football/art.js';
+import { mailbox, postie } from '../js/postcards/atlas.js';
+import { COLOUR, PALETTE } from '../js/postcards/facts.js';
+import { CENTRES, LAND, SHAPES } from '../js/postcards/map.js';
 import { IDS } from '../js/engine.js';
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} }); // js/scene.js expects a browser
@@ -31,6 +34,26 @@ function football() {
   const art = `<g>${ground(1)}</g>` + at(150, 36, cap(KEEPERS.theirs, 2, 1)) + crowd + at(66, 138, cap(kit, 1)) + at(240, 110, cap(kit, 4))
     + at(150, 140, hero(kit, look)) + at(168, 124, ball);
   return picture('-20 0 340 190', `--boots:${BOOTS.red}`, art);
+}
+
+// The south of Europe, on the way from Portugal to Greece.
+function postcards() {
+  const box = [860, 1640, 1500, 837], way = ['pt', 'es', 'fr', 'it', 'gr'], been = new Set([...way.slice(0, 4), 'ch', 'de']);
+  // Only the pieces of land in the picture, and no island too small to be seen in it.
+  const seen = d => d.split('z').filter(piece => {
+    const n = piece.match(/-?\d+/g)?.map(Number);
+    if (!n) return false;
+    let [x, y] = n, [l, t, r, b] = [x, y, x, y];
+    for (let i = 2; i < n.length; i += 2) { x += n[i]; y += n[i + 1]; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
+    return r > box[0] && l < box[0] + box[2] && b > box[1] && t < box[1] + box[3] && (r - l) * (b - t) > 160;
+  }).map(piece => piece + 'z').join('');
+  const land = Object.keys(SHAPES).map(id => [id, seen(SHAPES[id])]).filter(([, d]) => d).map(([id, d]) => `<path d="${d}" fill="${been.has(id) ? PALETTE[COLOUR[id]] : '#f3e6c6'}"/>`).join('');
+  const spots = way.map(id => CENTRES[id]), hop = ([x1, y1], [x2, y2]) => `Q${Math.round((x1 + x2) / 2 + (y2 - y1) * .12)} ${Math.round((y1 + y2) / 2 - (x2 - x1) * .12)} ${x2} ${y2}`;
+  const route = `<path d="M${spots[0].join(' ')}${spots.slice(1, 4).map((p, i) => hop(spots[i], p)).join('')}" fill="none" stroke="#23303d" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 19"/>`
+    + spots.slice(0, 3).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#23303d"/>`).join('');
+  const big = (id, art, scale) => at(...CENTRES[id], `<g transform="scale(${scale})">${art}</g>`);
+  return picture(box.join(' '), '--s:0', `<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" fill="#8ecbe8"/><path d="${seen(LAND)}" fill="#dfe3d6"/>
+<g stroke="#fff" stroke-width="3" stroke-linejoin="round">${land}</g>${route}${big('gr', mailbox, 4.6)}${big('it', postie.replace(/<path[^>]*class="boat"\/>/, ''), 5)}`);
 }
 
 // The top of the home page: the town at one end of the field, and a kickabout at the other.
@@ -71,4 +94,4 @@ function home() {
 // The sea at the bottom of every page, as a tile.
 const waves = () => '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 240 60"><path d="M14 12q9-7 18 0t18 0M130 26q9-7 18 0t18 0M62 46q9-7 18 0t18 0M196 50q7-6 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/></svg>\n';
 
-export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/waves.svg': waves() });
+export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/postcards.svg': postcards(), 'art/waves.svg': waves() });

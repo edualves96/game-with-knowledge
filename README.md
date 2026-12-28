@@ -2,10 +2,11 @@
 
 Calm, single-player games where knowledge is the only currency. Nothing to buy, no accounts, no ads. In European Portuguese and English.
 
-There are two games, and both are played by answering trivia:
+There are three games, all played by answering questions:
 
 - **Age of Quests**: build a town through four Ages, train soldiers, and send them hunting or raiding.
 - **Tactical Knowledge** (Conhecimento Tático): take a football player from a village team to the Planet Cup.
+- **Postcard Trail** (Rota dos Postais): deliver postcards across Europe, learning where each country is, its capital and its flag.
 
 **Play it: https://gameofknowledge.pt/**
 
@@ -29,15 +30,19 @@ Then open http://localhost:4310. Node is the only requirement; there is nothing 
 | Which questions are on the page of questions and answers | `site/questions.js`, then `npm run release` |
 | Every other word inside the games | `js/lang/pt.js` and `js/lang/en.js` |
 | Clubs, salaries, stars, length of a match, and the prices of the looks in Tactical Knowledge | `js/football/config.js` |
+| Countries, neighbours, languages and rivers in Postcard Trail, and which countries each age begins with | `js/postcards/facts.js` |
+| Every word of Postcard Trail: countries, cities, facts, descriptions of the flags | `js/postcards/words/pt.js` and `js/postcards/words/en.js` |
 | How the web pages are put together, and a new game on the home page | `tools/pages.js`, with the look in `css/site.css` |
 | Subjects of the questions, and the links that open a game with only some of them, such as `/?only=hist-geo#play-football` | `CATEGORIES` in `js/config.js`, and `js/subjects.js` |
 | Generated number puzzles | `js/questions/numbers.js` |
 | Points for a right answer, and which Supabase project has the ranking and the statistics | `POINTS` and `DATABASE` in `js/config.js` |
 | Players' names | `js/names.js`, and the same words in `database/ranking.sql` |
-| Artwork | `js/art.js`, and `js/football/art.js` for the football game. `tools/art.js` turns it into the pictures of the web pages |
+| Artwork | `js/art.js`, `js/football/art.js` for the football game, and `js/postcards/flags.js` and `js/postcards/scenes.js` for the flags and the postcards. `tools/art.js` turns it into the pictures of the web pages |
 | Colours of each Age | top of `css/game.css`. Text and button colours: top of `css/site.css` |
-| Rules | `js/engine.js` and `js/football/engine.js` |
-| Screens | `js/main.js` (Age of Quests, and what the home page remembers about you) and `js/football/game.js`, with the moving pitch in `js/football/pitch.js` |
+| Rules | `js/engine.js`, `js/football/engine.js` and `js/postcards/engine.js` |
+| Screens | `js/main.js` (Age of Quests, and what the home page remembers about you), `js/football/game.js`, with the moving pitch in `js/football/pitch.js`, and `js/postcards/game.js`, with the moving map in `js/postcards/atlas.js` |
+
+The map of Postcard Trail, `js/postcards/map.js`, is made by `tools/make-map.js` from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. Its borders are the ones Portugal recognises.
 
 The web pages (every `index.html`, `404.html`, `sitemap.xml` and the pictures in `art/`) are written by `npm run release`, so change the files above and not the pages themselves. The two `art/share-*.png`, shown when someone shares a link, are plain images.
 
@@ -57,7 +62,7 @@ GitHub Pages serves the `main` branch as it is, so every push updates the live g
 
 Every question has a time to answer (`js/clock.js`), so that nobody can look it up. It counts from when the question is first seen, and closing the game does not stop it. Running out of time is a wrong answer.
 
-Progress is saved in each player's browser, tied to the web address. Each game has its own save, and each one avoids questions already seen in the other. The menu of Age of Quests can turn a town into a code to paste on another device (`js/backup.js`). The only things that leave the device are the ones the ranking and the statistics need, below. The pages forbid the browser to contact any other site (`Content-Security-Policy` in `tools/pages.js`). If that ever changes, update the privacy page too: https://gameofknowledge.pt/privacy/.
+Progress is saved in each player's browser, tied to the web address. Each game has its own save, and Age of Quests and Tactical Knowledge avoid questions already seen in the other. The menu of Age of Quests can turn a town into a code to paste on another device (`js/backup.js`). The only things that leave the device are the ones the ranking and the statistics need, below. The pages forbid the browser to contact any other site (`Content-Security-Policy` in `tools/pages.js`). If that ever changes, update the privacy page too: https://gameofknowledge.pt/privacy/.
 
 A browser keeps the saves of each address apart, so moving the games to another one would start everyone from zero. That is why the first address, https://edualves96.github.io/age-of-quests/, is still there, in a repository of its own: it sends players here with what they had (`tools/old-address.js`), and `js/arrive.js` puts it away. Keep that repository for as long as someone may still come from there.
 
@@ -76,7 +81,7 @@ A free Supabase project is paused after about a week with little use, and comes 
 
 `/statistics/` shows how many visits there are, from which countries, how people got here, and which games they open. No page links to it, and it only opens with a secret code. To set it up:
 
-1. In the SQL Editor of the same Supabase project, paste all of `database/statistics.sql` and run it once, after `database/ranking.sql`. Then do the same with `database/statistics-2.sql`, and run that one again after adding a page to the site.
+1. In the SQL Editor of the same Supabase project, paste all of `database/statistics.sql` and run it once, after `database/ranking.sql`. Then do the same with `database/statistics-2.sql`, and run that one again after adding a page or a game to the site.
 2. Copy the code it shows at the end to a safe place. Only its fingerprint is saved, so it cannot be read again. If you lose it, run only the last part of the file again ("Your secret code"): it makes a new one, and the old one stops working.
 
 Each visit adds one to a few totals of the day (`js/visit.js`), after the first tap, scroll or key: many robots look like an ordinary browser, but they only open the page. There is no list of visits, nothing is left on the visitor's device, and nothing tells people apart, so the numbers are visits and not people. The country comes from the time zone of the device. These are not counted: reloads, going from page to page, robots, browsers that ask not to be tracked, some ad blockers, and any device where the statistics page remembers your code.

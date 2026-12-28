@@ -147,6 +147,7 @@ export default {
   home: {
     play: 'Play', resume: 'Continue', back: 'Home screen',
     town: i => `Your town: <b>${ages[i]}</b>.`,
+    failed: 'The game did not open. Check your internet connection and try again.', again: 'Try again',
   },
   arrival: {
     title: 'We have a new address',
@@ -293,6 +294,18 @@ export default {
     changeAgeAsk: band => `<b>Change to “${band}”?</b> Your career will be gone for good, and a new one starts at the village club.`,
     startOverAsk: '<b>Start over?</b> Your career will be gone for good.',
     keep: 'Keep my career',
+  },
+
+  // Postcard Trail. The rest of its texts are in js/postcards/words, which only comes with the game.
+  postcards: {
+    title: 'Postcard Trail',
+    waiting: n => n ? `You have delivered postcards in <b>${n} ${n === 1 ? 'country' : 'countries'}</b>.` : 'Your first trip is waiting.',
+    howOldNote: 'This only sets the countries, the questions and the time to answer them. Changing it later starts a new passport.',
+    menuHow: 'At each stop, choose the country you want to go to next. A right answer takes you there. Every answer uses up one day of the trip.',
+    answered: (right, total) => `<b>${right} of ${total}</b> questions answered right in this passport.`,
+    changeAgeAsk: band => `<b>Change to “${band}”?</b> Your passport will be gone for good, and a new one starts in Portugal.`,
+    startOverAsk: '<b>Start over?</b> Your passport will be gone for good.',
+    keep: 'Keep my passport',
   },
 
   numbers: {

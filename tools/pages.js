@@ -16,6 +16,7 @@ import { inAddress } from '../js/subjects.js';
 
 export const SITE = 'https://gameofknowledge.pt/'; // the old address knows it too: tools/old-address.js
 export const SITES = [en, pt];
+const GAMES = ['town', 'football', 'postcards']; // each has a page, a card on the home page and a picture in tools/art.js
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 const words = site => LANGUAGES[site.code]; // those of the games
@@ -83,7 +84,7 @@ function facts(site, id) {
     inLanguage: site.html, applicationCategory: 'GameApplication', operatingSystem: 'Any', gamePlatform: 'Web browser', playMode: 'https://schema.org/SinglePlayer',
     typicalAgeRange: '6-', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' }, publisher: maker,
   });
-  if (id === 'home') return [{ '@type': 'WebSite', name: site.name, url, description: page.description, inLanguage: site.html, publisher: maker }, game('town'), game('football')];
+  if (id === 'home') return [{ '@type': 'WebSite', name: site.name, url, description: page.description, inLanguage: site.html, publisher: maker }, ...GAMES.map(game)];
   const trail = { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: site.name, item: home }, { '@type': 'ListItem', position: 2, name: page.label, item: url }] };
   // Google can show the questions as cards: developers.google.com/search/docs/appearance/structured-data/education-qa
   if (id === 'questions') return [{ '@type': 'Quiz', name: page.heading, url, description: page.description, inLanguage: site.html, publisher: maker, isAccessibleForFree: true, typicalAgeRange: '6-', about: { '@type': 'Thing', name: page.subject },
@@ -120,7 +121,7 @@ function head(site, id) {
     `<link rel="apple-touch-icon" href="${to(path, 'icons/apple-touch-icon.png')}">`,
     `<link rel="stylesheet" href="${to(path, 'css/site.css')}">`,
     // The look of the games is not needed to read the page. js/shell.js turns it on.
-    home && ['game', 'football'].map(f => `<link rel="stylesheet" href="${to(path, `css/${f}.css`)}" media="print" data-games>`),
+    home && ['game', 'football', 'postcards'].map(f => `<link rel="stylesheet" href="${to(path, `css/${f}.css`)}" media="print" data-games>`),
     `<script type="module" src="${to(path, home ? 'js/main.js' : 'js/visit.js')}" fetchpriority="low"></script>`,
     `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': facts(site, id) })}</script>`,
   );
@@ -166,8 +167,7 @@ function home(site, path) {
     <h2 id="games-title">${site.games.title}</h2>
     <p id="trouble" role="status"></p><noscript><p class="notice">${site.noscript}</p></noscript>
     <div class="cards">
-      ${card(site, 'town', path)}
-      ${card(site, 'football', path)}
+      ${GAMES.map(id => card(site, id, path)).join('\n      ')}
     </div>
 ${DATABASE ? `    <div class="you"><div><h3>${site.ranking.title}</h3><p id="you">${site.ranking.about}</p></div><button class="btn" id="ranking">${words(site).player.open}</button></div>\n` : ''}    <p class="secret"><span aria-hidden="true">?</span><b>${site.games.next.name}</b> ${site.games.next.about}</p>
   </div></section>
@@ -202,8 +202,7 @@ function learn(site, path) {
   <section class="meadow" aria-labelledby="games-title"><div class="wide">
     <h2 id="games-title">${site.games.title}</h2>
     <div class="cards">
-      ${card(site, 'town', path)}
-      ${card(site, 'football', path)}
+      ${GAMES.map(id => card(site, id, path)).join('\n      ')}
     </div>
   </div></section>
   <div class="beach"><div class="wide text">
@@ -240,7 +239,8 @@ const example = (site, i, cat) => cat === 'num' ? words(site).numbers[SUMS[i][0]
 function teachers(site, path) {
   const page = site.pages.teachers, { plans, links, ages } = page, names = words(site).categories;
   const least = [1, 2].map(level => Math.min(...CATEGORIES.filter(c => c !== 'num').map(c => linesOf('en', level, c).length)));
-  const open = (cat, game) => `<a class="btn" href="${to(path, site.path)}${new URL(inAddress(SITE, [cat])).search}#play-${game}">${site.games[game].name}<span class="unseen">, ${names[cat]}</span></a>`;
+  // Postcard Trail is always about geography, so its link leaves the subjects of the other games alone.
+  const open = (cat, game) => `<a class="btn" href="${to(path, site.path)}${game === 'postcards' ? '' : new URL(inAddress(SITE, [cat])).search}#play-${game}">${site.games[game].name}<span class="unseen">, ${names[cat]}</span></a>`;
   return `<main id="content">
   <div class="sky short"><h1>${page.heading}</h1><p>${page.intro}</p></div>
   <div class="meadow"><div class="wide">
@@ -249,7 +249,7 @@ function teachers(site, path) {
   </div></div>
   <div class="beach"><div class="wide">
     <section class="block" id="subjects"><h2>${links.title}</h2><p>${links.about}</p>
-      <ul class="lessons">${CATEGORIES.map(cat => `<li><b>${names[cat]}</b>${open(cat, 'football')}${open(cat, 'town')}</li>`).join('\n      ')}</ul>
+      <ul class="lessons">${CATEGORIES.map(cat => `<li><b>${names[cat]}</b>${open(cat, 'football')}${open(cat, 'town')}${cat === 'geo' ? open(cat, 'postcards') : ''}</li>`).join('\n      ')}</ul>
       <p>${links.more}</p></section>
     <section class="block"><h2>${ages.title}</h2><div class="ages">
       ${BANDS.map(({ id, seconds }, i) => `<section><h3>${ages.name(words(site).bands[id])}</h3><p>${ages.time(seconds)}</p>

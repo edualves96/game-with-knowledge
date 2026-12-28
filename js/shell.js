@@ -1,4 +1,4 @@
-// The parts of the page only the games need: icons, the two game screens, the panel and the messages.
+// The parts of the page only the games need: icons, the screens of the games, the panel and the messages.
 // They are added here so that the page itself is just the page. Loaded before anything else in js/main.js.
 
 // Their look comes with the page but waits, so that it does not slow it down.
@@ -30,12 +30,12 @@ document.body.insertAdjacentHTML('beforeend', `
     <button id="goal"></button>
   </main>
 
-  <main id="football">
-    <div id="fb-stage"></div>
-    <header id="fb-bar"></header>
-    <div id="fb-free"></div>
-    <section id="fb-panel"></section>
-  </main>
+  ${[['football', 'fb'], ['postcards', 'pc']].map(([game, short]) => `<main id="${game}" class="play">
+    <div id="${short}-stage" class="play-stage"></div>
+    <header id="${short}-bar" class="play-bar"></header>
+    <div id="${short}-free" class="play-free"></div>
+    <section id="${short}-panel" class="play-panel"></section>
+  </main>`).join('\n  ')}
 
   <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
   <div id="toasts" role="status" aria-live="polite"></div>`);

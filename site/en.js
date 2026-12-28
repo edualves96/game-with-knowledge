@@ -4,6 +4,8 @@
 
 import { BANDS, LINKS, POINTS, RULES } from '../js/config.js';
 import { MATCH, STARS, STARS_NEEDED } from '../js/football/config.js';
+import { DAYS } from '../js/postcards/engine.js';
+import { COUNTRIES, LEVELS } from '../js/postcards/facts.js';
 import words from '../js/lang/en.js';
 
 const link = (url, text) => `<a href="${url}">${text}</a>`;
@@ -31,6 +33,11 @@ export default {
       name: words.football.title, about: 'Go from a village team to the great cup. Every pass, tackle and shot is a question.',
       facts: 'Matches of about 4 minutes.',
       picture: 'A football pitch seen from above, where the players are bottle caps with faces.',
+    },
+    postcards: {
+      name: words.postcards.title, about: 'Deliver postcards across Europe. Every right answer takes you to the next country.',
+      facts: 'Trips of about 4 minutes.',
+      picture: 'A map of Europe with a wooden postie, the way travelled so far and a red mailbox.',
     },
     next: { name: 'Next game', about: 'Still a secret.' },
   },
@@ -61,9 +68,9 @@ export default {
     home: {
       slug: '',
       title: 'Free General Knowledge Games Online | Game With Knowledge',
-      description: 'Free educational games for ages 6 and up. Build a town or make it in football by answering general knowledge questions. No ads, no accounts, even offline.',
+      description: 'Free educational games for ages 6 and up. Build a town, make it in football or travel across Europe by answering general knowledge questions. No ads.',
       heading: 'General knowledge games where what you know takes you further',
-      intro: 'Build a town or make it in football, one question at a time. Free educational games with no ads, for ages 6 and up.',
+      intro: 'Build a town, make it in football or deliver postcards across Europe, one question at a time. Free educational games with no ads, for ages 6 and up.',
       picture: 'A town on a green hill, with peg-doll villagers playing football beside it.',
       faq: 'Frequently asked questions',
       questions: [
@@ -72,12 +79,12 @@ export default {
         ['What are the questions like?', 'They go from very easy to really hard. Here are [100 of them, with the answers|questions].'],
         ['Can I change how hard the questions are?', 'Yes, in the menu of each game, by choosing another age. That starts the game from the beginning.'],
         ['How long do I have to answer?', `It depends on the age you chose: ${times}. If you need more time to read, the menu of each game gives you double. When the time runs out, it counts as a wrong answer. The time keeps running if you close the game in the middle of a question, so stop between two.`],
-        ['Can I choose the subjects of the questions?', 'Yes, in the menu of each game: only history, for example, or history and science. It is the same for all the games and you can change it whenever you like. For homework, there are [links that already open with one subject|teachers].'],
-        ['Do the two games share questions?', 'They use the same ones, but each game first gives you those you have not seen in either of them.'],
-        ['Can I play on another device?', 'Your town, yes. In the menu of Age of Quests, “Get my code” turns it into a code. On the other device, choose “I have a code” and paste it. Your name and your points, and for now your football career, stay on the device where you started.'],
+        ['Can I choose the subjects of the questions?', `Yes, in the menu of Age of Quests and ${words.football.title}: only history, for example, or history and science. It is the same for both and you can change it whenever you like. ${words.postcards.title} is always about geography. For homework, there are [links that already open with one subject|teachers].`],
+        ['Do the games share questions?', `Age of Quests and ${words.football.title} use the same ones, but each first gives you those you have not seen in either of them. The ones in ${words.postcards.title} are different: they come from the map.`],
+        ['Can I play on another device?', 'Your town, yes. In the menu of Age of Quests, “Get my code” turns it into a code. On the other device, choose “I have a code” and paste it. Your name and your points, and for now your football career and your passport, stay on the device where you started.'],
         ['What are the points for?', `For the ranking, which is the same for all the games. Every right answer is worth ${POINTS} points, whatever your age. They buy nothing and nobody can buy them.`],
         ['Can I choose my name?', 'No. The games pick it at random, so nobody writes their real name or something rude. It never changes, unless you clear your browser data. If someone else already has it, yours gets a number.'],
-        ['Can my town or my career disappear?', 'Yes, if you clear your browser data or play in a private window, because they are only saved in this browser. Some browsers also clear sites you have not opened in a while. To keep your town safe, save a copy of its code.'],
+        ['Can my town, my career or my passport disappear?', 'Yes, if you clear your browser data or play in a private window, because they are only saved in this browser. Some browsers also clear sites you have not opened in a while. To keep your town safe, save a copy of its code.'],
         ['Does it work without internet?', 'Yes, once you have opened it with a connection.'],
         ['How do I install it?', 'In your browser menu, choose “Install” or “Add to Home screen”. On an iPhone or iPad, it is under the Share button.'],
         ['I found a mistake in a question. What now?', `Thank you for noticing! Tell us ${link(LINKS.report, 'on GitHub')}. That page is public and needs an account, so if you are a child, ask an adult.`],
@@ -119,12 +126,29 @@ export default {
       ],
     },
 
+    postcards: {
+      slug: 'geography-game/', label: words.postcards.title,
+      title: 'Free Geography Game: Countries, Capitals, Flags of Europe',
+      description: 'A free online geography game: deliver postcards across Europe and learn where the countries are, their capitals and their flags. No ads, for ages 6 and up.',
+      heading: 'Postcard Trail: a geography game to get to know Europe',
+      intro: 'You have a bag of postcards to deliver. Every right answer takes you to the next country, and on the way you learn where it is, its capital and its flag.',
+      sections: [
+        ['How do I play?', `A trip lasts ${DAYS} days, with one question a day. At each stop, choose the neighbouring country you want to go to and answer a question about it. Get it right and you go there. Get it wrong, or run out of time, and you see the right answer, a day goes by and you try again. The aim is to deliver as many postcards as you can.`],
+        ['What are the questions about?', 'Where a country is on the map, what it is called, its capital and its flag. From age 14 there are also borders, languages, the rivers of the capitals and the shapes of the countries.'],
+        ['Which countries are on the map?', `There are ${COUNTRIES.length}, from Iceland to Turkey. Ages 6 to 9 begin with ${LEVELS[0].length} and ages 10 to 13 with ${LEVELS[0].length + LEVELS[1].length}. The others appear once you know the first ones well. From age 14 they are all there from the start.`],
+        ['What is the passport for?', 'For seeing what you already know. Each country has three stamps: where it is, its capital and its flag. What you still mix up comes back on later trips, until you know it. Stamps are never lost.'],
+        ['What happens when I deliver a postcard?', 'You get a postcard from that country, with a drawing and a true fact. It stays in your passport.'],
+        ['How long does it take?', 'A trip takes about 4 minutes, and you can stop between two questions. To fill the passport, expect 30 to 60 trips, depending on what you already know.'],
+        ['Will there be more maps?', 'We want to add Africa first, and then the rest of the world.'],
+      ],
+    },
+
     learn: {
       slug: 'educational-games/', label: 'Educational games',
       title: 'Free Educational Games Online for Kids and Adults',
       description: 'Free online educational games for ages 6 to 9, 10 to 13, 14 to 17 and adults. Practise geography, history, science, sums and more. No ads, no accounts.',
       heading: 'Free educational games for kids and adults',
-      intro: 'Two games that turn general knowledge into a town or a football career. Choose an age, and the questions change to match.',
+      intro: 'Three games that turn general knowledge into a town, a football career or a trip across Europe. Choose an age, and the questions change to match.',
       sections: [
         ['Educational games for ages 6 to 9', 'Short questions in simple words, about animals, the body, colours and countries, and small sums. For example: “How many legs does a spider have?”'],
         ['Educational games for ages 10 to 13', 'Capitals, planets, explorers, instruments and sums that need a little more thought. For example: “Which planet is closest to the Sun?”'],
@@ -133,7 +157,7 @@ export default {
         ['What do you practise?', 'Geography, history, science, art and music, sport, nature and mental maths. You also practise reading carefully and planning ahead: what to build next, or which subject to choose for a pass.'],
         ['What happens after a wrong answer?', 'The game shows the right one and only moves on when you want it to. It is a good moment to talk about it, with no clock running.'],
         ['Is there a time limit?', `Yes: ${times}. It is enough to read and think, but not to go and look the answer up on the internet. Anyone who needs more time to read can have double: choose it in the menu of each game.`],
-        ['For homework', 'The games open in the browser of a computer, tablet or phone, and there is nothing to sign up for. A football match takes about 4 minutes, so it fits well into homework. Once opened, the games also work without internet. There is [a page for teachers|teachers], with ideas for homework and group work.'],
+        ['For homework', 'The games open in the browser of a computer, tablet or phone, and there is nothing to sign up for. A football match or a trip in Postcard Trail takes about 4 minutes, so it fits well into homework. Once opened, the games also work without internet. There is [a page for teachers|teachers], with ideas for homework and group work.'],
         ['For parents', 'There is nothing to buy, there are no ads and players cannot write to each other. The ranking only shows random names. Read [what we keep and what we do not|privacy].'],
       ],
     },
@@ -160,7 +184,7 @@ export default {
       ],
       links: {
         title: 'Play with a single subject',
-        about: 'These links open the game with the subject already chosen. To copy one, right-click on it or, on a touch screen, press and hold.',
+        about: `These links open the game with the subject already chosen. For the geography of Europe there is also ${words.postcards.title}, where each trip has ${DAYS} questions about countries, capitals and flags. To copy a link, right-click on it or, on a touch screen, press and hold.`,
         more: `To put subjects together, choose them in the menu of a game. The address left in the browser opens the games with those subjects, and that is the one to share. The choice stays on the device: “${words.subjects.all}”, in the menu, brings the others back.`,
       },
       ages: { title: 'What each age practises', name: band => `Ages ${band}`, time: n => `${n} seconds for each answer. For example:` },
@@ -185,7 +209,7 @@ export default {
       intro: 'From easy to hard, for a quiz at home, in class or in the car. Tap a question to see the answer.',
       groups: ['Easy questions for kids, ages 6 to 9', 'Questions for kids, ages 10 to 13', 'Questions for teenagers, ages 14 to 17', 'Hard questions for adults'],
       jump: 'Choose a level', subject: 'General knowledge',
-      more: questions => ['Want more questions?', `These 100 come from our two free games, which have more than ${questions}, and number puzzles too. There you choose between four answers, and each right one builds a town or moves the ball. See [the games|learn].`],
+      more: questions => ['Want more questions?', `These 100 come from Age of Quests and ${words.football.title}, two free games with more than ${questions}, and number puzzles too. There you choose between four answers, and each right one builds a town or moves the ball. See [the games|learn].`],
       play: 'Play with these questions',
     },
 
@@ -200,6 +224,7 @@ export default {
         ['You can make things like this', `We also want to show kids that it is possible to make games like these. All of the code is there to see ${link(LINKS.code, 'on GitHub')}.`],
         ['Talk to us', `Found a mistake or have an idea? Write to us ${link(LINKS.report, 'on GitHub')}. That page is public and needs an account, so leave personal details out. If you are a child, ask an adult.`],
         ['Independent', 'This project is not connected to the Age of Empires series or to Microsoft. The clubs, players and countries in Tactical Knowledge are made up.'],
+        ['The map', 'The map of Postcard Trail was made from Natural Earth, which anyone can use, with the borders that Portugal recognises.'],
       ],
     },
 
@@ -210,7 +235,7 @@ export default {
       heading: 'Privacy policy',
       intro: '<b>In short: we do not know who you are.</b> There are no accounts, no ads and no cookies. For the ranking, your device sends a random name and your points. We also count visits, without knowing who made them.',
       sections: [
-        ['What stays on your device', 'Your town, your football career, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
+        ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
         ['What goes to the ranking', 'When you start a game you get a random name, such as CrazyNapkin. From your first right answer on, the ranking keeps that name, your points, when you joined, when you last scored, and a random key that proves the points are yours. Everyone can see the name and the points. Your age group and your answers are never sent.'],
         ['Leaving the ranking', 'Open the ranking and choose “Leave the ranking”. Your name, points and key are deleted from it, and you can go on playing without it.'],
         ['How we count visits', 'To know how many people come, and from which countries, each visit adds one to a few totals of the day: the time zone of your device, which tells the country; whether it is a phone, a tablet or a computer; the language; the first page you opened; the kind of place you came from, such as Google; and the games you open. Only the totals are saved. We do not save your IP address or anything that tells you apart from other people, and we leave nothing on your device to count you. A visit only counts after you tap, scroll or type. If your browser asks sites not to track you, it is not counted.'],
@@ -218,9 +243,9 @@ export default {
         ['Your town code', 'It holds your town, your age group and which questions you have seen. It has no name or contact details in it, and it only leaves your device if you share it.'],
         ['Where the games live', `The games are hosted on GitHub Pages. When you open them, GitHub receives your IP address, as any website does, and keeps it for security. We cannot see those records. Read ${link(LINKS.host, "GitHub's privacy statement")}.`],
         ['Children', 'The games never ask for a name, email, photo or any other personal detail. They only ask for an age group, to choose how hard the questions are.'],
-        ['Deleting everything', '“Start over”, in the menu of each game, deletes your town or your career. To delete your name, your points, the language and the copy of the games too, leave the ranking first and then clear this site’s data in your browser. Without the key, nobody can tell which name in the ranking was yours.'],
+        ['Deleting everything', '“Start over”, in the menu of each game, deletes your town, your career or your passport. To delete your name, your points, the language and the copy of the games too, leave the ranking first and then clear this site’s data in your browser. Without the key, nobody can tell which name in the ranking was yours.'],
         ['Questions', `Write to us ${link(LINKS.report, 'on GitHub')}. That page is public, so leave personal details out. What you write there is covered by GitHub’s own rules.`],
-        ['Changes', 'If any of this changes, this page will say so. Last updated: 26 December 2026.'],
+        ['Changes', 'If any of this changes, this page will say so. Last updated: 28 December 2026.'],
       ],
     },
   },

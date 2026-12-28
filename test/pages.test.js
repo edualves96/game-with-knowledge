@@ -50,7 +50,7 @@ test('each page and its translation point at each other', () => {
 
 test('every link, picture and file of a page exists', () => {
   const ids = Object.fromEntries(pages.map(p => [p.url, new Set([...p.html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]))]));
-  const added = new Set(['play-town', 'play-football']); // js/main.js opens the games at these
+  const added = new Set(['play-town', 'play-football', 'play-postcards']); // js/main.js opens the games at these
   for (const { url, file, html } of pages) for (const [, href] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const target = new URL(href, url);
     if (!target.href.startsWith(SITE)) continue;
@@ -120,6 +120,7 @@ test('the page for teachers opens each game with each subject', () => {
   for (const { html } of pages.filter(p => p.id === 'teachers')) {
     const links = [...html.matchAll(/href="\.\.\/\?only=([\w-]+)#play-(\w+)"/g)].map(m => [m[2], valid(m[1].split('-'))]);
     assert.deepEqual(links, CATEGORIES.flatMap(cat => [['football', [cat]], ['town', [cat]]]));
+    assert.equal([...html.matchAll(/href="\.\.\/#play-postcards"/g)].length, 1);
   }
 });
 
@@ -127,8 +128,12 @@ test('no page shows the marks of an unfinished link', () => {
   for (const { file, html } of pages) assert.ok(!/\|\w+(#\w+)?\]/.test(html), file);
 });
 
-test('the database knows every page', () => {
-  const list = read('database/statistics-2.sql').match(/page not in \(([^)]+)\)/)[1];
+test('the database and the statistics page know every page and every game', () => {
+  const sql = read('database/statistics-2.sql'), list = sql.match(/page not in \(([^)]+)\)/)[1], games = Object.keys(SITES[0].games).filter(id => SITES[0].games[id].picture);
+  assert.equal(sql.match(/game not in \(([^)]+)\)/)[1], games.map(id => `'${id}'`).join(', '));
+  const labels = [...read('statistics/statistics.js').matchAll(/^ {6}(page|game): \{(.*)\}/gm)];
+  assert.equal(labels.length, 4);
+  for (const [, what, line] of labels) for (const id of what === 'game' ? games : pages.map(p => p.id)) assert.ok(line.includes(` ${id}: '`), `${what} ${id}`);
   for (const { id } of pages) assert.ok(list.includes(`'${id}'`), `${id} would count as "other": add it to database/statistics-2.sql and run that file again`);
 });
 

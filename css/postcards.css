@@ -1,0 +1,98 @@
+/* Postcard Trail. Where everything goes on the screen is in game.css. */
+
+/* The map */
+#pc-stage { background: #8ecbe8; }
+#world { position: absolute; left: 0; top: 0; overflow: visible; transform-origin: 0 0; transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
+#world .around { fill: #dfe3d6; }
+#world .countries path { fill: #f3e6c6; stroke: #fff; stroke-width: calc(1.4px / var(--z)); stroke-linejoin: round; }
+.lit path, .lit circle { fill: #fff0a8; stroke: #c96f00; stroke-width: calc(3px / var(--z)); stroke-linejoin: round; }
+.lit circle { fill-opacity: .55; }
+.lit .good { fill: #a9e2bf; stroke: var(--right); }
+.lit [data-pick], .sign[data-pick] { cursor: pointer; }
+.lit [data-pick]:hover { fill: #ffe26b; }
+.route { pointer-events: none; fill: none; stroke: var(--ink); stroke-linecap: round; }
+.route circle { fill: var(--ink); stroke: none; }
+.box, .postie { pointer-events: none; transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
+.box > g { animation: nudge 2.4s ease-in-out infinite; }
+.postie .boat { display: none; }
+.sailing .postie .boat { display: block; }
+.sailing .postie .shadow { display: none; }
+.postie.going > g { animation: march .7s ease-in-out; }
+#world.still, .still .box, .still .postie { transition: none; }
+.sign text { font-size: 15px; font-weight: 800; fill: var(--ink); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(255, 255, 255, .92); stroke-width: 4px; stroke-linejoin: round; }
+.sign:not([data-pick]) { pointer-events: none; }
+.sign .pin { fill: var(--ink); stroke: #fff; stroke-width: 2; }
+.sign .pin + text { fill: #fff; stroke: none; font-size: 16px; }
+.sign .lead { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.sign rect { fill: #fff; stroke: #c96f00; stroke-width: 2; }
+.sign.button text { stroke: none; }
+.sign.button:hover rect { fill: #fff0a8; }
+
+/* The panel */
+.ways { display: grid; gap: 8px; }
+.pictures { grid-template-columns: 1fr 1fr; }
+.pictures .answer { justify-content: center; min-height: 76px; }
+.pictures .flag-of { width: 84px; }
+.pictures .outline { width: 84px; height: 64px; }
+.letters { grid-template-columns: repeat(4, 1fr); }
+.letters .answer { justify-content: center; font-size: 1.35rem; font-weight: 800; }
+.answer .letter { display: inline-grid; place-items: center; min-width: 1.6em; margin-right: 2px; border-radius: 6px; background: var(--ink); color: #fff; }
+.answer .pair { display: flex; align-items: center; gap: 10px; }
+.pair .flag-of { width: 48px; flex: none; }
+.pair .outline { width: 48px; height: 38px; flex: none; }
+.flag-of { display: block; height: auto; border-radius: 3px; box-shadow: 0 0 0 1px rgba(35, 48, 61, .35); }
+.outline { display: block; }
+.outline path { fill: var(--shape, #4d6a86); }
+.answer.good .outline path { fill: var(--right); }
+.answer.bad .outline path { fill: var(--wrong); }
+
+.postcard { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; align-items: center; background: #fffaf0; border-radius: 10px; padding: 10px; box-shadow: 0 0 0 1px #e5d9bd, 0 4px 0 #e5d9bd; animation: post .5s cubic-bezier(.3, 1.5, .5, 1); }
+.postcard .front { position: relative; display: block; }
+.postcard .scene { display: block; width: 100%; height: auto; border-radius: 6px; }
+.postcard .stamp { position: absolute; right: 5px; top: 5px; padding: 2px; background: #fff; transform: rotate(5deg); }
+.postcard .stamp .flag-of { width: 26px; border-radius: 1px; }
+.postcard :is(h2, h3) { font-size: 1rem; }
+.postcard p { font-size: .95rem; line-height: 1.35; margin-top: 3px; }
+
+.progress { display: grid; gap: 5px; }
+.progress p { font-weight: 700; font-size: .95rem; }
+.visas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.visa { background: #fffaf0; border-radius: 10px; padding: 8px 5px 9px; display: grid; justify-items: center; align-content: start; grid-template-rows: 44px 1fr auto; gap: 5px; box-shadow: inset 0 0 0 1px #e5d9bd, inset 0 -3px 0 #e5d9bd; --shape: #c9c0aa; }
+.visa.been { --shape: var(--tint); }
+.visa:hover { background: #fff3d9; }
+.visa .outline { width: 62px; height: 44px; }
+.visa b { font-size: .84rem; line-height: 1.12; align-self: center; text-align: center; hyphens: auto; overflow-wrap: anywhere; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #7a7468; }
+.dots .on { background: var(--right); border-color: var(--right); }
+.foot { position: sticky; bottom: 0; display: grid; background: var(--panel); margin: -4px 0 -16px; padding: 8px 0 max(16px, env(safe-area-inset-bottom)); } /* always in reach, however long the list */
+.need .flag-of { width: 48px; height: auto; }
+
+.sent, .lessons-learnt { list-style: none; padding: 0; }
+.sent { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.sent li { display: grid; gap: 4px; font-size: .86rem; line-height: 1.15; }
+.sent .scene { display: block; width: 100%; height: auto; border-radius: 6px; }
+.lessons-learnt { display: grid; gap: 6px; }
+.lessons-learnt li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--well); border-radius: 8px; padding: 8px 12px; font-weight: 700; line-height: 1.3; }
+.lessons-learnt .flag-of { width: 48px; }
+.lessons-learnt .outline { width: 48px; height: 36px; }
+
+@media (max-width: 340px) { .postcard { grid-template-columns: 104px minmax(0, 1fr); } }
+@media (max-height: 480px) { /* a phone held sideways */
+  .ways { grid-template-columns: 1fr 1fr; }
+  .play-panel .told { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; }
+  .told .answer { flex-wrap: wrap; gap: 0 10px; }
+  .told .answer { padding-inline: 10px; }
+  .told .answer > span { min-width: 0; overflow-wrap: anywhere; }
+  .told .pair { gap: 7px; font-size: .9rem; line-height: 1.2; }
+  .told .pair :is(.flag-of, .outline) { width: 36px; }
+  .play-panel .letters { grid-template-columns: repeat(4, 1fr); }
+  .pictures .answer { min-height: 62px; }
+  .pictures .flag-of { width: 66px; }
+  .pictures .outline { height: 48px; }
+}
+@media (max-height: 480px) and (max-width: 700px) { .told .pair { display: grid; gap: 4px; } }
+
+@keyframes nudge { 0%, 70%, 100% { transform: none; } 80% { transform: rotate(-7deg); } 90% { transform: rotate(6deg); } }
+@keyframes march { 25%, 75% { transform: translateY(-7px) rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes post { from { transform: translateY(18px) rotate(-3deg); opacity: 0; } }

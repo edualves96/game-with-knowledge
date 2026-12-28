@@ -9,6 +9,7 @@ import { exists, wording } from './questions/index.js';
 import { fromAddress, inAddress, someOnly, subjects, tapSubject } from './subjects.js';
 import { codeFromTown, townFromCode } from './backup.js';
 import { createFootball } from './football/game.js';
+import { TRAIL, loadTrail } from './postcards/save.js';
 import { CAREER, TOWN as SAVE, arrive, keep } from './arrive.js';
 import { PLAYER, comeBack, leave, newcomer, player, ranking, rightAnswer, send } from './player.js';
 import { $, answerList, closeButton, esc, icon, num, opening, plus } from './ui.js';
@@ -19,10 +20,20 @@ const counter = import('./visit.js').catch(() => null); // some ad blockers stop
 const sheet = $('#sheet');
 const clock = new Clock();
 const scene = new Scene($('#town'), id => game === 'town' && openBuilding(id));
-const football = createFootball({ which: () => ({ met: state?.seen, only: subjects() }), openMenu: () => showFootballMenu() });
+const football = createFootball({ which: () => ({ met: state?.seen, only: subjects() }), openMenu: () => showGameMenu() });
+let postcards = null;     // loaded when it is first opened, so that the home page stays light
+const openPostcards = async () => {
+  const { createPostcards } = await import('./postcards/game.js');
+  return postcards ??= createPostcards({ openMenu: () => showGameMenu() });
+};
+// The games in their own folders. W: their texts. anySubject: whether the subjects chosen in the menu matter.
+const GAMES = {
+  football: { W: T.football, anySubject: true, saved: () => football.career, get: async () => football },
+  postcards: { W: T.postcards, anySubject: false, saved: () => postcards ? postcards.game : loadTrail(), get: openPostcards },
+};
 
 let state = null;         // the town
-let game = null;          // the one being played, 'town' or 'football'. null on the home page and in the panels opened from it
+let game = null;          // the one being played, 'town', 'football' or 'postcards'. null on the home page and in the panels opened from it
 let view = null;          // what the panel shows: { id, mode, action, question, choice, result }
 let installPrompt = null;
 let earned = {};          // produced since the last "+n" floated up, per building
@@ -334,6 +345,8 @@ function drawHome() {
   }
   card('town', state, () => T.home.town(town.age));
   card('football', football.career, () => T.football.waiting(football.clubName()));
+  const trail = GAMES.postcards.saved();
+  card('postcards', trail, () => T.postcards.waiting(trail.cards.length));
   drawYou();
 }
 function drawYou() {
@@ -350,6 +363,7 @@ function goHome() {
   if (sheet.open) sheet.close();
   game = view = null;
   football.leave();
+  postcards?.leave();
   delete document.body.dataset.game;
   document.title = page.title;
   $('meta[name="theme-color"]').content = page.sky;
@@ -372,7 +386,7 @@ function enter(name, title, begin) {
     begin();
     const given = newcomer();
     if (given) toast(T.player.hello(given));
-    if (someOnly() && !(name === 'football' && football.career.match)) toast(T.subjects.only(subjects().map(cat => T.categories[cat].toLowerCase())));
+    if (someOnly() && name !== 'postcards' && !(name === 'football' && football.career.match)) toast(T.subjects.only(subjects().map(cat => T.categories[cat].toLowerCase())));
   };
   if (!document.startViewTransition || document.hidden) return swap();
   const quick = document.documentElement.classList;
@@ -381,7 +395,7 @@ function enter(name, title, begin) {
 }
 
 // Each game has an address, so the back button of a phone leaves the game and not the site.
-const PLAY = { '#play-town': 'town', '#play-football': 'football' };
+const PLAY = { '#play-town': 'town', '#play-football': 'football', '#play-postcards': 'postcards' };
 function route(left) {
   const wanted = PLAY[location.hash];
   if (!wanted) {
@@ -392,7 +406,7 @@ function route(left) {
   }
   if (wanted === game) return;
   if (game) goHome();
-  if (wanted === 'town') { if (state) play(); else showStart(); } else if (football.career) playFootball(); else showFootballStart();
+  if (wanted === 'town') { if (state) play(); else showStart(); } else if (GAMES[wanted].saved()) playGame(wanted); else showGameStart(wanted);
 }
 function toHome() {
   if (!PLAY[location.hash]) return game && goHome();
@@ -492,7 +506,7 @@ function keepOne(which) {
 const yourPoints = () => `<div class="group"><p>${you()}</p>${DATABASE ? `<button class="btn quiet" data-do="ranking">${T.player.open}</button>` : ''}</div>`;
 
 function rankingPanel(body) {
-  const back = game && `<button class="btn quiet" data-do="${game === 'town' ? 'menu' : 'football-menu'}">${T.backup.back}</button>`;
+  const back = game && `<button class="btn quiet" data-do="${game === 'town' ? 'menu' : 'game-menu'}">${T.backup.back}</button>`;
   show(`<div class="top plain"><h2 id="sheet-title">${T.player.title}</h2>${closeButton()}</div>${body}${back || ''}`);
 }
 
@@ -518,37 +532,56 @@ function askLeave(failed) {
   sheet.querySelector('[data-do="ranking"]').focus({ focusVisible: false });
 }
 
-/* The football game: its first question and its menu. The rest is in js/football/game.js */
+/* The games in their own folders: their first question and their menu. The rest is in js/football/game.js and js/postcards/game.js */
 
-const playFootball = (begin = () => football.open()) => enter('football', T.football.title, begin);
-
-function showFootballStart() {
-  view = { mode: 'start' };
-  show(`<div class="top plain"><h2 id="sheet-title">${T.howOld}</h2>${closeButton()}</div>
-    <div class="choices">${BANDS.map(b => `<button class="btn" data-career="${b.id}">${T.bands[b.id]}</button>`).join('')}</div>
-    <p class="stakes">${T.football.howOldNote}</p>`);
+// band: the age range of a new game. Without it, the game goes on from where it was.
+async function playGame(name, band = null) {
+  const { W, get } = GAMES[name];
+  let it;
+  try { it = await get(); } catch {
+    view = { mode: 'failed' };
+    return show(`<div class="top plain"><h2 id="sheet-title">${W.title}</h2>${closeButton()}</div>
+      <p role="alert">${T.home.failed}</p><button class="btn" data-do="again">${T.home.again}</button>`);
+  }
+  if (PLAY[location.hash] !== name || (game === name && !band)) return; // left while it was on its way, or tapped twice
+  enter(name, W.title, () => band ? it.start(band) : it.open());
 }
 
-// Both ways of losing a career ask first, like in the town's menu.
-function showFootballMenu(confirming = null) {
-  view = { mode: 'football-menu' };
-  const { right, wrong, band } = football.career, W = T.football;
-  const sure = (text, button) => `<p>${text}</p><div class="row"><button class="btn quiet" data-do="football-menu">${W.keep}</button><button class="btn danger" ${button}>${T.startOver}</button></div>`;
+function showGameStart(name) {
+  GAMES[name].get().catch(() => null); // on its way while you choose
+  view = { mode: 'start', game: name };
+  show(`<div class="top plain"><h2 id="sheet-title">${T.howOld}</h2>${closeButton()}</div>
+    <div class="choices">${BANDS.map(b => `<button class="btn" data-career="${b.id}">${T.bands[b.id]}</button>`).join('')}</div>
+    <p class="stakes">${GAMES[name].W.howOldNote}</p>`);
+}
+
+// Both ways of losing what you have ask first, like in the town's menu.
+function showGameMenu(confirming = null) {
+  view = { mode: 'game-menu', game };
+  const { W, saved, anySubject } = GAMES[game], { right, wrong, band } = saved();
+  const sure = (text, button) => `<p>${text}</p><div class="row"><button class="btn quiet" data-do="game-menu">${W.keep}</button><button class="btn danger" ${button}>${T.startOver}</button></div>`;
   show(`<div class="top plain"><h2 id="sheet-title">${W.title}</h2>${closeButton()}</div>
     <p>${W.menuHow}</p>
     ${right + wrong ? `<p>${W.answered(right, right + wrong)}</p>` : ''}
     ${yourPoints()}
     <div class="group"><h3>${T.difficulty}</h3><div class="choices">${BANDS.map(b => `<button class="btn" data-recareer="${b.id}" aria-pressed="${b.id === band}">${T.bands[b.id]}</button>`).join('')}</div>
       ${T.bands[confirming] ? sure(W.changeAgeAsk(T.bands[confirming]), `data-career="${confirming}"`) : ''}</div>
-    ${subjectChoice()}
+    ${anySubject ? subjectChoice() : ''}
     ${answerTime(band)}
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
     ${installPrompt ? `<div class="group"><button class="btn quiet" data-do="install">${T.install}</button></div>` : ''}
     <div class="group"><button class="btn quiet" data-do="home">${T.home.back}</button></div>
     <div class="group">${confirming === 'wipe'
-      ? sure(W.startOverAsk, 'data-do="football-wipe"')
-      : `<button class="btn quiet" data-do="football-confirm">${T.startOver}</button>`}</div>`);
-  if (confirming) sheet.querySelector('[data-do="football-menu"]').focus({ focusVisible: false });
+      ? sure(W.startOverAsk, 'data-do="game-wipe"')
+      : `<button class="btn quiet" data-do="game-confirm">${T.startOver}</button>`}</div>`);
+  if (confirming) sheet.querySelector('[data-do="game-menu"]').focus({ focusVisible: false });
+}
+
+async function wipeGame() {
+  const name = game;
+  (await GAMES[name].get()).wipe();
+  goHome();
+  showGameStart(name);
 }
 
 /* Moving a town to another device */
@@ -634,8 +667,8 @@ sheet.addEventListener('click', e => {
   }
   if (band) return start(E.newGame(band, Date.now()));
   if (reband) return showMenu(reband === state.band ? null : reband);
-  if (career) return playFootball(() => football.start(career));
-  if (recareer) return showFootballMenu(recareer === football.career.band ? null : recareer);
+  if (career) return playGame(view.game, career);
+  if (recareer) return showGameMenu(recareer === GAMES[game].saved().band ? null : recareer);
   ({
     close: () => sheet.close(),
     home: () => toHome(),
@@ -648,14 +681,15 @@ sheet.addEventListener('click', e => {
     enter: () => showEnter(),
     check: () => checkCode(),
     open: () => start(view.town),
-    install: async () => { await install(); if (game === 'football') showFootballMenu(); else showMenu(); },
+    install: async () => { await install(); if (game === 'town') showMenu(); else showGameMenu(); },
     ranking: () => showRanking(),
     leave: () => askLeave(),
     'leave-now': async () => { button.disabled = true; try { await leave(); showRanking(); } catch { askLeave(true); } },
     'come-back': () => { comeBack(); showRanking(); },
-    'football-menu': () => showFootballMenu(),
-    'football-confirm': () => showFootballMenu('wipe'),
-    'football-wipe': () => { football.wipe(); goHome(); showFootballStart(); },
+    'game-menu': () => showGameMenu(),
+    'game-confirm': () => showGameMenu('wipe'),
+    'game-wipe': () => wipeGame(),
+    again: () => location.reload(), // a browser may remember that a file did not arrive
   })[button.dataset.do]?.();
 });
 sheet.addEventListener('close', () => {
@@ -688,8 +722,8 @@ function collectPops(before) {
 
 function beat() {
   if (document.hidden) return; // coming back to the tab catches everything up
-  if (game === 'football') return;
   if (!game) { if (state) scene.tick(Date.now()); return; }
+  if (game !== 'town') return;
   if (document.body.dataset.game !== game) return; // the town is still opening
   const before = state.t;
   const finished = E.settle(state, Date.now());
@@ -717,17 +751,18 @@ document.addEventListener('visibilitychange', beat);
 // Open in two tabs? Follow whichever one was played last.
 addEventListener('storage', e => {
   if (e.key === PLAYER) { if (!game) drawYou(); return; }
-  if (e.key === football.key) {
-    if (sheet.open && game === 'football') sheet.close();
-    const there = football.reload();
-    if (game === 'football' && !there) toHome();
+  const name = { [football.key]: 'football', [TRAIL]: 'postcards' }[e.key];
+  if (name) {
+    if (sheet.open && game === name) sheet.close();
+    const there = (name === 'football' ? football : postcards)?.reload();
+    if (game === name && !there) toHome();
     else if (!game) drawHome();
     return;
   }
   if (e.key !== SAVE || (!e.newValue && game === 'town')) return; // a town being played is not taken away
   state = load();
-  if (game === 'football') return;
   if (!game) return drawHome();
+  if (game !== 'town') return;
   if (sheet.open) sheet.close();
   drawAll();
 });

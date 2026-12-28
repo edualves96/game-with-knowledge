@@ -150,6 +150,7 @@ export default {
   home: {
     play: 'Jogar', resume: 'Continuar', back: 'Ecrã inicial',
     town: i => `A tua vila: <b>${ages[i]}</b>.`,
+    failed: 'O jogo não abriu. Confirma que tens internet e tenta outra vez.', again: 'Tentar de novo',
   },
   arrival: {
     title: 'Temos um novo endereço',
@@ -296,6 +297,18 @@ export default {
     changeAgeAsk: band => `<b>Mudar para «${band}»?</b> A tua carreira desaparece para sempre e começas outra no clube da aldeia.`,
     startOverAsk: '<b>Começar de novo?</b> A tua carreira desaparece para sempre.',
     keep: 'Manter a carreira',
+  },
+
+  // Rota dos Postais. O resto dos textos está em js/postcards/words, que só se carrega com o jogo.
+  postcards: {
+    title: 'Rota dos Postais',
+    waiting: n => n ? `Já entregaste postais em <b>${n} ${n === 1 ? 'país' : 'países'}</b>.` : 'A tua primeira viagem está à espera.',
+    howOldNote: 'Só serve para escolher os países, as perguntas e o tempo para responder. Se a mudares mais tarde, começas um passaporte novo.',
+    menuHow: 'Em cada paragem, escolhe o país para onde queres ir. Uma resposta certa leva-te até lá. Cada resposta gasta um dia da viagem.',
+    answered: (right, total) => `Já acertaste em <b>${right} de ${total}</b> perguntas neste passaporte.`,
+    changeAgeAsk: band => `<b>Mudar para «${band}»?</b> O teu passaporte desaparece para sempre e começas outro em Portugal.`,
+    startOverAsk: '<b>Começar de novo?</b> O teu passaporte desaparece para sempre.',
+    keep: 'Manter o passaporte',
   },
 
   numbers: {

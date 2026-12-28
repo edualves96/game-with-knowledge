@@ -1,5 +1,5 @@
--- The pages of the site: this lets the statistics count the visits that start in each one. Run it after statistics.sql,
--- and again whenever a page is added here. It only replaces one function, so the numbers and your secret code stay as they are.
+-- The pages and the games of the site: this lets the statistics count the visits that start in each page, and the games opened. Run it after statistics.sql,
+-- and again whenever a page or a game is added here. It only replaces two functions, so the numbers and your secret code stay as they are.
 
 create or replace function public.count_visit(zone text, device text, language text, source text, page text) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -14,7 +14,7 @@ begin
     or page is null
   then raise exception 'Unknown visit'; end if;
   -- A page made after this file counts as "other", so no visit is lost.
-  if page not in ('home', 'town', 'football', 'learn', 'teachers', 'questions', 'about', 'privacy') then landed := 'other'; end if;
+  if page not in ('home', 'town', 'football', 'postcards', 'learn', 'teachers', 'questions', 'about', 'privacy') then landed := 'other'; end if;
 
   -- Someone could send false visits. This keeps a bad day from filling the database.
   if exists (select from statistics.counts c where c.day = today and c.what = 'visit' and c.times >= 20000) then return; end if;
@@ -27,4 +27,14 @@ begin
     on conflict (day, what, value) do update set times = c.times + 1;
 end $$;
 
-select 'Done: the new pages count too' as statistics;
+create or replace function public.count_game(game text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  today date := (now() at time zone 'Europe/Lisbon')::date;
+begin
+  if game is null or game not in ('town', 'football', 'postcards') then raise exception 'Unknown game'; end if;
+  insert into statistics.counts as c (day, what, value, times) values (today, 'game', game, 1)
+    on conflict (day, what, value) do update set times = c.times + 1 where c.times < 50000;
+end $$;
+
+select 'Done: the new pages and games count too' as statistics;

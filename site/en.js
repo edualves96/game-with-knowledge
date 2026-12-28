@@ -6,6 +6,7 @@ import { BANDS, LINKS, POINTS, RULES } from '../js/config.js';
 import { MATCH, STARS, STARS_NEEDED } from '../js/football/config.js';
 import { DAYS } from '../js/postcards/engine.js';
 import { COUNTRIES, LEVELS } from '../js/postcards/facts.js';
+import { THROWS, plots } from '../js/street/engine.js';
 import words from '../js/lang/en.js';
 
 const link = (url, text) => `<a href="${url}">${text}</a>`;
@@ -39,6 +40,11 @@ export default {
       facts: 'Trips of about 4 minutes.',
       picture: 'A map of Europe with a wooden postie, the way travelled so far and a red mailbox.',
     },
+    street: {
+      name: words.street.title, about: 'Throw the die, walk round the street and buy the shops. Every purchase and every customer is a sum.',
+      facts: 'Days of about 4 minutes.',
+      picture: 'A round street seen from above, with shops, plots for sale, a die in the middle and three wooden people out for a walk.',
+    },
     next: { name: 'Next game', about: 'Still a secret.' },
   },
 
@@ -68,9 +74,9 @@ export default {
     home: {
       slug: '',
       title: 'Free General Knowledge Games Online | Game With Knowledge',
-      description: 'Free educational games for ages 6 and up. Build a town, make it in football or travel across Europe by answering general knowledge questions. No ads.',
+      description: 'Free educational games for ages 6 and up. Build a town, make it in football, travel across Europe or fill a street with shops, all with what you know.',
       heading: 'General knowledge games where what you know takes you further',
-      intro: 'Build a town, make it in football or deliver postcards across Europe, one question at a time. Free educational games with no ads, for ages 6 and up.',
+      intro: 'Build a town, make it in football, deliver postcards across Europe or buy shops, one question at a time. Free educational games with no ads, for ages 6 and up.',
       picture: 'A town on a green hill, with peg-doll villagers playing football beside it.',
       faq: 'Frequently asked questions',
       questions: [
@@ -79,12 +85,12 @@ export default {
         ['What are the questions like?', 'They go from very easy to really hard. Here are [100 of them, with the answers|questions].'],
         ['Can I change how hard the questions are?', 'Yes, in the menu of each game, by choosing another age. That starts the game from the beginning.'],
         ['How long do I have to answer?', `It depends on the age you chose: ${times}. If you need more time to read, the menu of each game gives you double. When the time runs out, it counts as a wrong answer. The time keeps running if you close the game in the middle of a question, so stop between two.`],
-        ['Can I choose the subjects of the questions?', `Yes, in the menu of Age of Quests and ${words.football.title}: only history, for example, or history and science. It is the same for both and you can change it whenever you like. ${words.postcards.title} is always about geography. For homework, there are [links that already open with one subject|teachers].`],
-        ['Do the games share questions?', `Age of Quests and ${words.football.title} use the same ones, but each first gives you those you have not seen in either of them. The ones in ${words.postcards.title} are different: they come from the map.`],
-        ['Can I play on another device?', 'Your town, yes. In the menu of Age of Quests, “Get my code” turns it into a code. On the other device, choose “I have a code” and paste it. Your name and your points, and for now your football career and your passport, stay on the device where you started.'],
+        ['Can I choose the subjects of the questions?', `Yes, in the menu of Age of Quests and ${words.football.title}: only history, for example, or history and science. It is the same for both and you can change it whenever you like. ${words.postcards.title} is always about geography, and ${words.street.title} is all sums. For homework, there are [links that already open with one subject|teachers].`],
+        ['Do the games share questions?', `Age of Quests and ${words.football.title} use the same ones, but each first gives you those you have not seen in either of them. The ones in ${words.postcards.title} are different: they come from the map. And the sums in ${words.street.title} are made on the spot.`],
+        ['Can I play on another device?', 'Your town, yes. In the menu of Age of Quests, “Get my code” turns it into a code. On the other device, choose “I have a code” and paste it. Your name and your points, and for now your football career, your passport and your shops, stay on the device where you started.'],
         ['What are the points for?', `For the ranking, which is the same for all the games. Every right answer is worth ${POINTS} points, whatever your age. They buy nothing and nobody can buy them.`],
         ['Can I choose my name?', 'No. The games pick it at random, so nobody writes their real name or something rude. It never changes, unless you clear your browser data. If someone else already has it, yours gets a number.'],
-        ['Can my town, my career or my passport disappear?', 'Yes, if you clear your browser data or play in a private window, because they are only saved in this browser. Some browsers also clear sites you have not opened in a while. To keep your town safe, save a copy of its code.'],
+        ['Can my town, my career, my passport or my shops disappear?', 'Yes, if you clear your browser data or play in a private window, because they are only saved in this browser. Some browsers also clear sites you have not opened in a while. To keep your town safe, save a copy of its code.'],
         ['Does it work without internet?', 'Yes, once you have opened it with a connection.'],
         ['How do I install it?', 'In your browser menu, choose “Install” or “Add to Home screen”. On an iPhone or iPad, it is under the Share button.'],
         ['I found a mistake in a question. What now?', `Thank you for noticing! Tell us ${link(LINKS.report, 'on GitHub')}. That page is public and needs an account, so if you are a child, ask an adult.`],
@@ -143,21 +149,38 @@ export default {
       ],
     },
 
+    street: {
+      slug: 'maths-game/', label: words.street.title,
+      title: 'Free Maths Game: Sums, Times Tables and Percentages',
+      description: 'A free online maths game: throw the die, get the sums right and buy the shops on the street. Times tables, change and percentages, for ages 6 and up.',
+      heading: 'Sum Street: a maths game with shops, customers and change',
+      intro: 'You walk round a street full of plots for sale. Every right sum gets you a shop or some coins, until there is no plot left.',
+      sections: [
+        ['How do I play?', `Throw the die and walk along the street. If you stop at a plot for sale, a right sum gets you the shop, paid with the coins of the game. If the shop already belongs to someone, you help at the till and get a tip. A day has ${THROWS} throws.`],
+        ['What sums are there?', 'For ages 6 to 9, adding, taking away and giving change in euros. For ages 10 to 13, times tables, divisions, money with cents and areas. From 14 on, percentages, discounts, averages, fractions and scales. Adults also get VAT, interest and profit margins. They get harder from street to street.'],
+        ['What if I get one wrong?', 'You lose nothing, neither coins nor shops. You see the sum worked out step by step, and from the next day on it comes back, until you get it right. Running out of time is the same.'],
+        ['Who are Ana and Rui?', 'They are your neighbours, and the game plays for them. They buy shops too and, when they visit yours, they pay you. You get a tip for helping in theirs. Nobody ends up with nothing.'],
+        ['What happens when the street is full?', `Your shops stay yours for good and you move to a bigger street. The first one has ${plots(1)} plots and the fourth has ${plots(4)}. With four full streets you have won the game, but you can go on.`],
+        ['How long does it take?', 'A day takes about 4 minutes, and you can stop between two sums. The four streets take about an hour, and longer if you get some wrong.'],
+        ['Are the coins real money?', 'No. They only exist inside the game, you earn them with right answers and nobody can buy them.'],
+      ],
+    },
+
     learn: {
       slug: 'educational-games/', label: 'Educational games',
       title: 'Free Educational Games Online for Kids and Adults',
       description: 'Free online educational games for ages 6 to 9, 10 to 13, 14 to 17 and adults. Practise geography, history, science, sums and more. No ads, no accounts.',
       heading: 'Free educational games for kids and adults',
-      intro: 'Three games that turn general knowledge into a town, a football career or a trip across Europe. Choose an age, and the questions change to match.',
+      intro: 'Four games that turn what you know into a town, a football career, a trip across Europe or a street of shops. Choose an age, and the questions change to match.',
       sections: [
         ['Educational games for ages 6 to 9', 'Short questions in simple words, about animals, the body, colours and countries, and small sums. For example: “How many legs does a spider have?”'],
         ['Educational games for ages 10 to 13', 'Capitals, planets, explorers, instruments and sums that need a little more thought. For example: “Which planet is closest to the Sun?”'],
         ['Educational games for ages 14 to 17', 'Closer to what you study at school, from chemistry to revolutions and great painters. For example: “In which year did the French Revolution begin?”'],
         ['Educational games for adults', 'For anyone who likes a challenge. For example: “Which hormone lowers blood sugar?” You can try [100 questions of every level|questions], with the answers.'],
-        ['What do you practise?', 'Geography, history, science, art and music, sport, nature and mental maths. You also practise reading carefully and planning ahead: what to build next, or which subject to choose for a pass.'],
+        ['What do you practise?', 'Geography, history, science, art and music, sport, nature and mental maths, this one above all in [Sum Street|street]. You also practise reading carefully and planning ahead: what to build next, or which subject to choose for a pass.'],
         ['What happens after a wrong answer?', 'The game shows the right one and only moves on when you want it to. It is a good moment to talk about it, with no clock running.'],
         ['Is there a time limit?', `Yes: ${times}. It is enough to read and think, but not to go and look the answer up on the internet. Anyone who needs more time to read can have double: choose it in the menu of each game.`],
-        ['For homework', 'The games open in the browser of a computer, tablet or phone, and there is nothing to sign up for. A football match or a trip in Postcard Trail takes about 4 minutes, so it fits well into homework. Once opened, the games also work without internet. There is [a page for teachers|teachers], with ideas for homework and group work.'],
+        ['For homework', 'The games open in the browser of a computer, tablet or phone, and there is nothing to sign up for. A football match, a trip in Postcard Trail or a day in Sum Street takes about 4 minutes, so it fits well into homework. Once opened, the games also work without internet. There is [a page for teachers|teachers], with ideas for homework and group work.'],
         ['For parents', 'There is nothing to buy, there are no ads and players cannot write to each other. The ranking only shows random names. Read [what we keep and what we do not|privacy].'],
       ],
     },
@@ -184,7 +207,7 @@ export default {
       ],
       links: {
         title: 'Play with a single subject',
-        about: `These links open the game with the subject already chosen. For the geography of Europe there is also ${words.postcards.title}, where each trip has ${DAYS} questions about countries, capitals and flags. To copy a link, right-click on it or, on a touch screen, press and hold.`,
+        about: `These links open the game with the subject already chosen. For the geography of Europe there is also ${words.postcards.title}, where each trip has ${DAYS} questions about countries, capitals and flags, and for numbers there is ${words.street.title}, where each day has up to ${THROWS} sums made for the age of the pupil. To copy a link, right-click on it or, on a touch screen, press and hold.`,
         more: `To put subjects together, choose them in the menu of a game. The address left in the browser opens the games with those subjects, and that is the one to share. The choice stays on the device: “${words.subjects.all}”, in the menu, brings the others back.`,
       },
       ages: { title: 'What each age practises', name: band => `Ages ${band}`, time: n => `${n} seconds for each answer. For example:` },
@@ -235,7 +258,7 @@ export default {
       heading: 'Privacy policy',
       intro: '<b>In short: we do not know who you are.</b> There are no accounts, no ads and no cookies. For the ranking, your device sends a random name and your points. We also count visits, without knowing who made them.',
       sections: [
-        ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
+        ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, your shops from Sum Street, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
         ['What goes to the ranking', 'When you start a game you get a random name, such as CrazyNapkin. From your first right answer on, the ranking keeps that name, your points, when you joined, when you last scored, and a random key that proves the points are yours. Everyone can see the name and the points. Your age group and your answers are never sent.'],
         ['Leaving the ranking', 'Open the ranking and choose “Leave the ranking”. Your name, points and key are deleted from it, and you can go on playing without it.'],
         ['How we count visits', 'To know how many people come, and from which countries, each visit adds one to a few totals of the day: the time zone of your device, which tells the country; whether it is a phone, a tablet or a computer; the language; the first page you opened; the kind of place you came from, such as Google; and the games you open. Only the totals are saved. We do not save your IP address or anything that tells you apart from other people, and we leave nothing on your device to count you. A visit only counts after you tap, scroll or type. If your browser asks sites not to track you, it is not counted.'],
@@ -243,7 +266,7 @@ export default {
         ['Your town code', 'It holds your town, your age group and which questions you have seen. It has no name or contact details in it, and it only leaves your device if you share it.'],
         ['Where the games live', `The games are hosted on GitHub Pages. When you open them, GitHub receives your IP address, as any website does, and keeps it for security. We cannot see those records. Read ${link(LINKS.host, "GitHub's privacy statement")}.`],
         ['Children', 'The games never ask for a name, email, photo or any other personal detail. They only ask for an age group, to choose how hard the questions are.'],
-        ['Deleting everything', '“Start over”, in the menu of each game, deletes your town, your career or your passport. To delete your name, your points, the language and the copy of the games too, leave the ranking first and then clear this site’s data in your browser. Without the key, nobody can tell which name in the ranking was yours.'],
+        ['Deleting everything', '“Start over”, in the menu of each game, deletes your town, your career, your passport or your shops. To delete your name, your points, the language and the copy of the games too, leave the ranking first and then clear this site’s data in your browser. Without the key, nobody can tell which name in the ranking was yours.'],
         ['Questions', `Write to us ${link(LINKS.report, 'on GitHub')}. That page is public, so leave personal details out. What you write there is covered by GitHub’s own rules.`],
         ['Changes', 'If any of this changes, this page will say so. Last updated: 28 December 2026.'],
       ],

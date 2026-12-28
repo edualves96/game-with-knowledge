@@ -50,7 +50,7 @@ test('each page and its translation point at each other', () => {
 
 test('every link, picture and file of a page exists', () => {
   const ids = Object.fromEntries(pages.map(p => [p.url, new Set([...p.html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]))]));
-  const added = new Set(['play-town', 'play-football', 'play-postcards']); // js/main.js opens the games at these
+  const added = new Set(['play-town', 'play-football', 'play-postcards', 'play-street']); // js/main.js opens the games at these
   for (const { url, file, html } of pages) for (const [, href] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const target = new URL(href, url);
     if (!target.href.startsWith(SITE)) continue;
@@ -120,7 +120,7 @@ test('the page for teachers opens each game with each subject', () => {
   for (const { html } of pages.filter(p => p.id === 'teachers')) {
     const links = [...html.matchAll(/href="\.\.\/\?only=([\w-]+)#play-(\w+)"/g)].map(m => [m[2], valid(m[1].split('-'))]);
     assert.deepEqual(links, CATEGORIES.flatMap(cat => [['football', [cat]], ['town', [cat]]]));
-    assert.equal([...html.matchAll(/href="\.\.\/#play-postcards"/g)].length, 1);
+    for (const game of ['postcards', 'street']) assert.equal(html.split(`href="../#play-${game}"`).length, 2);
   }
 });
 

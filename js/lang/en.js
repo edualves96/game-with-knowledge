@@ -308,6 +308,18 @@ export default {
     keep: 'Keep my passport',
   },
 
+  // Sum Street. The rest of its texts are in js/street/words, which only comes with the game.
+  street: {
+    title: 'Sum Street',
+    waiting: n => n ? `You have <b>${n} ${n === 1 ? 'shop' : 'shops'}</b>.` : 'Your first shop is waiting.',
+    howOldNote: 'This only sets the sums, the prices and the time to answer. Changing it later starts a new street.',
+    menuHow: 'Throw the die and walk round the street. Get a sum right and you buy a shop or earn coins. Get it wrong and you lose nothing.',
+    answered: (right, total) => `<b>${right} of ${total}</b> sums right in this game.`,
+    changeAgeAsk: band => `<b>Change to “${band}”?</b> Your shops and coins will be gone for good, and you start on a new street.`,
+    startOverAsk: '<b>Start over?</b> Your shops and coins will be gone for good.',
+    keep: 'Keep my shops',
+  },
+
   numbers: {
     add: (a, b) => `What is ${a} + ${b}?`,
     subtract: (a, b) => `What is ${a} − ${b}?`,

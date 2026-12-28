@@ -311,6 +311,18 @@ export default {
     keep: 'Manter o passaporte',
   },
 
+  // Rua das Contas. O resto dos textos está em js/street/words, que só se carrega com o jogo.
+  street: {
+    title: 'Rua das Contas',
+    waiting: n => n ? `Já tens <b>${n} ${n === 1 ? 'loja' : 'lojas'}</b>.` : 'A tua primeira loja está à espera.',
+    howOldNote: 'Só serve para escolher as contas, os preços e o tempo para responder. Se a mudares mais tarde, começas uma rua nova.',
+    menuHow: 'Lança o dado e dá a volta à rua. Quando acertas numa conta, compras uma loja ou ganhas moedas. Se errares, não perdes nada.',
+    answered: (right, total) => `Já acertaste em <b>${right} de ${total}</b> contas neste jogo.`,
+    changeAgeAsk: band => `<b>Mudar para «${band}»?</b> As tuas lojas e moedas desaparecem para sempre e começas numa rua nova.`,
+    startOverAsk: '<b>Começar de novo?</b> As tuas lojas e moedas desaparecem para sempre.',
+    keep: 'Manter as lojas',
+  },
+
   numbers: {
     add: (a, b) => `Quanto é ${a} + ${b}?`,
     subtract: (a, b) => `Quanto é ${a} − ${b}?`,

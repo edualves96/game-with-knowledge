@@ -6,6 +6,7 @@ import { BOOTS, KEEPERS, KITS, ball, cap, ground, hero, rivalKit } from '../js/f
 import { mailbox, postie } from '../js/postcards/atlas.js';
 import { COLOUR, PALETTE } from '../js/postcards/facts.js';
 import { CENTRES, LAND, SHAPES } from '../js/postcards/map.js';
+import { at as put, board, die, layout, person } from '../js/street/art.js';
 import { IDS } from '../js/engine.js';
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} }); // js/scene.js expects a browser
@@ -56,6 +57,19 @@ function postcards() {
 <g stroke="#fff" stroke-width="3" stroke-linejoin="round">${land}</g>${route}${big('gr', mailbox, 4.6)}${big('it', postie.replace(/<path[^>]*class="boat"\/>/, ''), 5)}`);
 }
 
+// A street with plots still for sale, and everybody out for a walk.
+function street() {
+  const plan = layout(12, 860, 480), { box, scale, spots } = plan, wide = 860 / scale, high = 480 / scale;
+  const state = {
+    shops: ['bakery', 'toys', 'fish', 'icecream', 'flowers', 'clocks', 'books', 'hats', 'fruit', 'cafe', 'music', 'cheese'],
+    prices: [20, 24, 28, 32, 36, 40, 44, 28, 36, 24, 32, 20], owners: [0, null, 1, 0, null, 2, null, 0, 0, null, 1, 0], at: 4,
+  };
+  const people = [[9, 1], [6, 2], [4, 0]].map(([i, who]) => put(spots[i].stone[0], spots[i].stone[1] + 5, person(who), 1.1)).join('');
+  const left = box.left + box.width / 2 - wide / 2, top = box.top + box.height / 2 - high / 2;
+  return picture([left, top, wide, high].map(n => +n.toFixed(1)).join(' '), '--s:0;font-family:system-ui,sans-serif',
+    `<rect x="${left - 9}" y="${top - 9}" width="${wide + 18}" height="${high + 18}" fill="#95ca6b"/>${board(state, plan)}${put(0, 4, die(4), 1.25)}${people}`);
+}
+
 // The top of the home page: the town at one end of the field, and a kickabout at the other.
 // Its ground is the colour of the meadow under it, --meadow in css/site.css.
 // What moves is a few small pieces on top of the picture, which the browser can slide and turn
@@ -94,4 +108,4 @@ function home() {
 // The sea at the bottom of every page, as a tile.
 const waves = () => '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 240 60"><path d="M14 12q9-7 18 0t18 0M130 26q9-7 18 0t18 0M62 46q9-7 18 0t18 0M196 50q7-6 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/></svg>\n';
 
-export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/postcards.svg': postcards(), 'art/waves.svg': waves() });
+export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/postcards.svg': postcards(), 'art/street.svg': street(), 'art/waves.svg': waves() });

@@ -2,11 +2,12 @@
 
 Calm, single-player games where knowledge is the only currency. Nothing to buy, no accounts, no ads. In European Portuguese and English.
 
-There are three games, all played by answering questions:
+There are four games, all played by answering questions:
 
 - **Age of Quests**: build a town through four Ages, train soldiers, and send them hunting or raiding.
 - **Tactical Knowledge** (Conhecimento Tático): take a football player from a village team to the Planet Cup.
 - **Postcard Trail** (Rota dos Postais): deliver postcards across Europe, learning where each country is, its capital and its flag.
+- **Sum Street** (Rua das Contas): throw a die, walk round a street and buy its shops, doing the sums of every purchase and every customer.
 
 **Play it: https://gameofknowledge.pt/**
 
@@ -32,15 +33,18 @@ Then open http://localhost:4310. Node is the only requirement; there is nothing 
 | Clubs, salaries, stars, length of a match, and the prices of the looks in Tactical Knowledge | `js/football/config.js` |
 | Countries, neighbours, languages and rivers in Postcard Trail, and which countries each age begins with | `js/postcards/facts.js` |
 | Every word of Postcard Trail: countries, cities, facts, descriptions of the flags | `js/postcards/words/pt.js` and `js/postcards/words/en.js` |
+| Sums of Sum Street: the kinds, which ones each age gets and with what numbers | `js/street/sums.js` |
+| Throws in a day, prices, tips and how the neighbours behave in Sum Street | the top of `js/street/engine.js` |
+| Every word of Sum Street: shops, what they sell, and how each sum is said | `js/street/words/pt.js` and `js/street/words/en.js` |
 | How the web pages are put together, and a new game on the home page | `tools/pages.js`, with the look in `css/site.css` |
 | Subjects of the questions, and the links that open a game with only some of them, such as `/?only=hist-geo#play-football` | `CATEGORIES` in `js/config.js`, and `js/subjects.js` |
 | Generated number puzzles | `js/questions/numbers.js` |
 | Points for a right answer, and which Supabase project has the ranking and the statistics | `POINTS` and `DATABASE` in `js/config.js` |
 | Players' names | `js/names.js`, and the same words in `database/ranking.sql` |
-| Artwork | `js/art.js`, `js/football/art.js` for the football game, and `js/postcards/flags.js` and `js/postcards/scenes.js` for the flags and the postcards. `tools/art.js` turns it into the pictures of the web pages |
+| Artwork | `js/art.js`, `js/football/art.js` for the football game, `js/postcards/flags.js` and `js/postcards/scenes.js` for the flags and the postcards, and `js/street/art.js` for the shops. `tools/art.js` turns it into the pictures of the web pages |
 | Colours of each Age | top of `css/game.css`. Text and button colours: top of `css/site.css` |
-| Rules | `js/engine.js`, `js/football/engine.js` and `js/postcards/engine.js` |
-| Screens | `js/main.js` (Age of Quests, and what the home page remembers about you), `js/football/game.js`, with the moving pitch in `js/football/pitch.js`, and `js/postcards/game.js`, with the moving map in `js/postcards/atlas.js` |
+| Rules | `js/engine.js`, and `engine.js` in `js/football/`, `js/postcards/` and `js/street/` |
+| Screens | `js/main.js` (Age of Quests, and what the home page remembers about you), `js/football/game.js`, with the moving pitch in `js/football/pitch.js`, `js/postcards/game.js`, with the moving map in `js/postcards/atlas.js`, and `js/street/game.js`, with the moving street in `js/street/stage.js` |
 
 The map of Postcard Trail, `js/postcards/map.js`, is made by `tools/make-map.js` from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. Its borders are the ones Portugal recognises.
 
@@ -50,7 +54,7 @@ Line N of a Portuguese question file and line N of the English one are the same 
 
 While you work, open the game at http://localhost:4310: every reload shows your changes. At http://127.0.0.1:4310 it behaves like the live game: it works offline, and changes only show up after `npm run release`.
 
-Run `npm test` after a change. It checks the rules, the questions, the web pages and their links, the offline file list, and that a player who is right only 30% of the time can still finish.
+Run `npm test` after a change. It checks the rules, the questions, the web pages and their links, the offline file list, and that a player who often gets it wrong can still finish.
 
 ## Online
 

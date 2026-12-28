@@ -311,6 +311,18 @@ export default {
     keep: 'Manter as casas',
   },
 
+  // Pegada Misteriosa. O resto dos textos está em js/footprint/words.
+  footprint: {
+    title: 'Pegada Misteriosa',
+    waiting: n => n ? `Já encontraste <b>${n} ${n === 1 ? 'animal' : 'animais'}</b>.` : 'A tua primeira pegada está à espera.',
+    howOldNote: 'Só serve para escolher os animais, as pistas e o tempo para responder. Se a mudares mais tarde, começas um caderno novo.',
+    menuHow: 'Um dos nove animais deixou uma pegada. Cada pista é verdadeira para ele: vira os que não são assim, até ficar só um. Se acertares em pelo menos três das quatro pistas, ele vai para o teu caderno.',
+    answered: (right, total) => `Já acertaste em <b>${right} de ${total}</b> pistas neste jogo.`,
+    changeAgeAsk: band => `<b>Mudar para «${band}»?</b> O teu caderno desaparece para sempre e começas um novo.`,
+    startOverAsk: '<b>Começar de novo?</b> O teu caderno desaparece para sempre.',
+    keep: 'Manter o caderno',
+  },
+
   // Rota dos Postais. O resto dos textos está em js/postcards/words, que só se carrega com o jogo.
   postcards: {
     title: 'Rota dos Postais',

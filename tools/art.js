@@ -9,6 +9,7 @@ import { CENTRES, LAND, SHAPES } from '../js/postcards/map.js';
 import { at as put, board, die, layout, person } from '../js/street/art.js';
 import { island as wholeIsland } from '../js/island/art.js';
 import { MAPS } from '../js/island/map.js';
+import { ART as ANIMAL, paw } from '../js/footprint/art.js';
 import { IDS } from '../js/engine.js';
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} }); // js/scene.js expects a browser
@@ -84,6 +85,15 @@ function island() {
   return picture([left, top, wide, high].map(n => +n.toFixed(1)).join(' '), '--s:0', `<rect x="${+left.toFixed(1)}" y="${top}" width="${+wide.toFixed(1)}" height="${high}" fill="#5fb4dc"/>${waves}<g>${wholeIsland(state, map, { cat: i => cats[i] })}</g>${put(148, 376, person(0))}`);
 }
 
+// Some of the animals of the mystery, in the middle of a search.
+function footprint() {
+  const trees = [[8, 84, 1.7], [442, 74, 1.8], [2, 232, 1.8], [446, 226, 1.7]].map(([x, y, s], i) => at(x, y, tree(s, i % 2))).join('');
+  const back = paw.match(/<g fill[^]*<\/g>/)[0].replace('currentColor', '#84b874');
+  const card = (id, x, y, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="-34" y="-37" width="68" height="80" rx="9" fill="#4d7d42" opacity=".5"/><rect x="-34" y="-40" width="68" height="80" rx="9" fill="${id ? '#fffaf0' : '#47773b'}" stroke="${id ? '#e5d9bd' : '#3a6530'}" stroke-width="2"/>${id ? `<g transform="scale(.64)">${ANIMAL[id]}</g>` : back}</g>`;
+  const cards = [['fox', 66, 80, -3], [null, 145, 76, 2], ['owl', 224, 80, -2], ['frog', 303, 77, 3], ['elephant', 382, 80, -2], ['octopus', 66, 170, 2], ['lion', 145, 173, -2], ['ladybird', 224, 169, 2], [null, 303, 173, -3], ['penguin', 382, 170, 3]].map(c => card(...c)).join('');
+  return picture('0 0 448 250', '--leaf:#3f8d4d;--leaf2:#4b9a57;--trim:#7d5133', `<rect width="448" height="250" fill="#7fae66"/>${trees}${cards}`);
+}
+
 // The top of the home page: the town at one end of the field, and a kickabout at the other.
 // Its ground is the colour of the meadow under it, --meadow in css/site.css.
 // What moves is a few small pieces on top of the picture, which the browser can slide and turn
@@ -122,4 +132,4 @@ function home() {
 // The sea at the bottom of every page, as a tile.
 const waves = () => '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 240 60"><path d="M14 12q9-7 18 0t18 0M130 26q9-7 18 0t18 0M62 46q9-7 18 0t18 0M196 50q7-6 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/></svg>\n';
 
-export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/postcards.svg': postcards(), 'art/street.svg': street(), 'art/island.svg': island(), 'art/waves.svg': waves() });
+export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/postcards.svg': postcards(), 'art/street.svg': street(), 'art/island.svg': island(), 'art/footprint.svg': footprint(), 'art/waves.svg': waves() });

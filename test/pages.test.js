@@ -50,7 +50,7 @@ test('each page and its translation point at each other', () => {
 
 test('every link, picture and file of a page exists', () => {
   const ids = Object.fromEntries(pages.map(p => [p.url, new Set([...p.html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]))]));
-  const added = new Set(['play-town', 'play-football', 'play-postcards', 'play-street', 'play-island']); // js/main.js opens the games at these
+  const added = new Set(['play-town', 'play-football', 'play-postcards', 'play-street', 'play-island', 'play-footprint']); // js/main.js opens the games at these
   for (const { url, file, html } of pages) for (const [, href] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const target = new URL(href, url);
     if (!target.href.startsWith(SITE)) continue;

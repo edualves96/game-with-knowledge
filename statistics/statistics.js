@@ -18,8 +18,8 @@ const WORDS = {
     values: {
       device: { phone: 'Phone', tablet: 'Tablet', computer: 'Computer' }, language: { pt: 'Portuguese', en: 'English' },
       source: { direct: 'Typed or saved address, or an app', app: 'The installed game', google: 'Google', bing: 'Bing', search: 'Other search engines', youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp', tiktok: 'TikTok', reddit: 'Reddit', x: 'X', github: 'GitHub', other: 'Other sites' },
-      page: { home: 'Home', town: 'How to play: Age of Quests', football: 'How to play: Tactical Knowledge', postcards: 'How to play: Postcard Trail', street: 'How to play: Sum Street', island: 'How to play: Isle of Answers', learn: 'Educational games', teachers: 'For teachers', questions: 'Questions and answers', about: 'About us', privacy: 'Privacy', other: 'Other pages' },
-      game: { town: 'Age of Quests', football: 'Tactical Knowledge', postcards: 'Postcard Trail', street: 'Sum Street', island: 'Isle of Answers' },
+      page: { home: 'Home', town: 'How to play: Age of Quests', football: 'How to play: Tactical Knowledge', postcards: 'How to play: Postcard Trail', street: 'How to play: Sum Street', island: 'How to play: Isle of Answers', footprint: 'How to play: Mystery Footprint', learn: 'Educational games', teachers: 'For teachers', questions: 'Questions and answers', about: 'About us', privacy: 'Privacy', other: 'Other pages' },
+      game: { town: 'Age of Quests', football: 'Tactical Knowledge', postcards: 'Postcard Trail', street: 'Sum Street', island: 'Isle of Answers', footprint: 'Mystery Footprint' },
     },
     unknown: 'Unknown',
     about: 'A visit is someone arriving from outside the site who then taps, scrolls or types: robots only open the page. Reloading or going from page to page does not count. The country comes from the time zone of the device, so it can be wrong for someone who is travelling. Visits from this device are not counted while it remembers the code.',
@@ -40,8 +40,8 @@ const WORDS = {
     values: {
       device: { phone: 'Telemóvel', tablet: 'Tablet', computer: 'Computador' }, language: { pt: 'Português', en: 'Inglês' },
       source: { direct: 'Endereço escrito ou guardado, ou uma app', app: 'O jogo instalado', google: 'Google', bing: 'Bing', search: 'Outros motores de busca', youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp', tiktok: 'TikTok', reddit: 'Reddit', x: 'X', github: 'GitHub', other: 'Outros sites' },
-      page: { home: 'Início', town: 'Como se joga: Age of Quests', football: 'Como se joga: Conhecimento Tático', postcards: 'Como se joga: Rota dos Postais', street: 'Como se joga: Rua das Contas', island: 'Como se joga: Ilha dos Saberes', learn: 'Jogos educativos', teachers: 'Para professores', questions: 'Perguntas e respostas', about: 'Sobre nós', privacy: 'Privacidade', other: 'Outras páginas' },
-      game: { town: 'Age of Quests', football: 'Conhecimento Tático', postcards: 'Rota dos Postais', street: 'Rua das Contas', island: 'Ilha dos Saberes' },
+      page: { home: 'Início', town: 'Como se joga: Age of Quests', football: 'Como se joga: Conhecimento Tático', postcards: 'Como se joga: Rota dos Postais', street: 'Como se joga: Rua das Contas', island: 'Como se joga: Ilha dos Saberes', footprint: 'Como se joga: Pegada Misteriosa', learn: 'Jogos educativos', teachers: 'Para professores', questions: 'Perguntas e respostas', about: 'Sobre nós', privacy: 'Privacidade', other: 'Outras páginas' },
+      game: { town: 'Age of Quests', football: 'Conhecimento Tático', postcards: 'Rota dos Postais', street: 'Rua das Contas', island: 'Ilha dos Saberes', footprint: 'Pegada Misteriosa' },
     },
     unknown: 'Desconhecido',
     about: 'Uma visita é alguém que chega de fora do site e depois toca, desliza ou escreve: os robôs só abrem a página. Recarregar ou passar de página em página não conta. O país vem do fuso horário do dispositivo, por isso pode estar errado para quem anda em viagem. As visitas deste dispositivo não contam enquanto ele se lembrar do código.',

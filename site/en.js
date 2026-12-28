@@ -9,6 +9,8 @@ import { COUNTRIES, LEVELS } from '../js/postcards/facts.js';
 import { THROWS, plots } from '../js/street/engine.js';
 import { MOST, ROUNDS } from '../js/street/together.js';
 import { landsOf } from '../js/island/engine.js';
+import { ANIMALS } from '../js/footprint/animals.js';
+import { CARDS, STEPS } from '../js/footprint/engine.js';
 import words from '../js/lang/en.js';
 
 const link = (url, text) => `<a href="${url}">${text}</a>`;
@@ -52,6 +54,11 @@ export default {
       facts: 'Islands of about 5 to 10 minutes.',
       picture: 'A green island seen from above, with forests, mountains, wheat fields, houses with red roofs and a boat in the harbour.',
     },
+    footprint: {
+      name: words.footprint.title, about: 'Read the clue and turn over the animals that are not like that, until one is left: the one that made the footprint.',
+      facts: 'Footprints of about 2 minutes.',
+      picture: 'Cards with animal faces in a clearing. Two are turned over and have a footprint on the back.',
+    },
     next: { name: 'Next game', about: 'Still a secret.' },
   },
 
@@ -83,7 +90,7 @@ export default {
       title: 'Free General Knowledge Games Online | Game With Knowledge',
       description: 'Free educational games for ages 6 and up. Build a town, make it in football, travel across Europe or fill a street with shops, all with what you know.',
       heading: 'General knowledge games where what you know takes you further',
-      intro: 'Build a town, make it in football, deliver postcards across Europe, buy shops or fill an island with houses, one question at a time. Free educational games with no ads, for ages 6 and up.',
+      intro: 'Build a town, make it in football, deliver postcards across Europe, buy shops, fill an island with houses or follow animal footprints. Free educational games with no ads, for ages 6 and up.',
       picture: 'A town on a green hill, with peg-doll villagers playing football beside it.',
       faq: 'Frequently asked questions',
       questions: [
@@ -92,8 +99,8 @@ export default {
         ['What are the questions like?', 'They go from very easy to really hard. Here are [100 of them, with the answers|questions].'],
         ['Can I change how hard the questions are?', 'Yes, in the menu of each game, by choosing another age. That starts the game from the beginning.'],
         ['How long do I have to answer?', `It depends on the age you chose: ${times}. If you need more time to read, the menu of each game gives you double. When the time runs out, it counts as a wrong answer. The time keeps running if you close the game in the middle of a question, so stop between two.`],
-        ['Can I choose the subjects of the questions?', `Yes, in the menu of Age of Quests, ${words.football.title} and ${words.island.title}: only history, for example, or history and science. It is the same for all three and you can change it whenever you like. ${words.postcards.title} is always about geography, and ${words.street.title} is all sums. For homework, there are [links that already open with one subject|teachers].`],
-        ['Do the games share questions?', `Age of Quests, ${words.football.title} and ${words.island.title} use the same ones, but each first gives you those you have not seen in the others. The ones in ${words.postcards.title} are different: they come from the map. And the sums in ${words.street.title} are made on the spot.`],
+        ['Can I choose the subjects of the questions?', `Yes, in the menu of Age of Quests, ${words.football.title} and ${words.island.title}: only history, for example, or history and science. It is the same for all three and you can change it whenever you like. ${words.postcards.title} is always about geography, ${words.street.title} is all sums and ${words.footprint.title} is all animals. For homework, there are [links that already open with one subject|teachers].`],
+        ['Do the games share questions?', `Age of Quests, ${words.football.title} and ${words.island.title} use the same ones, but each first gives you those you have not seen in the others. The ones in ${words.postcards.title} are different: they come from the map. The sums in ${words.street.title} are made on the spot, and ${words.footprint.title} has clues instead of questions.`],
         ['Can I play with friends?', `In [${words.street.title}|street], yes: up to ${MOST} of you, each on your own device. The other games are for one person.`],
         ['Can I play on another device?', 'Your town, yes. In the menu of Age of Quests, “Get my code” turns it into a code. On the other device, choose “I have a code” and paste it. Your name and your points, and for now the other games, stay on the device where you started.'],
         ['What are the points for?', `For the ranking, which is the same for all the games. Every right answer is worth ${POINTS} points, whatever your age. They buy nothing and nobody can buy them.`],
@@ -195,21 +202,38 @@ export default {
       ],
     },
 
+    footprint: {
+      slug: 'animal-guessing-game/', label: words.footprint.title,
+      title: 'Free Animal Guessing Game Online: Mystery Footprint',
+      description: 'An animal guessing game where every clue is true: it has feathers, it lays eggs, it lives in the sea. Find out who left the footprint. Free, for ages 6 and up.',
+      heading: 'Mystery Footprint: an animal guessing game with clues',
+      intro: `There are ${CARDS} animals in the clearing, and one of them left a footprint. With ${STEPS} clues you find out which one, and it goes into your notebook.`,
+      sections: [
+        ['How do you play?', 'You read a clue, such as “it has feathers”, and turn over the animals that are not like that. The game tells you how many there are. Then comes another clue, and another, until only one is left: that is the one that made the footprint.'],
+        ['What are the clues about?', 'What the animal has, what it eats, where it lives, how it is born and which group it belongs to: mammals, birds, reptiles, amphibians, fish and those with no bones. The last clue only fits that one, such as “it has three hearts and changes colour”.'],
+        ['What if I get it wrong?', 'The game shows you which animals should have been turned over, and the search goes on. You can miss one clue. If you miss two, the animal runs away, but its footprint will turn up again. You never lose the animals you have already found.'],
+        ['What is the notebook?', `It is where the animals you have found are kept, sorted into groups. Tap one and you can read two facts about it. There are ${ANIMALS.length} in all. With the notebook full you have won the game, but you can go on following footprints.`],
+        ['What changes with age?', 'The clues, the animals and the time. For ages 6 to 9, the clues are about what you can see, such as feathers, legs and stripes. For older players there are molluscs, marsupials and cold-blooded animals, and the less familiar animals turn up from the beginning.'],
+        ['How long does it take?', 'A footprint takes about 2 minutes, and filling the notebook about 2 hours, a little at a time. You can stop between two footprints and go on another day.'],
+        ['Can I play with friends?', `Not yet. For now, only in [${words.street.title}|street].`],
+      ],
+    },
+
     learn: {
       slug: 'educational-games/', label: 'Educational games',
       title: 'Free Educational Games Online for Kids and Adults',
       description: 'Free online educational games for ages 6 to 9, 10 to 13, 14 to 17 and adults. Practise geography, history, science, sums and more. No ads, no accounts.',
       heading: 'Free educational games for kids and adults',
-      intro: 'Five games that turn what you know into a town, a football career, a trip across Europe, a street of shops or an island full of houses. Choose an age, and the questions change to match.',
+      intro: 'Six games that turn what you know into a town, a football career, a trip across Europe, a street of shops, an island full of houses or a notebook of animals. Choose an age, and the questions change to match.',
       sections: [
         ['Educational games for ages 6 to 9', 'Short questions in simple words, about animals, the body, colours and countries, and small sums. For example: “How many legs does a spider have?”'],
         ['Educational games for ages 10 to 13', 'Capitals, planets, explorers, instruments and sums that need a little more thought. For example: “Which planet is closest to the Sun?”'],
         ['Educational games for ages 14 to 17', 'Closer to what you study at school, from chemistry to revolutions and great painters. For example: “In which year did the French Revolution begin?”'],
         ['Educational games for adults', 'For anyone who likes a challenge. For example: “Which hormone lowers blood sugar?” You can try [100 questions of every level|questions], with the answers.'],
-        ['What do you practise?', 'Geography, history, science, art and music, sport, nature and mental maths, this one above all in [Sum Street|street]. You also practise reading carefully and planning ahead: what to build next, or which subject to choose for a pass or for the next house.'],
+        ['What do you practise?', 'Geography, history, science, art and music, sport, nature, above all in [Mystery Footprint|footprint], and mental maths, above all in [Sum Street|street]. You also practise reading carefully and planning ahead: what to build next, or which subject to choose for a pass or for the next house.'],
         ['What happens after a wrong answer?', 'The game shows the right one and only moves on when you want it to. It is a good moment to talk about it, with no clock running.'],
         ['Is there a time limit?', `Yes: ${times}. It is enough to read and think, but not to go and look the answer up on the internet. Anyone who needs more time to read can have double: choose it in the menu of each game.`],
-        ['For homework', 'The games open in the browser of a computer, tablet or phone, and there is nothing to sign up for. A football match, a trip in Postcard Trail or a day in Sum Street takes about 4 minutes, and an island in Isle of Answers 5 to 10, so they fit well into homework. Once opened, the games also work without internet. There is [a page for teachers|teachers], with ideas for homework and group work.'],
+        ['For homework', 'The games open in the browser of a computer, tablet or phone, and there is nothing to sign up for. A football match, a trip in Postcard Trail or a day in Sum Street takes about 4 minutes, a footprint in Mystery Footprint about 2, and an island in Isle of Answers 5 to 10, so they fit well into homework. Once opened, the games also work without internet. There is [a page for teachers|teachers], with ideas for homework and group work.'],
         ['For parents', 'There is nothing to buy, there are no ads and players cannot write to each other. The ranking only shows random names. Only people with the invitation can join a game with friends. Read [what we keep and what we do not|privacy].'],
       ],
     },
@@ -236,7 +260,7 @@ export default {
       ],
       links: {
         title: 'Play with a single subject',
-        about: `These links open the game with the subject already chosen. For the geography of Europe there is also ${words.postcards.title}, where each trip has ${DAYS} questions about countries, capitals and flags, and for numbers there is ${words.street.title}, where each day has up to ${THROWS} sums made for the age of the pupil. To copy a link, right-click on it or, on a touch screen, press and hold.`,
+        about: `These links open the game with the subject already chosen. For the geography of Europe there is also ${words.postcards.title}, where each trip has ${DAYS} questions about countries, capitals and flags. For nature there is ${words.footprint.title}, with clues about ${ANIMALS.length} animals, and for numbers ${words.street.title}, where each day has up to ${THROWS} sums made for the age of the pupil. To copy a link, right-click on it or, on a touch screen, press and hold.`,
         more: `To put subjects together, choose them in the menu of a game. The address left in the browser opens the games with those subjects, and that is the one to share. The choice stays on the device: “${words.subjects.all}”, in the menu, brings the others back.`,
       },
       ages: { title: 'What each age practises', name: band => `Ages ${band}`, time: n => `${n} seconds for each answer. For example:` },
@@ -288,7 +312,7 @@ export default {
       heading: 'Privacy policy',
       intro: '<b>In short: we do not know who you are.</b> There are no accounts, no ads and no cookies. For the ranking, your device sends a random name and your points. If you play with friends, it also sends your moves, which we delete in less than a day. And we count visits, without knowing who made them.',
       sections: [
-        ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, your shops from Sum Street, your houses from Isle of Answers, your seat in the last game with friends, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
+        ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, your shops from Sum Street, your houses from Isle of Answers, your notebook from Mystery Footprint, your seat in the last game with friends, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
         ['What goes to the ranking', 'When you start a game you get a random name, such as CrazyNapkin. From your first right answer on, the ranking keeps that name, your points, when you joined, when you last scored, and a random key that proves the points are yours. Everyone can see the name and the points. The ranking never gets your age group or your answers.'],
         ['Leaving the ranking', 'Open the ranking and choose “Leave the ranking”. Your name, points and key are deleted from it, and you can go on playing without it.'],
         ['When you play with friends', 'In Sum Street you can play with whoever has the invitation, which only carries a number. So that you all see the same, we keep the random name of each player, the moves (throwing the die, buying or walking on, getting a sum right or wrong, leaving and coming back), when each player joined and was last there, and a random key that proves which seat is yours. Only the people in that game see the names and the moves. Your age group, the sums you get and the answer you choose are never sent, and nobody can write messages. We delete all of it in less than a day.'],

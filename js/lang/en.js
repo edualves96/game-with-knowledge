@@ -308,6 +308,18 @@ export default {
     keep: 'Keep my houses',
   },
 
+  // Mystery Footprint. The rest of its texts is in js/footprint/words.
+  footprint: {
+    title: 'Mystery Footprint',
+    waiting: n => n ? `You have found <b>${n} ${n === 1 ? 'animal' : 'animals'}</b>.` : 'Your first footprint is waiting.',
+    howOldNote: 'This only sets the animals, the clues and the time to answer. Changing it later starts a new notebook.',
+    menuHow: 'One of the nine animals left a footprint. Every clue is true for that one: turn over the ones that are not like that, until only one is left. Get at least three of the four clues right and it goes into your notebook.',
+    answered: (right, total) => `<b>${right} of ${total}</b> clues right in this game.`,
+    changeAgeAsk: band => `<b>Change to “${band}”?</b> Your notebook will be gone for good, and you start a new one.`,
+    startOverAsk: '<b>Start over?</b> Your notebook will be gone for good.',
+    keep: 'Keep my notebook',
+  },
+
   // Postcard Trail. The rest of its texts are in js/postcards/words, which only comes with the game.
   postcards: {
     title: 'Postcard Trail',

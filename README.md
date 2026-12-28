@@ -2,13 +2,14 @@
 
 Calm games where knowledge is the only currency. Nothing to buy, no accounts, no ads. In European Portuguese and English.
 
-There are five games, all played by answering questions:
+There are six games, all played by answering questions:
 
 - **Age of Quests**: build a town through four Ages, train soldiers, and send them hunting or raiding.
 - **Tactical Knowledge** (Conhecimento Tático): take a football player from a village team to the Planet Cup.
 - **Postcard Trail** (Rota dos Postais): deliver postcards across Europe, learning where each country is, its capital and its flag.
 - **Sum Street** (Rua das Contas): throw a die, walk round a street and buy its shops, doing the sums of every purchase and every customer. Alone, or with up to three friends.
 - **Isle of Answers** (Ilha dos Saberes): fill an island with houses. Every land has a subject, and right answers give the wood, stone and wheat to build with.
+- **Mystery Footprint** (Pegada Misteriosa): find out which of nine animals left a footprint, turning over the ones that do not match each clue.
 
 **Play it: https://gameofknowledge.pt/**
 
@@ -41,15 +42,18 @@ Then open http://localhost:4310. Node is the only requirement; there is nothing 
 | Where the lands of each island are in Isle of Answers, and which ones a path can join | `js/island/map.js` |
 | What a right answer gives, and what paths and houses cost in Isle of Answers | the top of `js/island/engine.js` |
 | Every word of Isle of Answers | `js/island/words/pt.js` and `js/island/words/en.js` |
+| Which animals are in Mystery Footprint, and which clues are true for each one | `js/footprint/animals.js` |
+| How many clues can be missed, and when new animals appear in Mystery Footprint | the top of `js/footprint/engine.js` |
+| Every word of Mystery Footprint: animals, clues and facts | `js/footprint/words/pt.js` and `js/footprint/words/en.js` |
 | How the web pages are put together, and a new game on the home page | `tools/pages.js`, with the look in `css/site.css` |
 | Subjects of the questions, and the links that open a game with only some of them, such as `/?only=hist-geo#play-football` | `CATEGORIES` in `js/config.js`, and `js/subjects.js` |
 | Generated number puzzles | `js/questions/numbers.js` |
 | Points for a right answer, and which Supabase project has the ranking and the statistics | `POINTS` and `DATABASE` in `js/config.js` |
 | Players' names | `js/names.js`, and the same words in `database/ranking.sql` |
-| Artwork | `js/art.js`, `js/football/art.js` for the football game, `js/postcards/flags.js` and `js/postcards/scenes.js` for the flags and the postcards, `js/street/art.js` for the shops, and `js/island/art.js` for the island. `tools/art.js` turns it into the pictures of the web pages |
+| Artwork | `js/art.js`, `js/football/art.js` for the football game, `js/postcards/flags.js` and `js/postcards/scenes.js` for the flags and the postcards, `js/street/art.js` for the shops, `js/island/art.js` for the island, and `js/footprint/art.js` for the animals. `tools/art.js` turns it into the pictures of the web pages |
 | Colours of each Age | top of `css/game.css`. Text and button colours: top of `css/site.css` |
-| Rules | `js/engine.js`, and `engine.js` in `js/football/`, `js/postcards/`, `js/street/` and `js/island/` |
-| Screens | `js/main.js` (Age of Quests, and what the home page remembers about you), `js/football/game.js`, with the moving pitch in `js/football/pitch.js`, `js/postcards/game.js`, with the moving map in `js/postcards/atlas.js`, `js/street/game.js`, with the moving street in `js/street/stage.js` and the game with friends in `js/street/friends.js`, and `js/island/game.js`, with the moving island in `js/island/stage.js` |
+| Rules | `js/engine.js`, and `engine.js` in `js/football/`, `js/postcards/`, `js/street/`, `js/island/` and `js/footprint/` |
+| Screens | `js/main.js` (Age of Quests, and what the home page remembers about you), `js/football/game.js`, with the moving pitch in `js/football/pitch.js`, `js/postcards/game.js`, with the moving map in `js/postcards/atlas.js`, `js/street/game.js`, with the moving street in `js/street/stage.js` and the game with friends in `js/street/friends.js`, `js/island/game.js`, with the moving island in `js/island/stage.js`, and `js/footprint/game.js`, with the cards in `js/footprint/stage.js` |
 
 The map of Postcard Trail, `js/postcards/map.js`, is made by `tools/make-map.js` from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. Its borders are the ones Portugal recognises.
 

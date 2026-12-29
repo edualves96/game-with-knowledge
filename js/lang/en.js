@@ -200,6 +200,7 @@ export default {
       extra: ['Nothing', 'Glasses', 'Sunglasses', 'Moustache', 'Scarf', 'Bow tie', 'Cape', 'Star'],
     },
   },
+  share: { open: 'Share this game', copied: 'Message copied', message: game => `Try this game: ${game}. It’s free, and you don’t need to sign up.` },
   // In a game against the computer, or with it (js/together/home.js).
   robot: { leave: 'Leave the game with the computer', home: 'The game is kept on this device, and goes on when you come back.' },
   report: {

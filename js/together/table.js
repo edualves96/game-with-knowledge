@@ -6,6 +6,7 @@ import { HomeRoom, SURE } from './home.js';
 import { Room, SILENT } from './room.js';
 import { gather as dress, myLook } from '../figure.js';
 import { T } from '../i18n.js';
+import { send } from '../share.js';
 import { COLOURS } from '../street/art.js';
 import { signal } from '../signal.js';
 import { $, esc, lookButton } from '../ui.js';
@@ -185,19 +186,7 @@ export function createTable({ F, id, root, game, rules, places, place, back, on,
   async function invite(button) {
     // Another game says its name in the link. The one of Sum Street came first, and there are invitations like that around.
     const text = F.message(number()), url = new URL(`${T.path}#join-${game === 'street' ? '' : `${game}-`}${room.code}`, site).href;
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    try { await navigator.clipboard.writeText(`${text} ${url}`); } catch {
-      const box = document.createElement('textarea');
-      box.value = `${text} ${url}`;
-      document.body.append(box);
-      box.select();
-      document.execCommand('copy');
-      box.remove();
-      button.focus();
-    }
-    button.textContent = panel.querySelector('.unseen[role="status"]').textContent = F.copied;
+    await send(button, text, url, F.copied, panel.querySelector('.unseen[role="status"]'));
   }
 
   const actions = {

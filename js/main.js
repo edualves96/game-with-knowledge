@@ -21,6 +21,7 @@ import { LIGHTHOUSE, SLOW, loadLighthouse, today } from './lighthouse/save.js';
 import { CAREER, TOWN as SAVE, arrive, keep } from './arrive.js';
 import { PLAYER, comeBack, leave, newcomer, player, ranking, rightAnswer, send } from './player.js';
 import * as report from './report.js';
+import { pageOf, send as share, shareButton } from './share.js';
 import { $, answerList, closeButton, esc, icon, lookButton, num, opening, plus, toast } from './ui.js';
 
 const arrival = arrive(); // before anything reads the saves
@@ -57,7 +58,7 @@ const openWhales = async () => {
 };
 const openLighthouse = async () => {
   const { createLighthouse } = await import('./lighthouse/game.js');
-  return lighthouse ??= createLighthouse({ openMenu: () => showGameMenu() });
+  return lighthouse ??= createLighthouse({ openMenu: () => showGameMenu(), homework: !!homework });
 };
 // The questions already seen in the other games that use the same ones.
 const met = game => Object.entries({ town: state, football: football.career, island: GAMES.island.saved() }).flatMap(([name, saved]) => name === game ? [] : saved?.seen ?? []);
@@ -560,6 +561,7 @@ function showMenu(confirming = null) {
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
     ${homework ? '' : `<div class="group"><h3>${T.backup.heading}</h3><div class="row"><button class="btn quiet" data-do="code">${T.backup.get}</button><button class="btn quiet" data-do="enter">${T.backup.have}</button></div></div>`}
     ${installPrompt ? `<div class="group"><button class="btn quiet" data-do="install">${T.install}</button></div>` : ''}
+    ${toShare()}
     ${mistakes()}
     ${wayOut()}
     <div class="group">${confirming === 'wipe'
@@ -630,6 +632,9 @@ function askLeave(failed) {
     <div class="row"><button class="btn quiet" data-do="ranking">${T.player.stay}</button><button class="btn danger" data-do="leave-now">${T.player.leave}</button></div>`);
   sheet.querySelector('[data-do="ranking"]').focus({ focusVisible: false });
 }
+
+// A message about the game that is open (js/share.js)
+const toShare = () => homework ? '' : `<div class="group">${shareButton('data-do="share"', T.share.open)}</div>`;
 
 /* Telling us about a problem, from the menu of any game (js/report.js) */
 
@@ -710,6 +715,7 @@ function showGameMenu(confirming = null) {
     ${answerTime(band)}`}
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
     ${installPrompt ? `<div class="group"><button class="btn quiet" data-do="install">${T.install}</button></div>` : ''}
+    ${toShare()}
     ${mistakes()}
     ${wayOut()}
     <div class="group">${confirming === 'wipe'
@@ -853,6 +859,7 @@ sheet.addEventListener('click', e => {
     'friends-leave': () => { sheet.close(); withFriends().leaveFriends(); },
     'game-confirm': () => showGameMenu('wipe'),
     'game-wipe': () => wipeGame(),
+    share: () => share(button, T.share.message((GAMES[game]?.W ?? T).title), pageOf(game), T.share.copied),
     again: () => location.reload(), // a browser may remember that a file did not arrive
   })[button.dataset.do]?.();
 });

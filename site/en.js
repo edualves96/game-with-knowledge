@@ -298,7 +298,7 @@ export default {
         ['How much time do I have?', `Putting letters together takes longer than choosing an answer, so each try has twice the time of the other questions: from ${eighteen * SLOW} seconds for adults to ${six * SLOW} for ages 6 to 9.`],
         ['What if I do not find it?', 'The game shows you the word with its clue, and it comes back another day. You lose nothing.'],
         ['How many points is it worth?', 'Ten for each letter of the word, when you find it.'],
-        ['Can I play with friends?', `Not at the same time. But the word of the day is the same for everyone your age, so you can compare how many tries you needed. To play together, try [${words.island.title}|island] or [${words.footprint.title}|footprint].`],
+        ['Can I play with friends?', `Not at the same time. But the word of the day is the same for everyone your age. At the end, “Challenge a friend” sends them the clue and how many tries you needed, without telling the word. To play together, try [${words.island.title}|island] or [${words.footprint.title}|footprint].`],
       ],
     },
 

@@ -298,7 +298,7 @@ export default {
         ['Quanto tempo tenho?', `Juntar letras leva mais tempo do que escolher uma resposta, por isso cada tentativa tem o dobro do tempo das outras perguntas: de ${eighteen * SLOW} segundos para adultos a ${six * SLOW} dos 6 aos 9 anos.`],
         ['E se não descobrir?', 'O jogo mostra-te a palavra com a pista, e ela volta noutro dia. Não perdes nada.'],
         ['Quantos pontos dá?', 'Dez por cada letra da palavra, quando a descobres.'],
-        ['Dá para jogar com amigos?', `Ao mesmo tempo, não. Mas a palavra do dia é a mesma para quem tem a tua idade, por isso podem comparar em quantas tentativas lá chegaram. Para jogarem juntos, experimentem a [${words.island.title}|island] ou a [${words.footprint.title}|footprint].`],
+        ['Dá para jogar com amigos?', `Ao mesmo tempo, não. Mas a palavra do dia é a mesma para quem tem a tua idade. No fim, «Desafiar um amigo» envia-lhe a pista e em quantas tentativas lá chegaste, sem dizer qual é a palavra. Para jogarem juntos, experimentem a [${words.island.title}|island] ou a [${words.footprint.title}|footprint].`],
       ],
     },
 

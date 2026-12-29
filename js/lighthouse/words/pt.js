@@ -411,6 +411,9 @@ export default {
   dark: 'Desta vez, o farol ficou às escuras.',
   was: word => `Era «${word}»`,
   back: 'Esta palavra vai voltar noutro dia.',
+  share: 'Desafiar um amigo', shared: 'Desafio copiado',
+  // tries: 0 se não a descobriu. A palavra nunca vai na mensagem.
+  message: ({ letters, clue, tries, daily }) => `${daily ? `A palavra de hoje no Farol das Palavras tem ${letters} letras` : `Há uma palavra de ${letters} letras no Farol das Palavras`}, com esta pista: «${clue}». ${!tries ? 'Não a descobri' : tries === 1 ? 'Descobri-a logo à primeira' : `Descobri-a em ${tries} tentativas`}. E tu, consegues?`,
   whole: 'O farol está sempre aceso!',
   wholeBody: n => `Descobriste as ${n} palavras da tua idade. Parabéns! Podes continuar a acender o farol sempre que quiseres.`,
 

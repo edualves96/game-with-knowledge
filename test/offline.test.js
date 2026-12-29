@@ -19,3 +19,10 @@ test('the list has the pages, the scripts, the styles and the icons', () => {
 test('text files use the same line endings that are published', () => {
   for (const f of gameFiles()) if (!f.endsWith('.png')) assert.ok(!read(f).includes('\r'), `${f} has Windows line endings, so its fingerprint would not match`);
 });
+
+// The tests import most modules, but not the ones that need a page. This at least finds a name used twice or a bracket missing.
+test('the scripts that start each page have no mistakes in how they are written', async () => {
+  const { execFile } = await import('node:child_process'), { promisify } = await import('node:util'), { fileURLToPath } = await import('node:url');
+  await Promise.all(['js/main.js', 'js/assign.js', 'js/ideas.js', 'js/share.js', 'js/together/table.js', 'js/lighthouse/game.js', 'statistics/statistics.js']
+    .map(f => promisify(execFile)(process.execPath, ['--check', fileURLToPath(new URL(`../${f}`, import.meta.url))])));
+});

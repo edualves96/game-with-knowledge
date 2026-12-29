@@ -203,6 +203,7 @@ export default {
       extra: ['Nada', 'Óculos', 'Óculos de sol', 'Bigode', 'Cachecol', 'Laço', 'Capa', 'Estrela'],
     },
   },
+  share: { open: 'Partilhar este jogo', copied: 'Mensagem copiada', message: game => `Experimenta este jogo: ${game}. É grátis e não precisas de te registar.` },
   // Num jogo contra o computador, ou com ele (js/together/home.js).
   robot: { leave: 'Sair do jogo com o computador', home: 'O jogo fica guardado neste dispositivo, e continua quando voltares.' },
   report: {

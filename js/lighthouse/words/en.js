@@ -396,6 +396,9 @@ export default {
   dark: 'This time, the lighthouse stayed dark.',
   was: word => `It was “${word}”`,
   back: 'This word will come back another day.',
+  share: 'Challenge a friend', shared: 'Challenge copied',
+  // tries: 0 if it was not found. The word never goes in the message.
+  message: ({ letters, clue, tries, daily }) => `${daily ? `Today’s word in Word Lighthouse has ${letters} letters` : `There is a word with ${letters} letters in Word Lighthouse`}, and this is the clue: “${clue}”. ${!tries ? 'I didn’t find it' : tries === 1 ? 'I found it on my first try' : `I found it in ${tries} tries`}. Can you?`,
   whole: 'The lighthouse is always lit!',
   wholeBody: n => `You have found all ${n} words for your age. Well done! You can go on lighting the lamp whenever you like.`,
 

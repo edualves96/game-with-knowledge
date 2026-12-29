@@ -9,13 +9,14 @@ import { Clock, begin, clockRow, left, seconds } from '../clock.js';
 import { POINTS } from '../config.js';
 import { T } from '../i18n.js';
 import { rightAnswer } from '../player.js';
+import { pageOf, send, shareButton } from '../share.js';
 import { $ } from '../ui.js';
 
 const LANG = T.code, W = { en, pt }[LANG];
 const LISTS = Object.fromEntries(Object.entries(W.lists).map(([band, text]) => [band, E.read(text)]));
 
-// openMenu: called by the menu button.
-export function createLighthouse({ openMenu }) {
+// openMenu: called by the menu button. homework: whether this is homework, which is not for sharing.
+export function createLighthouse({ openMenu, homework = false }) {
   const panel = $('#lh-panel'), bar = $('#lh-bar'), clock = new Clock();
   let state = loadLighthouse(), playing = false, stage = null;
   let screen = null;  // home, guess, dark (the time ran out), done or words
@@ -44,6 +45,8 @@ export function createLighthouse({ openMenu }) {
   const begins = () => `<button class="btn" data-lh="start">${waiting() ? W.today : W.other}</button>`;
   const book = () => found().length ? `<button class="btn quiet" data-lh="words">${W.words}</button>` : '';
 
+  const share = () => homework ? '' : shareButton('data-lh="share"', W.share);
+
   const panels = {
     home: () => state.right + state.wrong
       ? `<p>${waiting() ? W.waiting : W.todayDone}</p>${progress()}${begins()}${book()}`
@@ -66,7 +69,7 @@ export function createLighthouse({ openMenu }) {
       const { word, clue, tries } = round(), right = E.solved(round()), whole = right && last && E.complete(state, LANG, list());
       return `<p class="verdict ${right ? 'good' : 'bad'}" role="status">${right ? W.right(tries.length) : last?.late ? W.late : W.dark}${right && last ? ` <b class="plus">${T.player.plus(last.size * POINTS)}</b>` : ''}</p>
         ${title(right ? word : W.was(word), 'title')}<p>${clue}.${right ? '' : ` ${W.back}`}</p>
-        ${whole ? `<p><b>${W.whole}</b> ${W.wholeBody(list().length)}</p>` : progress()}${begins()}${book()}`;
+        ${whole ? `<p><b>${W.whole}</b> ${W.wholeBody(list().length)}</p>` : progress()}${begins()}${share()}${book()}`;
     },
 
     words() {
@@ -126,6 +129,11 @@ export function createLighthouse({ openMenu }) {
 
   const actions = {
     menu: () => openMenu(),
+    // The clue goes along, but never the word.
+    share(button) {
+      const { word, clue, tries, daily } = round();
+      send(button, W.message({ letters: E.plain(word).length, clue, tries: E.solved(round()) ? tries.length : 0, daily }), pageOf('lighthouse'), W.shared);
+    },
     start() { last = null; E.close(state, LANG); E.start(state, LANG, list(), today()); go(); },
     go() { last = null; go(); },
     type: letter => { if (screen === 'guess') written(E.write(draft, letter)); },
@@ -140,7 +148,7 @@ export function createLighthouse({ openMenu }) {
     const button = e.target.closest('button');
     if (!button || button.disabled) return;
     const [action, ...args] = (button.dataset.lh ?? '').split(':');
-    actions[action]?.(...args);
+    actions[action]?.(...args, button);
   });
   // Tapping a letter does not take the keyboard there, so that Enter still lights the lamps for whoever does both.
   box.addEventListener('mousedown', e => { if (e.target.closest('.lh-letters')) e.preventDefault(); });

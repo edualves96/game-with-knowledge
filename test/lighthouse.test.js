@@ -202,3 +202,12 @@ test('the game says the same things in both languages', () => {
     for (const text of [W.how(5, 90), W.have(0, 90), W.have(1, 90), W.have(9, 90), W.was('x'), W.wholeBody(90), W.typed(''), W.typed('A B')]) assert.ok(text && !/undefined/.test(text));
   }
 });
+
+test('a challenge for a friend tells the clue and the letters, and never gives the word away', () => {
+  for (const { W, list, lang } of lists) for (const { word, clue } of list) for (const [tries, daily] of [[0, true], [1, true], [4, true], [0, false], [1, false], [3, false]]) {
+    const letters = E.plain(word).length, text = W.message({ letters, clue, tries, daily });
+    assert.ok(text.includes(clue) && text.includes(`${letters} `) && !/undefined|NaN/.test(text));
+    const name = lang === 'pt' ? 'Farol das Palavras' : 'Word Lighthouse', rest = text.replace(name, '');
+    assert.ok(!E.plain(rest.replace(/[^\p{L}]+/gu, ' ')).split(/[^A-Z]+/).includes(E.plain(word)) , `${word}: ${text}`);
+  }
+});

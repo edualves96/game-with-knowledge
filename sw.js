@@ -3,7 +3,7 @@
 // While you work on the game at http://localhost, this steps aside, so every reload shows your changes.
 
 /* Written by "npm run release". Do not edit by hand. */
-const RELEASE = '223715d0f8c8bde2';
+const RELEASE = 'b9383e006c7d0077';
 const FILES = {
   './': '24fe595fc225399a',
   'city-building-game/': 'fe2bd1aaab95a873',
@@ -48,7 +48,7 @@ const FILES = {
   'art/town.svg': 'd7d3a4329e44a256',
   'art/waves.svg': 'e3e9858f58f85420',
   'art/whales.svg': '99b025aa5655f0c2',
-  'css/express.css': '5a6f185681cd07dd',
+  'css/express.css': 'd9ea1ed3d88e830f',
   'css/football.css': '9c06dfd029f5890b',
   'css/footprint.css': '7fa3ec159e9d7a77',
   'css/game.css': 'b0d738646739e0a0',

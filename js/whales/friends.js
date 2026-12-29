@@ -3,6 +3,7 @@
 // js/together/table.js. Nobody has turns here: while you look for whales in the other sea, the other looks for yours.
 
 import { SIDE, WHALES, bubbles, count, factors, foggy, hide, open, options, sail, squares, way } from './engine.js';
+import { think } from './robot.js';
 import { TABLE } from './save.js';
 import { DO, MOST, RULES, SUMS, begin as deal, finished, follow, hidden, ranking, ready, rival, room as fits, searched } from './together.js';
 import { Clock, begin, clockRow, holdTaps, left } from '../clock.js';
@@ -101,7 +102,7 @@ export function createFriends({ W, stage, solo, back }) {
   /* News from the room */
 
   const table = createTable({
-    F, id: 'wh', root: '#whales', game: 'whales', rules: RULES, places: MOST, place: TABLE, back,
+    F, id: 'wh', root: '#whales', game: 'whales', rules: RULES, places: MOST, place: TABLE, back, robot: { begin: deal, follow, think, band },
     on: {
       draw(what, inside, focus) { screen = what; draw(focus, inside); },
       clear() { [g, soon, sending, last, whales, held, hint] = [null, null, 0, null, null, null, null]; },
@@ -261,6 +262,7 @@ export function createFriends({ W, stage, solo, back }) {
 
   return {
     get on() { return table.on; },
+    get home() { return table.home; },
     open: how => table.open(how),
     pause: () => table.pause(),
     leave: () => table.leave(),

@@ -2,6 +2,7 @@
 // playing again and leaving. The rules and the other screens are in the folder of each game (js/street/friends.js, js/island/friends.js),
 // and the talking between devices in room.js.
 
+import { HomeRoom, SURE } from './home.js';
 import { Room, SILENT } from './room.js';
 import { gather as dress, myLook } from '../figure.js';
 import { T } from '../i18n.js';
@@ -26,7 +27,9 @@ const site = new URL('../../', import.meta.url);
 //   over()                       whether the game has ended, or there is none
 //   pace()                       see room.js
 //   stop()                       this player is going away
-export function createTable({ F, id, root, game, rules, places, place, back, on }) {
+//   reading()                    with a robot: whether it should wait for this player to look at something
+// robot: for the games that can also be played with one: { begin, follow, think, band }. See home.js.
+export function createTable({ F, id, root, game, rules, places, place, back, on, robot }) {
   const panel = $(`#${id}-panel`);
   let active = false, room = null, screen = null; // screen: one of this file, or nothing while the game is on
   let names = {}, me = null, luck = null;
@@ -99,12 +102,13 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
     retry = again;
     put('failed', undefined, 'offline');
   }
-  function sit(use = rules) {
+  function sit(use = rules, home = false) {
     room?.end();
     clearTimeout(minder);
     [luck, names, seated, trouble, minding] = [null, {}, [], false, null];
     on.clear();
-    room = new Room({ game, rules: use, places, place, pace, look, on: { news: heard, gone, trouble: yes => { if (trouble !== yes) { trouble = yes; warn(); } } } });
+    const all = { game, rules: use, places, place, pace, look, on: { news: heard, gone, reading: () => !!on.reading?.(), trouble: yes => { if (trouble !== yes) { trouble = yes; warn(); } } } };
+    room = home ? new HomeRoom({ ...all, names: F.robots, mind: { ...robot, sure: () => SURE[robot.band()] } }) : new Room(all);
   }
   function byInvitation(code) {
     sit();
@@ -148,7 +152,7 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
       [screen, seated] = [null, []];
       if (room.notes.luck !== luck) {
         room.keep({ luck });
-        if (me === view.first) signal('friends'); // so that a game counts once, and not once for each player
+        if (me === view.first && !room.home) signal('friends'); // so that a game counts once, and not once for each player
       }
       on.deal(view.seats.map(s => s.seat), luck, room.moves.length > 0);
     } else if (luck === null) return room.again(); // back when the others are already waiting for another game
@@ -217,6 +221,7 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
   const api = {
     get on() { return active; },
     get room() { return room; },
+    get home() { return !!room?.home; }, // with a robot
     get me() { return me; },
     chip, title, aloud, brief, warn, wants,
     name: seat => esc(names[seat] ?? ''),
@@ -240,9 +245,14 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
     },
 
     // use: the numbers of the rules for this time, when the game has more than one. The first one is for a new room.
-    // how: 'open' a room, 'code' to type one, 'resume' the one that was going on, or the number of an invitation.
+    // how: 'open' a room, 'code' to type one, 'resume' the one that was going on, 'robot' to play with one, or the number of an invitation.
     open(how, use) {
       active = true;
+      if (how === 'robot') {
+        sit(use, true);
+        returned = true;
+        return room.open();
+      }
       if (Number.isInteger(how)) return byInvitation(how);
       sit(use);
       if (how === 'code') return typing();
@@ -259,8 +269,10 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
     // Out of the game. The same invitation takes you back while it lasts.
     leave() {
       if (on.over()) { const mine = room; mine?.leave(); mine?.forget(); return leaveTo(null); }
+      const { home } = room;
       room.leave();
-      leaveTo('left');
+      if (home) room.forget();
+      leaveTo(home ? null : 'left');
     },
   };
   return api;

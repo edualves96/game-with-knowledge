@@ -723,7 +723,7 @@ const withFriends = () => ({ football, postcards, street, island, footprint, exp
 // In a game with friends: nothing here touches what you have on your own.
 function showFriendsMenu() {
   view = { mode: 'game-menu', game };
-  const { W, saved } = GAMES[game];
+  const { W, saved } = GAMES[game], { home } = withFriends();
   show(`<div class="top plain"><h2 id="sheet-title">${W.title}</h2>${closeButton()}</div>
     <p>${W.friendsHow}</p>
     ${yourPoints()}
@@ -731,8 +731,8 @@ function showFriendsMenu() {
     ${answerTime(saved().band)}
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
     ${mistakes()}
-    <div class="group"><button class="btn quiet" data-do="friends-leave">${W.friendsLeave}</button></div>
-    <div class="group"><button class="btn quiet" data-do="home">${T.home.back}</button><p class="stakes">${W.friendsHome}</p></div>`);
+    <div class="group"><button class="btn quiet" data-do="friends-leave">${home ? T.robot.leave : W.friendsLeave}</button></div>
+    <div class="group"><button class="btn quiet" data-do="home">${T.home.back}</button><p class="stakes">${home ? T.robot.home : W.friendsHome}</p></div>`);
 }
 
 async function wipeGame() {

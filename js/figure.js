@@ -57,6 +57,8 @@ const EXTRAS = {
 export const PARTS = { skin: SKIN, hair: Object.keys(HAIR), tint: TINTS, hat: Object.keys(HATS), dye: DYES, coat: DYES, extra: Object.keys(EXTRAS) };
 const NAMES = Object.keys(PARTS), FIRST = { skin: 1, hair: 0, tint: 1, hat: 1, dye: 3, coat: 0, extra: 0 };
 
+export const ROBOT = 'robot'; // the look of whoever plays when there is nobody else (js/together/home.js)
+
 export const pack = look => +NAMES.map(name => look[name]).join('');
 // Anything else, such as a number with more digits or a hat that this device does not know yet, is no look.
 export function unpack(number) {
@@ -100,15 +102,22 @@ const lookOf = who => unpack(who === (table ? table.me : 0) ? myLook() : table?.
 
 // look: what was chosen, or nothing for the clothes of the game: coat and hat, both colours. fixed: whether the coat has to be that one.
 // apron, vest and post are what the game adds: Sum Street has an apron, and a builder, and Postcard Trail a bag with letters, and a boat for the sea.
-export function figure({ look = null, coat = '#c7533a', hat = '#2f6fb5', fixed = true, apron, vest, post }) {
+export function figure({ look = null, coat = '#c7533a', hat = '#2f6fb5', fixed = true, apron, vest, post, robot }) {
+  if (robot) return machine(coat, post);
   const own = look ?? { skin: 1, hair: 0, tint: 1, hat: 1, extra: 0 }, skin = SKIN[own.skin], tint = TINTS[own.tint], dye = look ? DYES[own.dye] : hat;
   const worn = Object.values(HATS)[own.hat], hair = worn.hides ? {} : Object.values(HAIR)[own.hair], extra = Object.values(EXTRAS)[own.extra], ink = own.skin > 2 ? '#140d0b' : INK;
   const eye = x => c(x, -26.5, 1.2, ink);
-  return `<ellipse cy="1" rx="13" ry="4" fill="rgba(20,40,60,.25)" class="shadow"/>${post ? p('M-19 -2H19L13 8H-13Z', '#8a5a34', 'class="boat"') : ''}${extra.back?.() ?? ''}${hair.back?.(tint) ?? ''}${worn.back?.(dye) ?? ''}${
+  return `${SHADOW}${post ? BOAT : ''}${extra.back?.() ?? ''}${hair.back?.(tint) ?? ''}${worn.back?.(dye) ?? ''}${
     p('M-9 0L-7 -20Q0 -25 7 -20L9 0Z', look && !fixed ? DYES[own.coat] : coat)}${apron && !look ? p('M-5 -17H5L6 -3H-6Z', '#fff') : ''}${vest ? p('M-8 -12H8L8.400 -8H-8.400Z', '#fff') : ''}${c(0, -27, 8, skin)}${hair.front?.(tint) ?? ''}${worn.front?.(dye, skin) ?? ''}${eye(-2.8)}${eye(2.8)}${
     line('M-2.500 -22.800q2.500 2 5 0', ink, 1.2)}${extra.neck?.() ?? ''}${extra.face?.() ?? ''}${worn.top?.(dye) ?? ''}${
-    post ? `<path d="M-6 -20L8 -8" stroke="#6b4528" stroke-width="2"/><rect x="4" y="-12" width="13" height="10" rx="2" fill="#8a5a34"/><path d="M5 -11l5.500 4 5.500 -4" fill="none" stroke="#f3e6c6" stroke-width="1.400"/>` : ''}`;
+    post ? BAG : ''}`;
 }
+
+const SHADOW = '<ellipse cy="1" rx="13" ry="4" fill="rgba(20,40,60,.25)" class="shadow"/>', BOAT = p('M-19 -2H19L13 8H-13Z', '#8a5a34', 'class="boat"');
+const BAG = `<path d="M-6 -20L8 -8" stroke="#6b4528" stroke-width="2"/><rect x="4" y="-12" width="13" height="10" rx="2" fill="#8a5a34"/><path d="M5 -11l5.500 4 5.500 -4" fill="none" stroke="#f3e6c6" stroke-width="1.400"/>`;
+// The robot: the coat has the colour of its seat, and so does the light on its head.
+const machine = (coat, post) => `${SHADOW}${post ? BOAT : ''}${p('M-9 0L-8 -19Q0 -22 8 -19L9 0Z', coat)}${p('M-4.500 -14H4.500V-7H-4.500Z', '#fff', 'opacity=".55"')}${line('M0 -35V-40', INK, 1.4)}${c(0, -41.5, 2.6, coat, `stroke="${INK}" stroke-width=".8"`)}${
+  p('M-11 -30V-24M11 -30V-24', 'none', `stroke="${INK}" stroke-width="2.200" stroke-linecap="round"`)}<rect x="-9.500" y="-35" width="19" height="16" rx="4.500" fill="#cdd8e0" stroke="${INK}" stroke-width=".8"/><rect x="-7" y="-32" width="14" height="6.500" rx="3.200" fill="${INK}"/>${c(-3, -28.8, 1.5, '#7fe3f0')}${c(3, -28.8, 1.5, '#7fe3f0')}${line('M-2.500 -22.800q2.500 1.600 5 0', INK, 1.2)}${post ? BAG : ''}`;
 
 // Where the person is going to be. With friends the coat always has the colour of the seat, and in the street the one of your shops.
 const PLACES = {
@@ -118,7 +127,8 @@ const PLACES = {
   map: who => ({ coat: table ? COLOURS[who] : undefined, fixed: !!table, post: true }),
   mirror: () => ({ fixed: false }),
 };
-const drawn = (who, place) => figure({ look: place === 'mirror' ? chosen() : lookOf(who), ...PLACES[place](who) });
+const isRobot = who => !!table && who !== table.me && table.looks[who] === ROBOT;
+const drawn = (who, place) => figure({ look: place === 'mirror' ? chosen() : lookOf(who), ...PLACES[place](who), robot: place !== 'mirror' && isRobot(who) });
 export const pawn = (who, place) => `<g data-pawn="${who} ${place}">${drawn(who, place)}</g>`;
 // Someone changed clothes: only the people are drawn again, wherever they are, and whatever was moving goes on.
 function redraw() {

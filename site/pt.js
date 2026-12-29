@@ -49,12 +49,12 @@ export default {
     },
     football: {
       name: words.football.title, about: 'Vai da equipa da aldeia à grande taça. Cada passe, cada corte e cada remate é uma pergunta.',
-      facts: 'Partidas de cerca de 4 minutos. Só tu ou com um amigo.',
+      facts: 'Partidas de cerca de 4 minutos. Só tu, com um amigo ou contra o computador.',
       picture: 'Um campo de futebol visto de cima, em que os jogadores são caricas com cara.',
     },
     postcards: {
       name: words.postcards.title, about: 'Entrega postais pela Europa e por África. Cada resposta certa leva-te ao país seguinte.',
-      facts: 'Viagens de cerca de 4 minutos. Só tu ou com amigos.',
+      facts: 'Viagens de cerca de 4 minutos. Só tu, com amigos ou contra o computador.',
       picture: 'Um mapa da Europa com um carteiro de madeira, o caminho que já fez e uma caixa de correio vermelha.',
     },
     street: {
@@ -64,22 +64,22 @@ export default {
     },
     island: {
       name: words.island.title, about: 'Cada terra da ilha tem um tema. Acerta, junta madeira, pedra e trigo, e faz caminhos e casas.',
-      facts: 'Ilhas de cerca de 5 a 10 minutos. Só tu ou com amigos.',
+      facts: 'Ilhas de cerca de 5 a 10 minutos. Só tu, com amigos ou com o computador.',
       picture: 'Uma ilha verde vista de cima, com florestas, montanhas, campos de trigo, casas de telhado vermelho e um barco no porto.',
     },
     footprint: {
       name: words.footprint.title, about: 'Lê a pista e vira os animais que não são assim, até ficar só um: o que deixou a pegada.',
-      facts: 'Pegadas de cerca de 2 minutos. Só tu ou com um amigo.',
+      facts: 'Pegadas de cerca de 2 minutos. Só tu, com um amigo ou com o computador.',
       picture: 'Cartas com caras de animais numa clareira. Duas estão viradas e têm uma pegada nas costas.',
     },
     express: {
       name: words.express.title, about: 'Descobre onde entra cada vagão, do mais antigo para o mais recente, e enche a tua linha do tempo.',
-      facts: 'Comboios de cerca de 2 minutos. Só tu ou com amigos.',
+      facts: 'Comboios de cerca de 2 minutos. Só tu, com amigos ou contra o computador.',
       picture: 'Um comboio vermelho entre montes verdes, com vagões que levam uma pirâmide, um barco à vela e a Torre Eiffel. Um lugar está vazio e tem um ponto de interrogação.',
     },
     whales: {
       name: words.whales.title, about: 'Cada quadrado do mar é uma conta da tabuada. Acerta e espreita lá para dentro: há quatro baleias escondidas.',
-      facts: 'Mares de cerca de 3 minutos. Só tu ou com um amigo.',
+      facts: 'Mares de cerca de 3 minutos. Só tu, com um amigo ou contra o computador.',
       picture: 'Um mar dividido em quadrados, com números em cima e ao lado. Vê-se uma baleia-azul, parte de outra baleia, bolhas e um quadrado amarelo com um ponto de interrogação.',
     },
     lighthouse: {
@@ -130,6 +130,7 @@ export default {
         ['Posso escolher os temas das perguntas?', `Sim, no menu da ${words.title}, do ${words.football.title} e da ${words.island.title}: só história, por exemplo, ou história e ciência. Vale para os três e podes mudar quando quiseres. A ${words.postcards.title} é sempre sobre geografia, a ${words.street.title} é só de contas, a ${words.footprint.title} é só de animais, o ${words.express.title} é só de história, a ${words.whales.title} é só da tabuada e o ${words.lighthouse.title} é só de palavras. Para um trabalho de casa, há [ligações com os temas, a idade e o tempo já escolhidos|teachers].`],
         ['As perguntas são as mesmas em todos os jogos?', `A ${words.title}, o ${words.football.title} e a ${words.island.title} usam as mesmas, mas cada um dá-te primeiro as que ainda não viste nos outros. As da ${words.postcards.title} são outras: vêm do mapa. As contas da ${words.street.title} são feitas na altura, a ${words.footprint.title} tem pistas em vez de perguntas, o ${words.express.title} tem vagões para pôr por ordem, a ${words.whales.title} tem a tabuada, e o ${words.lighthouse.title} tem palavras escondidas.`],
         ['Posso jogar com amigos?', `Sim, em sete jogos, cada um no seu dispositivo. Na [${words.street.title}|street], na [${words.island.title}|island], na [${words.postcards.title}|postcards] e no [${words.express.title}|express] podem ser até ${MOST}. No [${words.football.title}|football], na [${words.footprint.title}|footprint] e na [${words.whales.title}|whales] são dois. Na ilha e na pegada jogam todos na mesma equipa, e nos outros ganha quem se sair melhor. Os outros dois jogos são para uma pessoa.`],
+        ['E se não tiver com quem jogar?', `Podes jogar com o computador em seis jogos. É um adversário no [${words.football.title}|football], na [${words.postcards.title}|postcards], no [${words.express.title}|express] e na [${words.whales.title}|whales], e um colega de equipa na [${words.island.title}|island] e na [${words.footprint.title}|footprint]. Acerta mais ou menos vezes conforme a idade que escolheste, espera por ti e funciona sem internet. Na [${words.street.title}|street], quando jogas sozinho, as lojas dos vizinhos já são do computador.`],
         ['Posso jogar noutro dispositivo?', `A tua vila, sim. No menu da ${words.title}, «Ver o meu código» transforma-a num código. No outro dispositivo, escolhe «Tenho um código» e cola-o. O teu nome, os teus pontos e, para já, os outros jogos ficam no dispositivo onde começaste.`],
         ['Para que servem os pontos?', `Para a classificação, que é a mesma em todos os jogos. Cada resposta certa vale ${POINTS} pontos, seja qual for a tua idade, e no ${words.lighthouse.title} cada letra da palavra descoberta conta como uma resposta. Não compram nada e ninguém os pode comprar.`],
         ['Posso escolher o meu nome?', 'Não. Os jogos escolhem-no à sorte, para ninguém escrever o nome verdadeiro nem palavras feias. Nunca muda, a não ser que apagues os dados do navegador. Se já houver alguém com o mesmo, o teu leva um número.'],
@@ -171,7 +172,7 @@ export default {
         ['Para que servem as moedas?', 'Para o aspeto do teu jogador: cabelo, chuteiras e festejos dos golos. Nunca ajudam a ganhar.'],
         ['E se eu perder um jogo da taça?', 'Podes repeti-lo, e a tua equipa ajuda-te um pouco mais de cada vez.'],
         ['Quanto tempo demora até levantar a taça?', 'Cerca de uma hora e meia se acertares na maioria das perguntas, e mais se fores errando. Um jogo dura uns 4 minutos, e podes parar entre duas perguntas e continuar depois.'],
-        ['Dá para jogar com amigos?', `Sim, com um amigo, cada um no seu dispositivo e com a sua equipa. Escolhe «Com um amigo» e envia o convite, que é uma ligação ou um código de seis algarismos. Quem tem a bola escolhe um lado, e o outro escolhe o lado que fecha, sem saber qual foi. Depois respondem os dois ao mesmo tempo, cada um a uma pergunta para a sua idade. Uma resposta certa faz avançar a bola, e a segunda seguida é golo, a não ser que o outro feche esse lado e também acerte. São ${HALF} perguntas em cada parte, e um empate vai a penáltis, no máximo ${KICKS} para cada um. Dura cerca de 6 minutos, e a tua carreira fica guardada para depois.`],
+        ['Dá para jogar com amigos?', `Sim, com um amigo, cada um no seu dispositivo e com a sua equipa. Escolhe «Com um amigo» e envia o convite, que é uma ligação ou um código de seis algarismos. Quem tem a bola escolhe um lado, e o outro escolhe o lado que fecha, sem saber qual foi. Depois respondem os dois ao mesmo tempo, cada um a uma pergunta para a sua idade. Uma resposta certa faz avançar a bola, e a segunda seguida é golo, a não ser que o outro feche esse lado e também acerte. São ${HALF} perguntas em cada parte, e um empate vai a penáltis, no máximo ${KICKS} para cada um. Dura cerca de 6 minutos, e a tua carreira fica guardada para depois. E se ninguém puder jogar agora, escolhe «Contra o computador».`],
         ['Os clubes são verdadeiros?', 'Não. Os clubes, os jogadores e os países são todos inventados.'],
       ],
     },
@@ -188,7 +189,7 @@ export default {
         ['Que países tem o mapa?', `Os ${MAPS.af.countries.length} países de África e ${MAPS.eu.countries.length} da Europa, da Islândia à Turquia. Escolhes um dos dois mapas e podes trocar entre viagens, sem perderes nada. Dos 6 aos 9 anos começas com os mais conhecidos: ${MAPS.eu.levels[0].length} na Europa e ${MAPS.af.levels[0].length} em África. Os outros aparecem quando já conheceres bem os primeiros. A partir dos 14 anos estão lá todos desde o início.`],
         ['Para que serve o passaporte?', 'Para veres o que já sabes. Cada país tem três carimbos: onde fica, a capital e a bandeira. O que ainda trocas volta a aparecer nas viagens seguintes, até o saberes. Os carimbos nunca se perdem.'],
         ['O que acontece quando entrego um postal?', 'Recebes um postal desse país, com um desenho e uma curiosidade verdadeira. Fica guardado no teu passaporte.'],
-        ['Dá para jogar com amigos?', `Sim, até ${POSTIES} pessoas, cada uma no seu dispositivo. Escolhe «Com amigos», depois a Europa ou África, e envia o convite, que é uma ligação ou um código de seis algarismos. Partem todos do mesmo país, com os mesmos postais, e viajam ao mesmo tempo, cada um pelo seu caminho e com perguntas para a sua idade. Todos têm ${DAYS} dias, por isso não é preciso ter pressa. Ganha quem entregar mais postais e, se entregarem os mesmos, quem acertar em mais perguntas. No mapa vês por onde anda cada um. O teu passaporte fica como estava.`],
+        ['Dá para jogar com amigos?', `Sim, até ${POSTIES} pessoas, cada uma no seu dispositivo. Escolhe «Com amigos», depois a Europa ou África, e envia o convite, que é uma ligação ou um código de seis algarismos. Partem todos do mesmo país, com os mesmos postais, e viajam ao mesmo tempo, cada um pelo seu caminho e com perguntas para a sua idade. Todos têm ${DAYS} dias, por isso não é preciso ter pressa. Ganha quem entregar mais postais e, se entregarem os mesmos, quem acertar em mais perguntas. No mapa vês por onde anda cada um. O teu passaporte fica como estava. E se ninguém puder jogar agora, escolhe «Contra o computador».`],
         ['Quanto tempo demora?', 'Uma viagem dura cerca de 4 minutos, e podes parar entre duas perguntas. Para juntares todos os carimbos de um dos mapas, conta com 30 a 60 viagens, conforme o que já souberes.'],
         ['Vai haver mais mapas?', 'Sim. Queremos juntar o resto do mundo, um continente de cada vez.'],
       ],
@@ -228,7 +229,7 @@ export default {
         ['E se eu errar?', 'Não perdes nada. Vês a resposta certa e continuas, naquela terra ou noutra. Se o tempo acabar, é igual.'],
         ['O que acontece quando a ilha fica cheia?', `O barco leva-te a uma ilha maior, e o que juntaste vai contigo. A primeira tem ${landsOf(1)} terras, a segunda ${landsOf(2)} e a terceira ${landsOf(3)}. Com as três cheias ganhaste o jogo, mas podes continuar noutras.`],
         ['Quanto tempo demora?', 'Uma ilha leva cerca de 5 a 10 minutos, e mais se fores errando. Podes parar entre duas perguntas e continuar noutro dia.'],
-        ['Dá para jogar com amigos?', `Sim, até ${ISLANDERS} pessoas na mesma ilha, cada uma no seu dispositivo. Escolhe «Com amigos» e envia o convite, que é uma ligação ou um código de seis algarismos. Respondem todos ao mesmo tempo, cada um a perguntas para a sua idade, e o que cada um ganha vai para o mesmo monte. Ganham juntos se todas as terras tiverem uma casa antes de acabarem as perguntas: são ${SHARED[2]} para dois, ${SHARED[3]} para três e ${SHARED[4]} para quatro. A tua ilha fica guardada para depois.`],
+        ['Dá para jogar com amigos?', `Sim, até ${ISLANDERS} pessoas na mesma ilha, cada uma no seu dispositivo. Escolhe «Com amigos» e envia o convite, que é uma ligação ou um código de seis algarismos. Respondem todos ao mesmo tempo, cada um a perguntas para a sua idade, e o que cada um ganha vai para o mesmo monte. Ganham juntos se todas as terras tiverem uma casa antes de acabarem as perguntas: são ${SHARED[2]} para dois, ${SHARED[3]} para três e ${SHARED[4]} para quatro. A tua ilha fica guardada para depois. E se ninguém puder jogar agora, escolhe «Com o computador».`],
       ],
     },
 
@@ -245,7 +246,7 @@ export default {
         ['O que é o caderno?', `É onde ficam os animais que encontraste, separados por grupos. Tocas num e lês duas curiosidades sobre ele. São ${ANIMALS.length} ao todo. Com o caderno cheio ganhaste o jogo, mas podes continuar a seguir pegadas.`],
         ['O que muda com a idade?', 'As pistas, os animais e o tempo. Dos 6 aos 9 anos, as pistas são sobre o que se vê, como as penas, as patas e as riscas. Para os mais velhos há moluscos, marsupiais e animais de sangue frio, e os animais menos conhecidos aparecem logo no início.'],
         ['Quanto tempo demora?', 'Uma pegada leva cerca de 2 minutos, e encher o caderno cerca de 2 horas, aos poucos. Podes parar entre duas pegadas e continuar noutro dia.'],
-        ['Dá para jogar com amigos?', `Sim, com um amigo, cada um no seu dispositivo. Escolhe «Com um amigo» e envia o convite, que é uma ligação ou um código de seis algarismos. São os dois da mesma equipa: seguem ${TRAILS} pegadas, com as mesmas pistas ao mesmo tempo, e em cada pista basta um acertar. Se falharem os dois em duas pistas da mesma pegada, o animal foge. As pistas vão ficando mais difíceis, e cada um tem o tempo da sua idade. O teu caderno fica guardado para depois.`],
+        ['Dá para jogar com amigos?', `Sim, com um amigo, cada um no seu dispositivo. Escolhe «Com um amigo» e envia o convite, que é uma ligação ou um código de seis algarismos. São os dois da mesma equipa: seguem ${TRAILS} pegadas, com as mesmas pistas ao mesmo tempo, e em cada pista basta um acertar. Se falharem os dois em duas pistas da mesma pegada, o animal foge. As pistas vão ficando mais difíceis, e cada um tem o tempo da sua idade. O teu caderno fica guardado para depois. E se ninguém puder jogar agora, escolhe «Com o computador».`],
       ],
     },
 
@@ -263,7 +264,7 @@ export default {
         ['O que é a linha do tempo?', 'É onde ficam os acontecimentos que puseste no lugar certo, separados por épocas, da Pré-História ao século XXI. Tocas num e lês mais sobre ele. Com a linha do tempo completa ganhaste o jogo, mas podes continuar a preparar comboios.'],
         ['O que muda com a idade?', 'Os acontecimentos, o tempo para responder e a distância entre os vagões. Dos 6 aos 9 anos, os acontecimentos são os mais conhecidos e estão longe uns dos outros. Para os mais velhos, podem ter só alguns anos de diferença.'],
         ['Quanto tempo demora?', 'Um comboio leva cerca de 2 minutos, e completar a linha do tempo cerca de uma hora, aos poucos. Podes parar quando quiseres e continuar noutro dia.'],
-        ['Dá para jogar com amigos?', `Sim, até ${RIDERS} pessoas, cada uma no seu dispositivo. Escolhe «Com amigos» e envia o convite, que é uma ligação ou um código de seis algarismos. O comboio é o mesmo para todos, e cada um recebe vagões para a sua idade. Na tua vez, chamas um vagão e descobres onde ele entra: se acertares, ganhas ${TICKETS} bilhetes. Enquanto esperas, dás o teu palpite sobre o vagão dos outros, e cada palpite certo vale ${GUESSED}. Ao fim de ${TRAINS} comboios, ganha quem tiver mais bilhetes. A tua linha do tempo fica guardada para depois.`],
+        ['Dá para jogar com amigos?', `Sim, até ${RIDERS} pessoas, cada uma no seu dispositivo. Escolhe «Com amigos» e envia o convite, que é uma ligação ou um código de seis algarismos. O comboio é o mesmo para todos, e cada um recebe vagões para a sua idade. Na tua vez, chamas um vagão e descobres onde ele entra: se acertares, ganhas ${TICKETS} bilhetes. Enquanto esperas, dás o teu palpite sobre o vagão dos outros, e cada palpite certo vale ${GUESSED}. Ao fim de ${TRAINS} comboios, ganha quem tiver mais bilhetes. A tua linha do tempo fica guardada para depois. E se ninguém puder jogar agora, escolhe «Contra o computador».`],
       ],
     },
 
@@ -280,7 +281,7 @@ export default {
         ['Ajuda mesmo a decorar a tabuada?', 'É essa a ideia. As baleias escondem-se sobretudo nas contas que ainda não acertaste e nas que falhaste, por isso são essas que mais te aparecem.'],
         ['O que é a minha tabuada?', 'É uma tabela com todas as contas para a tua idade. As que acertas ficam preenchidas, e 7\u00a0×\u00a08 também preenche 8\u00a0×\u00a07. Com a tabela completa ganhaste o jogo, mas podes continuar à procura de baleias.'],
         ['Quanto tempo demora?', 'Um mar leva cerca de 3 minutos, e completar a tabuada entre meia hora e uma hora, aos poucos. Podes parar quando quiseres e continuar noutro dia.'],
-        ['Dá para jogar com amigos?', `Sim, com um amigo, cada um no seu dispositivo. Escolhe «Com um amigo» e envia o convite, que é uma ligação ou um código de seis algarismos. Cada um esconde quatro baleias no seu mar e procura as do outro, os dois ao mesmo tempo, com contas para a sua idade. Têm ${SUMS} contas cada um, por isso não é preciso ter pressa. Ganha quem encontrar mais baleias e, se encontrarem as mesmas, quem precisar de menos contas. A tua tabuada fica guardada para depois.`],
+        ['Dá para jogar com amigos?', `Sim, com um amigo, cada um no seu dispositivo. Escolhe «Com um amigo» e envia o convite, que é uma ligação ou um código de seis algarismos. Cada um esconde quatro baleias no seu mar e procura as do outro, os dois ao mesmo tempo, com contas para a sua idade. Têm ${SUMS} contas cada um, por isso não é preciso ter pressa. Ganha quem encontrar mais baleias e, se encontrarem as mesmas, quem precisar de menos contas. A tua tabuada fica guardada para depois. E se ninguém puder jogar agora, escolhe «Contra o computador».`],
       ],
     },
 
@@ -417,7 +418,7 @@ export default {
       heading: 'Política de privacidade',
       intro: '<b>Em poucas palavras: não sabemos quem és.</b> Não há registo, anúncios nem cookies. Para a classificação, o teu dispositivo envia um nome à sorte e os teus pontos. Se jogares com amigos, envia também as tuas jogadas, que apagamos em menos de um dia. Se nos avisares de um erro, recebemos o que escreveres. E contamos as visitas e o que se joga, sem saber quem foi.',
       sections: [
-        ['O que fica no teu dispositivo', 'A tua vila, a tua carreira de futebol, o teu passaporte da Rota dos Postais, as tuas lojas da Rua das Contas, as tuas casas da Ilha dos Saberes, o teu caderno da Pegada Misteriosa, a tua linha do tempo do Comboio da História, a tua tabuada da Tabuada à Vista, as tuas palavras do Farol das Palavras, o teu lugar no último jogo com amigos, o aspeto do teu boneco, as faixas etárias que escolheste, os temas, se pediste mais tempo para responder, o último idioma que usaste e uma cópia dos jogos para funcionarem sem internet. Fica tudo guardado no teu navegador. Só nos é enviado o que explicamos a seguir.'],
+        ['O que fica no teu dispositivo', 'A tua vila, a tua carreira de futebol, o teu passaporte da Rota dos Postais, as tuas lojas da Rua das Contas, as tuas casas da Ilha dos Saberes, o teu caderno da Pegada Misteriosa, a tua linha do tempo do Comboio da História, a tua tabuada da Tabuada à Vista, as tuas palavras do Farol das Palavras, o teu lugar no último jogo com amigos, o jogo com o computador que deixaste a meio, o aspeto do teu boneco, as faixas etárias que escolheste, os temas, se pediste mais tempo para responder, o último idioma que usaste e uma cópia dos jogos para funcionarem sem internet. Fica tudo guardado no teu navegador. Só nos é enviado o que explicamos a seguir.'],
         ['O que vai para a classificação', 'Quando começas um jogo, recebes um nome à sorte, como GuardanapoMaluco. A partir da primeira resposta certa, a classificação guarda esse nome, os teus pontos, quando entraste, quando pontuaste pela última vez e uma chave aleatória que prova que os pontos são teus. Toda a gente pode ver o nome e os pontos. A classificação nunca recebe a tua faixa etária nem as tuas respostas.'],
         ['Sair da classificação', 'Abre a classificação e escolhe «Sair da classificação». O teu nome, os pontos e a chave são apagados de lá, e podes continuar a jogar sem ela.'],
         ['Quando jogas com amigos', 'No Conhecimento Tático, na Rota dos Postais, na Rua das Contas, na Ilha dos Saberes, na Pegada Misteriosa, no Comboio da História e na Tabuada à Vista podes jogar com quem tiver o convite, que só leva um número. Para todos verem o mesmo, guardamos o nome à sorte de cada um, as jogadas (por exemplo, lançar o dado, comprar uma loja, ir para uma terra, fazer uma casa, chegar a um país, escolher um lado do campo, acertar ou errar, sair e voltar), quando cada um entrou e quando lá esteve pela última vez, o aspeto do boneco de cada um (o cabelo, o chapéu e o resto do que escolheste), e uma chave aleatória que prova qual é o teu lugar. No Comboio da História, as jogadas dizem também que acontecimento vem no vagão que chamaste, e esse é escolhido para a tua idade. Na Tabuada à Vista, dizem em que quadrados escondeste as baleias e em quais procuraste. Só quem está nesse jogo vê os nomes, os bonecos e as jogadas. A tua faixa etária e a resposta que escolhes nunca são enviadas, nem as outras perguntas e contas que te saem, e ninguém pode escrever mensagens. Apagamos tudo em menos de um dia.'],

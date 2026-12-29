@@ -3,6 +3,7 @@
 // js/together/table.js. Nobody has turns here, so the news of the others arrive in the middle of whatever you are doing.
 
 import * as I from './engine.js';
+import { think } from './robot.js';
 import { TABLE } from './save.js';
 import { pieces } from './sheet.js';
 import { DO, MOST, RULES, answering, begin as deal, follow, suggest } from './together.js';
@@ -142,7 +143,7 @@ export function createFriends({ W, stage, band, ask, back }) {
   /* News from the room */
 
   const table = createTable({
-    F, id: 'is', root: '#island', game: 'island', rules: RULES, places: MOST, place: TABLE, back,
+    F, id: 'is', root: '#island', game: 'island', rules: RULES, places: MOST, place: TABLE, back, robot: { begin: deal, follow, think, band },
     on: {
       draw(name, inside, focus) { screen = name; draw(focus, inside); },
       clear() { [g, last, going, note, sending] = [null, null, null, null, false]; },
@@ -292,6 +293,7 @@ export function createFriends({ W, stage, band, ask, back }) {
 
   return {
     get on() { return table.on; },
+    get home() { return table.home; },
     open: how => table.open(how),
     pause: () => table.pause(),
     leave: () => table.leave(),

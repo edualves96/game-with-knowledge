@@ -135,7 +135,7 @@ export default {
 
   // Com um amigo. who: um nome à sorte, como PinguimVeloz.
   friends: {
-    ...shared('Pegada Misteriosa', { pair: true }),
+    ...shared('Pegada Misteriosa', { pair: true, robot: 'com' }),
     about: 'Com um amigo, seguem os dois as mesmas pegadas, cada um com o tempo da sua idade. O teu caderno fica guardado.',
     how: 'São quatro pegadas, com as mesmas pistas para os dois. Em cada pista, basta um de vocês acertar. Se falharem os dois em duas pistas, o animal foge.',
     needed: 'Falta um amigo.',

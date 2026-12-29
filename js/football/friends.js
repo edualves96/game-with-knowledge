@@ -3,6 +3,7 @@
 // in js/together/table.js. You both choose a side and answer at the same time, and the ball moves when you both have.
 
 import { KITS, crest } from './art.js';
+import { think } from './robot.js';
 import { TABLE } from './save.js';
 import { DO, HALF, MOST, RULES, STEPS, begin as deal, follow, isShot, ranking, rival, say } from './together.js';
 import { Clock, begin, clockRow, holdTaps, left } from '../clock.js';
@@ -107,7 +108,7 @@ export function createFriends({ F, pitch, solo, offer, chosen, back }) {
   /* News from the room */
 
   const table = createTable({
-    F, id: 'fb', root: '#football', game: 'football', rules: RULES, places: MOST, place: TABLE, back,
+    F, id: 'fb', root: '#football', game: 'football', rules: RULES, places: MOST, place: TABLE, back, robot: { begin: deal, follow, think, band },
     on: {
       draw(what, inside, focus) { screen = what; draw(focus, inside); },
       clear() { [g, last, told, pitch.kits] = [null, null, null, null]; },
@@ -241,6 +242,7 @@ export function createFriends({ F, pitch, solo, offer, chosen, back }) {
 
   return {
     get on() { return table.on; },
+    get home() { return table.home; },
     open: how => table.open(how),
     pause: () => table.pause(),
     leave: () => table.leave(),

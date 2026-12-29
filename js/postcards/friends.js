@@ -5,6 +5,7 @@
 import { DAYS, makeQuestion, markOf, moveTo, ways as waysFrom } from './engine.js';
 import { MAPS } from './facts.js';
 import { createParts } from './parts.js';
+import { think } from './robot.js';
 import { TABLE } from './save.js';
 import { DO, MOST, OPEN, RULES, at as placeOf, begin as deal, finished, follow, mapOf, ranking, to as addressOf } from './together.js';
 import { Clock, begin, holdTaps, left } from '../clock.js';
@@ -127,7 +128,7 @@ export function createFriends({ W, atlas, solo, known, back }) {
   /* News from the room */
 
   const table = createTable({
-    F, id: 'pc', root: '#postcards', game: 'postcards', rules: Object.values(RULES), places: MOST, place: TABLE, back,
+    F, id: 'pc', root: '#postcards', game: 'postcards', rules: Object.values(RULES), places: MOST, place: TABLE, back, robot: { begin: (seats, luck, rules) => deal(seats, luck, mapOf(rules)), follow, think, band },
     on: {
       draw(what, inside, focus) { screen = what; draw(focus, inside); },
       clear() { [g, soon, sending, last] = [null, null, 0, null]; },
@@ -235,6 +236,7 @@ export function createFriends({ W, atlas, solo, known, back }) {
 
   return {
     get on() { return table.on; },
+    get home() { return table.home; },
     // where: the part of the world for a new room. With an invitation, the room says it.
     open: (how, where = 'eu') => table.open(how, [RULES[where], ...Object.values(RULES)]),
     pause: () => table.pause(),

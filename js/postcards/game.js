@@ -25,6 +25,7 @@ export function createPostcards({ openMenu, invited = () => null }) {
   let state = loadTrail(), playing = false, atlas = null;
   let screen = null; // ask, where, home, passport, country, choose, question, verdict, report or whole
   let last = null;   // the answer just given: { question, choice, result, to, path, day }
+  let company = null; // before a trip that is not alone: 'with' friends, or 'against' a robot
   let shown = null;  // the country whose page is open
   const door = createDoor({
     F: W.friends, id: 'pc', place: TABLE, playing: () => playing, show: () => { screen = 'ask'; draw('#pc-title'); }, alone: () => actions.alone(), going: () => clock.stop(),
@@ -61,8 +62,8 @@ export function createPostcards({ openMenu, invited = () => null }) {
   const panels = {
     ask: door.panel,
 
-    // With friends, before opening a room.
-    where: () => `<h2 id="pc-title" tabindex="-1">${W.world}</h2>${worlds('with')}<button class="btn quiet" data-pc="ask">${W.friends.back}</button>`,
+    // With friends or with a robot, before it begins.
+    where: () => `<h2 id="pc-title" tabindex="-1">${W.world}</h2>${worlds(company)}<button class="btn quiet" data-pc="ask">${W.friends.back}</button>`,
 
     home() {
       const { trips, best, to } = state;
@@ -197,13 +198,20 @@ export function createPostcards({ openMenu, invited = () => null }) {
     if (screen === 'question') answer(state.trip.question.opts.indexOf(id));
   }
 
+  function where(how) {
+    [company, screen] = [how, 'where'];
+    draw('#pc-title');
+  }
+
   const actions = {
     menu: () => openMenu(),
     alone: () => go(),
     ...door.actions,
     ask: () => door.ask(),
-    together: () => { screen = 'where'; draw('#pc-title'); },
+    together: () => where('with'),
+    robot: () => where('against'),
     with: map => door.actions.together(map),
+    against: map => door.actions.robot(map),
     // To another part of the world, from the first screen or from the passport.
     map(map) {
       if (!P.moveTo(state, map)) return;
@@ -249,6 +257,7 @@ export function createPostcards({ openMenu, invited = () => null }) {
     leave() { playing = false; clock.stop(); door.pause(); },
     // The game with friends, while it is on the screen.
     get together() { return door.on; },
+    get home() { return door.home; },
     leaveFriends: () => door.leave(),
     ask: () => door.ask(),
 

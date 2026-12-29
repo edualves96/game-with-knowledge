@@ -3,6 +3,7 @@
 
 import { picture } from './art.js';
 import { choose, rightPlace } from './engine.js';
+import { think } from './robot.js';
 import { TABLE } from './save.js';
 import { CALLS, DO, EACH, GUESSED, MOST, PLACED, RULES, TRAINS, begin as deal, follow, mayGuess, playing, ranking, trainOf } from './together.js';
 import { Clock, begin, clockRow, left } from '../clock.js';
@@ -134,7 +135,7 @@ export function createFriends({ W, stage, solo, back }) {
   }
 
   const table = createTable({
-    F, id: 'ex', root: '#express', game: 'express', rules: RULES, places: MOST, place: TABLE, back,
+    F, id: 'ex', root: '#express', game: 'express', rules: RULES, places: MOST, place: TABLE, back, robot: { begin: deal, follow, think: (game, seat, notes) => think(game, seat, notes, solo()), band },
     on: {
       draw(what, inside, focus) { screen = what; draw(focus, inside); },
       clear() {
@@ -161,6 +162,7 @@ export function createFriends({ W, stage, solo, back }) {
       over: () => !g || g.over,
       ended: () => screen === 'end',
       stop: () => clock.stop(),
+      reading: () => screen === 'verdict' || busy,
       pace,
     },
   });
@@ -327,6 +329,7 @@ export function createFriends({ W, stage, solo, back }) {
 
   return {
     get on() { return table.on; },
+    get home() { return table.home; },
     open: how => table.open(how),
     pause: () => table.pause(),
     leave: () => table.leave(),

@@ -41,7 +41,7 @@ export default {
 
   // Com um amigo. who: um nome à sorte, como PinguimVeloz. i: qual das quatro baleias.
   friends: {
-    ...shared('Tabuada à Vista', { pair: true }),
+    ...shared('Tabuada à Vista', { pair: true, robot: 'contra' }),
     about: 'Com um amigo, cada um esconde as suas baleias e procura as do outro, com contas para a sua idade. A tua tabuada fica guardada.',
     how: `Cada um esconde quatro baleias e procura as do outro, os dois ao mesmo tempo. Têm ${SUMS} contas cada um, por isso não é preciso ter pressa.`,
     needed: 'Falta um amigo.',

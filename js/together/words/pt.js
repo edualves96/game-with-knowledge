@@ -1,8 +1,9 @@
 // O que todos os jogos com amigos dizem da mesma maneira, em português europeu. game: o nome do jogo. artigo: o do nome, «a» ou «o».
-// pair: se o jogo é só para dois.
+// pair: se o jogo é só para dois. robot: «contra» ou «com», nos jogos em que o computador também joga (js/together/home.js).
 
-export default (game, { artigo = 'a', pair = false } = {}) => ({
-  ask: `Só tu ou com ${pair ? 'um amigo' : 'amigos'}?`,
+export default (game, { artigo = 'a', pair = false, robot = null } = {}) => ({
+  ask: robot ? 'Como queres jogar?' : `Só tu ou com ${pair ? 'um amigo' : 'amigos'}?`,
+  ...(robot && { robot: { contra: 'Contra o computador', com: 'Com o computador' }[robot], robots: ['RobôCurioso', 'RobôRisonho', 'RobôSonhador', 'RobôTagarela', 'RobôAventureiro', 'RobôBrincalhão'] }),
   alone: 'Só eu', together: pair ? 'Com um amigo' : 'Com amigos', have: 'Tenho um código',
   enter: 'Escreve o código do convite', digits: 'São seis algarismos.', go: 'Entrar', back: 'Voltar',
   coming: 'A entrar…', again: 'Tentar outra vez',

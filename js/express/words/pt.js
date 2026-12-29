@@ -124,7 +124,7 @@ export default {
 
   // Com amigos. who: um nome à sorte, como PinguimVeloz. n: bilhetes, menos quando se diz.
   friends: {
-    ...shared('Comboio da História', { artigo: 'o' }),
+    ...shared('Comboio da História', { artigo: 'o', robot: 'contra' }),
     about: 'Com amigos, o comboio é o mesmo para todos, e cada um recebe vagões para a sua idade. A tua linha do tempo fica guardada.',
     how: `Põem ${TRAINS} comboios por ordem, um vagão de cada vez. Quem acerta no lugar ganha bilhetes, e no fim ganha quem tiver mais.`,
     needed: 'Falta pelo menos um amigo.',

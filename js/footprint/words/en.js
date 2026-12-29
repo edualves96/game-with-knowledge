@@ -135,7 +135,7 @@ export default {
 
   // With a friend. who: a random name, such as SpeedyPenguin.
   friends: {
-    ...shared('Mystery Footprint', { pair: true }),
+    ...shared('Mystery Footprint', { pair: true, robot: 'with' }),
     about: 'With a friend, you both follow the same footprints, each with the time for your own age. Your notebook is kept.',
     how: 'There are four footprints, with the same clues for both of you. One of you getting a clue right is enough. If you both miss two clues, the animal runs away.',
     needed: 'You need one friend.',

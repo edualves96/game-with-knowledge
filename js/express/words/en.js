@@ -124,7 +124,7 @@ export default {
 
   // With friends. who: a random name, such as SpeedyPenguin. n: tickets, unless it says otherwise.
   friends: {
-    ...shared('History Express'),
+    ...shared('History Express', { robot: 'against' }),
     about: 'With friends, the train is the same for everyone, and each of you gets wagons for your own age. Your timeline is kept.',
     how: `You put ${TRAINS} trains in order, one wagon at a time. Finding the right place wins tickets, and whoever has the most at the end wins.`,
     needed: 'You need at least one friend.',

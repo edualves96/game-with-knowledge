@@ -46,7 +46,7 @@ export default {
 
   // Playing with friends. good: nothing if it was the boat that brought it.
   friends: {
-    ...shared('Isle of Answers'),
+    ...shared('Isle of Answers', { robot: 'with' }),
     about: 'With friends, you all share one island and fill it together, and everyone gets questions for their own age. Your own island stays saved.',
     how: 'You all answer at the same time, and whatever each of you gets belongs to everyone. You win together if every land has a house before the questions run out.',
     needed: 'You need at least one friend.',

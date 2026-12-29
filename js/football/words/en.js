@@ -6,7 +6,7 @@ import shared from '../../together/words/en.js';
 const goals = n => `${n} ${n === 1 ? 'goal' : 'goals'}`;
 
 export default {
-  ...shared('Tactical Knowledge', { pair: true }),
+  ...shared('Tactical Knowledge', { pair: true, robot: 'against' }),
   about: 'With a friend, you each have a team and questions for your own age. Your career is kept.',
   how: `Whoever has the ball chooses a side, and the other chooses the side to close. Then you both answer at the same time. There are ${HALF} questions in each half, and whoever scores the most goals wins.`,
   needed: 'You need a friend.',

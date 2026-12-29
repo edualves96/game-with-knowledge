@@ -111,7 +111,7 @@ A free Supabase project is paused after about a week with little use, and comes 
 
 ## Playing together
 
-Seven games can be played with friends, each person on their own device:
+Seven games can be played with friends, each person on their own device, and six of them also with the computer (all but Sum Street, where the neighbours are already played by it):
 
 - Sum Street, two to four people on one street. They take turns and one of them wins.
 - Isle of Answers, two to four people on one island. They all play at the same time and win together, if every land has a house before the questions run out.
@@ -130,6 +130,7 @@ The database knows no game rules. It keeps an ordered list of moves, which are s
 - `js/together/door.js` is the way in: alone or with friends, an invitation, or back to a game that was going on. It loads the rest only when someone goes in.
 - `js/together/table.js` has what is the same in every game: the waiting room, the invitation, playing for whoever left, playing again and leaving. Its texts are in `js/together/words/`.
 - `js/together/room.js` is the room: coming in with the six digits or the link (`#join-482915` for Sum Street, and with the name of the game for the others, such as `#join-island-482915`), sending moves until they get through, and finding the same seat again after a reload.
+- `js/together/home.js` is a room with a robot in the other seat, for whoever has nobody to play with. It never leaves the device. How often the robot is right, by age, is at the top, and what it does next is in the `robot.js` of each game.
 - `js/together/line.js` is a live line on Supabase Realtime. All it ever says is "look again", so nothing about the game goes through it. Where it is blocked, the devices ask for news every few seconds instead.
 - If someone leaves, or is silent for 35 seconds, the other devices play for them until they are back. Where there are no turns, they only stop waiting for that person: on the island, the question they were answering goes back to the pile.
 - Only the random names are shown, nobody can write anything, and the age stays on the device. In History Express the event of each wagon is a move, because everyone sees it, and it was chosen for the age of whoever called it. The privacy page says so. Rooms are erased within a day.

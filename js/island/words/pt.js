@@ -46,7 +46,7 @@ export default {
 
   // Jogar com amigos. good: nada, se foi o barco que trouxe.
   friends: {
-    ...shared('Ilha dos Saberes'),
+    ...shared('Ilha dos Saberes', { robot: 'com' }),
     about: 'Com amigos, a ilha é de todos: enchem-na juntos, e cada um recebe perguntas para a sua idade. A tua ilha fica guardada.',
     how: 'Respondem todos ao mesmo tempo, e o que cada um ganha é de todos. Ganham juntos se todas as terras tiverem uma casa antes de acabarem as perguntas.',
     needed: 'Falta pelo menos um amigo.',

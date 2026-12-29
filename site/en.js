@@ -49,12 +49,12 @@ export default {
     },
     football: {
       name: words.football.title, about: 'Go from a village team to the great cup. Every pass, tackle and shot is a question.',
-      facts: 'Matches of about 4 minutes. On your own or with a friend.',
+      facts: 'Matches of about 4 minutes. On your own, with a friend or against the computer.',
       picture: 'A football pitch seen from above, where the players are bottle caps with faces.',
     },
     postcards: {
       name: words.postcards.title, about: 'Deliver postcards across Europe and Africa. Every right answer takes you to the next country.',
-      facts: 'Trips of about 4 minutes. On your own or with friends.',
+      facts: 'Trips of about 4 minutes. On your own, with friends or against the computer.',
       picture: 'A map of Europe with a wooden postie, the way travelled so far and a red mailbox.',
     },
     street: {
@@ -64,22 +64,22 @@ export default {
     },
     island: {
       name: words.island.title, about: 'Every land of the island has a subject. Get it right, collect wood, stone and wheat, and make paths and houses.',
-      facts: 'Islands of about 5 to 10 minutes. On your own or with friends.',
+      facts: 'Islands of about 5 to 10 minutes. On your own, with friends or with the computer.',
       picture: 'A green island seen from above, with forests, mountains, wheat fields, houses with red roofs and a boat in the harbour.',
     },
     footprint: {
       name: words.footprint.title, about: 'Read the clue and turn over the animals that are not like that, until one is left: the one that made the footprint.',
-      facts: 'Footprints of about 2 minutes. On your own or with a friend.',
+      facts: 'Footprints of about 2 minutes. On your own, with a friend or with the computer.',
       picture: 'Cards with animal faces in a clearing. Two are turned over and have a footprint on the back.',
     },
     express: {
       name: words.express.title, about: 'Find out where each wagon goes, from the oldest to the most recent, and fill in your timeline.',
-      facts: 'Trains of about 2 minutes. On your own or with friends.',
+      facts: 'Trains of about 2 minutes. On your own, with friends or against the computer.',
       picture: 'A red train between green hills, with wagons that carry a pyramid, a sailing ship and the Eiffel Tower. One place is empty and has a question mark.',
     },
     whales: {
       name: words.whales.title, about: 'Every square of the sea is a sum from the times table. Get it right and look inside: four whales are hiding.',
-      facts: 'Seas of about 3 minutes. On your own or with a friend.',
+      facts: 'Seas of about 3 minutes. On your own, with a friend or against the computer.',
       picture: 'A sea divided into squares, with numbers above and beside it. There is a blue whale, part of another whale, bubbles, and a yellow square with a question mark.',
     },
     lighthouse: {
@@ -130,6 +130,7 @@ export default {
         ['Can I choose the subjects of the questions?', `Yes, in the menu of Age of Quests, ${words.football.title} and ${words.island.title}: only history, for example, or history and science. It is the same for all three and you can change it whenever you like. ${words.postcards.title} is always about geography, ${words.street.title} is all sums, ${words.footprint.title} is all animals, ${words.express.title} is all history, ${words.whales.title} is all times tables and ${words.lighthouse.title} is all words. For homework, there are [links with the subjects, the age and the time already chosen|teachers].`],
         ['Do the games share questions?', `Age of Quests, ${words.football.title} and ${words.island.title} use the same ones, but each first gives you those you have not seen in the others. The ones in ${words.postcards.title} are different: they come from the map. The sums in ${words.street.title} are made on the spot, ${words.footprint.title} has clues instead of questions, ${words.express.title} has wagons to put in order, ${words.whales.title} has the times table, and ${words.lighthouse.title} has hidden words.`],
         ['Can I play with friends?', `Yes, in seven games, each on your own device. In [${words.street.title}|street], [${words.island.title}|island], [${words.postcards.title}|postcards] and [${words.express.title}|express] there can be up to ${MOST} of you. [${words.football.title}|football], [${words.footprint.title}|footprint] and [${words.whales.title}|whales] are for two. On the island and with the footprints you are all on the same team, and in the others whoever does best wins. The other two games are for one person.`],
+        ['What if I have nobody to play with?', `You can play with the computer in six games. It is an opponent in [${words.football.title}|football], [${words.postcards.title}|postcards], [${words.express.title}|express] and [${words.whales.title}|whales], and a teammate in [${words.island.title}|island] and [${words.footprint.title}|footprint]. How often it is right depends on the age you chose. It waits for you, and it works without internet. When you play [${words.street.title}|street] on your own, the neighbours’ shops already belong to the computer.`],
         ['Can I play on another device?', 'Your town, yes. In the menu of Age of Quests, “Get my code” turns it into a code. On the other device, choose “I have a code” and paste it. Your name and your points, and for now the other games, stay on the device where you started.'],
         ['What are the points for?', `For the ranking, which is the same for all the games. Every right answer is worth ${POINTS} points, whatever your age, and in ${words.lighthouse.title} each letter of a word you find counts as an answer. They buy nothing and nobody can buy them.`],
         ['Can I choose my name?', 'No. The games pick it at random, so nobody writes their real name or something rude. It never changes, unless you clear your browser data. If someone else already has it, yours gets a number.'],
@@ -171,7 +172,7 @@ export default {
         ['What are the coins for?', 'For the looks of your player: hair, boots and goal celebrations. They never help you win.'],
         ['What if I lose a match in the cup?', 'You play it again, and your team helps you a little more each time.'],
         ['How long does it take to lift the cup?', 'About an hour and a half if you get most answers right, and longer with more mistakes. A match takes around 4 minutes, and you can stop between two questions and carry on later.'],
-        ['Can I play with friends?', `Yes, with one friend, each with your own device and your own team. Choose “With a friend” and send the invitation, which is a link or a six-digit code. Whoever has the ball chooses a side, and the other chooses the side to close, without knowing which one it was. Then you both answer at the same time, each with a question for your own age. A right answer takes the ball forward, and the second in a row is a goal, unless the other closes that side and is right too. There are ${HALF} questions in each half, and a draw goes to penalties, ${KICKS} each at most. It takes about 6 minutes, and your career stays saved for later.`],
+        ['Can I play with friends?', `Yes, with one friend, each with your own device and your own team. Choose “With a friend” and send the invitation, which is a link or a six-digit code. Whoever has the ball chooses a side, and the other chooses the side to close, without knowing which one it was. Then you both answer at the same time, each with a question for your own age. A right answer takes the ball forward, and the second in a row is a goal, unless the other closes that side and is right too. There are ${HALF} questions in each half, and a draw goes to penalties, ${KICKS} each at most. It takes about 6 minutes, and your career stays saved for later. And if nobody can play right now, choose “Against the computer”.`],
         ['Are the clubs real?', 'No. The clubs, players and countries are all made up.'],
       ],
     },
@@ -188,7 +189,7 @@ export default {
         ['Which countries are on the map?', `All ${MAPS.af.countries.length} countries of Africa and ${MAPS.eu.countries.length} of Europe, from Iceland to Turkey. You choose one of the two maps and can change between trips, without losing anything. Ages 6 to 9 begin with the best known ones: ${MAPS.eu.levels[0].length} in Europe and ${MAPS.af.levels[0].length} in Africa. The others appear once you know the first ones well. From age 14 they are all there from the start.`],
         ['What is the passport for?', 'For seeing what you already know. Each country has three stamps: where it is, its capital and its flag. What you still mix up comes back on later trips, until you know it. Stamps are never lost.'],
         ['What happens when I deliver a postcard?', 'You get a postcard from that country, with a drawing and a true fact. It stays in your passport.'],
-        ['Can I play with friends?', `Yes, up to ${POSTIES} people, each on their own device. Choose “With friends”, then Europe or Africa, and send the invitation, which is a link or a six-digit code. You all set off from the same country, with the same postcards, and travel at the same time, each on your own way and with questions for your own age. Everyone has ${DAYS} days, so there is no need to hurry. Whoever delivers the most postcards wins and, if it is the same number, whoever gets more answers right. The map shows where everyone is. Your passport stays as it was.`],
+        ['Can I play with friends?', `Yes, up to ${POSTIES} people, each on their own device. Choose “With friends”, then Europe or Africa, and send the invitation, which is a link or a six-digit code. You all set off from the same country, with the same postcards, and travel at the same time, each on your own way and with questions for your own age. Everyone has ${DAYS} days, so there is no need to hurry. Whoever delivers the most postcards wins and, if it is the same number, whoever gets more answers right. The map shows where everyone is. Your passport stays as it was. And if nobody can play right now, choose “Against the computer”.`],
         ['How long does it take?', 'A trip takes about 4 minutes, and you can stop between two questions. To get all the stamps of one map, expect 30 to 60 trips, depending on what you already know.'],
         ['Will there be more maps?', 'Yes. We want to add the rest of the world, one continent at a time.'],
       ],
@@ -228,7 +229,7 @@ export default {
         ['What if I get one wrong?', 'You lose nothing. You see the right answer and go on, on that land or another. Running out of time is the same.'],
         ['What happens when the island is full?', `The boat takes you to a bigger island, and what you collected comes with you. The first one has ${landsOf(1)} lands, the second ${landsOf(2)} and the third ${landsOf(3)}. With all three full you have won the game, but you can go on to others.`],
         ['How long does it take?', 'An island takes about 5 to 10 minutes, and longer if you get some wrong. You can stop between two questions and go on another day.'],
-        ['Can I play with friends?', `Yes, up to ${ISLANDERS} people on the same island, each on their own device. Choose “With friends” and send the invitation, which is a link or a six-digit code. You all answer at the same time, each with questions for your own age, and whatever anyone gets goes to the same pile. You win together if every land has a house before the questions run out: there are ${SHARED[2]} for two people, ${SHARED[3]} for three and ${SHARED[4]} for four. Your own island stays saved for later.`],
+        ['Can I play with friends?', `Yes, up to ${ISLANDERS} people on the same island, each on their own device. Choose “With friends” and send the invitation, which is a link or a six-digit code. You all answer at the same time, each with questions for your own age, and whatever anyone gets goes to the same pile. You win together if every land has a house before the questions run out: there are ${SHARED[2]} for two people, ${SHARED[3]} for three and ${SHARED[4]} for four. Your own island stays saved for later. And if nobody can play right now, choose “With the computer”.`],
       ],
     },
 
@@ -245,7 +246,7 @@ export default {
         ['What is the notebook?', `It is where the animals you have found are kept, sorted into groups. Tap one and you can read two facts about it. There are ${ANIMALS.length} in all. With the notebook full you have won the game, but you can go on following footprints.`],
         ['What changes with age?', 'The clues, the animals and the time. For ages 6 to 9, the clues are about what you can see, such as feathers, legs and stripes. For older players there are molluscs, marsupials and cold-blooded animals, and the less familiar animals turn up from the beginning.'],
         ['How long does it take?', 'A footprint takes about 2 minutes, and filling the notebook about 2 hours, a little at a time. You can stop between two footprints and go on another day.'],
-        ['Can I play with friends?', `Yes, with one friend, each on your own device. Choose “With a friend” and send the invitation, which is a link or a six-digit code. You are on the same team: you follow ${TRAILS} footprints, with the same clues at the same time, and one of you getting a clue right is enough. If you both miss two clues of the same footprint, the animal runs away. The clues get harder as you go, and you each have the time for your own age. Your notebook stays saved for later.`],
+        ['Can I play with friends?', `Yes, with one friend, each on your own device. Choose “With a friend” and send the invitation, which is a link or a six-digit code. You are on the same team: you follow ${TRAILS} footprints, with the same clues at the same time, and one of you getting a clue right is enough. If you both miss two clues of the same footprint, the animal runs away. The clues get harder as you go, and you each have the time for your own age. Your notebook stays saved for later. And if nobody can play right now, choose “With the computer”.`],
       ],
     },
 
@@ -263,7 +264,7 @@ export default {
         ['What is the timeline?', 'It is where the events you put in the right place are kept, sorted by period, from prehistory to the 21st century. Tap one to read more about it. With the timeline complete you have won the game, but you can go on getting trains ready.'],
         ['What changes with age?', 'The events, the time to answer and how far apart the wagons are. For ages 6 to 9, the events are the best known ones and far from each other. For older players, they can be only a few years apart.'],
         ['How long does it take?', 'A train takes about 2 minutes, and completing the timeline about an hour, a little at a time. You can stop whenever you like and go on another day.'],
-        ['Can I play with friends?', `Yes, up to ${RIDERS} people, each on their own device. Choose “With friends” and send the invitation, which is a link or a six-digit code. The train is the same for everyone, and each of you gets wagons for your own age. When it is your turn, you call a wagon and find out where it goes: get it right and you win ${TICKETS} tickets. While you wait, you guess the place of the others’ wagons, and each right guess is worth ${GUESSED}. After ${TRAINS} trains, whoever has the most tickets wins. Your own timeline stays saved for later.`],
+        ['Can I play with friends?', `Yes, up to ${RIDERS} people, each on their own device. Choose “With friends” and send the invitation, which is a link or a six-digit code. The train is the same for everyone, and each of you gets wagons for your own age. When it is your turn, you call a wagon and find out where it goes: get it right and you win ${TICKETS} tickets. While you wait, you guess the place of the others’ wagons, and each right guess is worth ${GUESSED}. After ${TRAINS} trains, whoever has the most tickets wins. Your own timeline stays saved for later. And if nobody can play right now, choose “Against the computer”.`],
       ],
     },
 
@@ -280,7 +281,7 @@ export default {
         ['Does it really help to learn the times tables?', 'That is the idea. The whales hide mostly in the sums you have not got right yet and in the ones you missed, so those are the ones you meet most.'],
         ['What is my times table?', 'It is a table with all the sums for your age. The ones you get right are filled in, and 7\u00a0×\u00a08 also fills in 8\u00a0×\u00a07. With the table complete you have won the game, but you can go on looking for whales.'],
         ['How long does it take?', 'A sea takes about 3 minutes, and completing the times table between half an hour and an hour, a little at a time. You can stop whenever you like and go on another day.'],
-        ['Can I play with friends?', `Yes, with one friend, each on your own device. Choose “With a friend” and send the invitation, which is a link or a six-digit code. Each of you hides four whales in your own sea and looks for the other’s, both at the same time, with sums for your own age. You have ${SUMS} sums each, so there is no need to hurry. Whoever finds more whales wins and, if you find the same, whoever needed fewer sums. Your own times table stays saved for later.`],
+        ['Can I play with friends?', `Yes, with one friend, each on your own device. Choose “With a friend” and send the invitation, which is a link or a six-digit code. Each of you hides four whales in your own sea and looks for the other’s, both at the same time, with sums for your own age. You have ${SUMS} sums each, so there is no need to hurry. Whoever finds more whales wins and, if you find the same, whoever needed fewer sums. Your own times table stays saved for later. And if nobody can play right now, choose “Against the computer”.`],
       ],
     },
 
@@ -417,7 +418,7 @@ export default {
       heading: 'Privacy policy',
       intro: '<b>In short: we do not know who you are.</b> There are no accounts, no ads and no cookies. For the ranking, your device sends a random name and your points. If you play with friends, it also sends your moves, which we delete in less than a day. If you tell us about a mistake, we get what you write. And we count visits and how much is played, without knowing who it was.',
       sections: [
-        ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, your shops from Sum Street, your houses from Isle of Answers, your notebook from Mystery Footprint, your timeline from History Express, your table from Times Table Ahoy, your words from Word Lighthouse, your seat in the last game with friends, how your character looks, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
+        ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, your shops from Sum Street, your houses from Isle of Answers, your notebook from Mystery Footprint, your timeline from History Express, your table from Times Table Ahoy, your words from Word Lighthouse, your seat in the last game with friends, the game with the computer you left halfway, how your character looks, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
         ['What goes to the ranking', 'When you start a game you get a random name, such as CrazyNapkin. From your first right answer on, the ranking keeps that name, your points, when you joined, when you last scored, and a random key that proves the points are yours. Everyone can see the name and the points. The ranking never gets your age group or your answers.'],
         ['Leaving the ranking', 'Open the ranking and choose “Leave the ranking”. Your name, points and key are deleted from it, and you can go on playing without it.'],
         ['When you play with friends', 'In Tactical Knowledge, Postcard Trail, Sum Street, Isle of Answers, Mystery Footprint, History Express and Times Table Ahoy you can play with whoever has the invitation, which only carries a number. So that you all see the same, we keep the random name of each player, the moves (such as throwing the die, buying a shop, going to a land, building a house, arriving in a country, choosing a side of the pitch, getting one right or wrong, leaving and coming back), when each player joined and was last there, how the character of each player looks (the hair, the hat and whatever else you chose), and a random key that proves which seat is yours. In History Express, the moves also say which event is on the wagon you called, and that one is chosen for your age. In Times Table Ahoy, they say in which squares you hid your whales and in which ones you looked. Only the people in that game see the names, the characters and the moves. Your age group and the answer you choose are never sent, nor are the other questions and sums you get, and nobody can write messages. We delete all of it in less than a day.'],

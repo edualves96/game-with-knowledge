@@ -41,7 +41,7 @@ export default {
 
   // With a friend. who: a random name, such as SpeedyPenguin. i: which of the four whales.
   friends: {
-    ...shared('Times Table Ahoy', { pair: true }),
+    ...shared('Times Table Ahoy', { pair: true, robot: 'against' }),
     about: 'With a friend, each of you hides your own whales and looks for the other’s, with sums for your own age. Your times table is kept.',
     how: `Each of you hides four whales and looks for the other’s, both at the same time. You have ${SUMS} sums each, so there is no need to hurry.`,
     needed: 'You need one friend.',

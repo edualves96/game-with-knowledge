@@ -1,7 +1,9 @@
 // What every game played with friends says in the same way, in English. game: its name. pair: whether the game is only for two.
+// robot: 'against' or 'with', in the games that the computer plays too (js/together/home.js).
 
-export default (game, { pair = false } = {}) => ({
-  ask: `On your own or with ${pair ? 'a friend' : 'friends'}?`,
+export default (game, { pair = false, robot = null } = {}) => ({
+  ask: robot ? 'How do you want to play?' : `On your own or with ${pair ? 'a friend' : 'friends'}?`,
+  ...(robot && { robot: { against: 'Against the computer', with: 'With the computer' }[robot], robots: ['CuriousRobot', 'GigglyRobot', 'DreamyRobot', 'ChattyRobot', 'BraveRobot', 'PlayfulRobot'] }),
   alone: 'On my own', together: pair ? 'With a friend' : 'With friends', have: 'I have a code',
   enter: 'Type the code of the invitation', digits: 'It has six digits.', go: 'Join', back: 'Back',
   coming: 'Joining…', again: 'Try again',

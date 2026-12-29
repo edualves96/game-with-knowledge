@@ -4,6 +4,7 @@
 
 import { paw } from './art.js';
 import { STEPS, toTurn } from './engine.js';
+import { think } from './robot.js';
 import { TABLE } from './save.js';
 import { DO, MOST, RULES, TRAILS, begin as deal, clueOf, follow, goneAt, trailOf } from './together.js';
 import { Clock, begin, clockRow, holdTaps, left } from '../clock.js';
@@ -107,7 +108,7 @@ export function createFriends({ W, stage, solo, back }) {
   /* News from the room */
 
   const table = createTable({
-    F, id: 'fp', root: '#footprint', game: 'footprint', rules: RULES, places: MOST, place: TABLE, back,
+    F, id: 'fp', root: '#footprint', game: 'footprint', rules: RULES, places: MOST, place: TABLE, back, robot: { begin: deal, follow, think, band },
     on: {
       draw(what, inside, focus) { screen = what; draw(focus, inside); },
       clear() { [g, last, theirs] = [null, null, {}]; },
@@ -221,6 +222,7 @@ export function createFriends({ W, stage, solo, back }) {
 
   return {
     get on() { return table.on; },
+    get home() { return table.home; },
     open: how => table.open(how),
     pause: () => table.pause(),
     leave: () => table.leave(),

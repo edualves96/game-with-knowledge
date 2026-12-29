@@ -294,7 +294,7 @@ export default {
   wholeNext: left => left ? `Ainda há outro mapa à tua espera: ${{ eu: 'a Europa', af: 'África' }[left]}.` : 'Podes continuar a viajar, para não te esqueceres de nada.',
 
   friends: {
-    ...shared('Rota dos Postais'),
+    ...shared('Rota dos Postais', { robot: 'contra' }),
     about: 'Com amigos, partem todos do mesmo país, com os mesmos postais e perguntas para a idade de cada um. O teu passaporte fica guardado.',
     how: `Viajam todos ao mesmo tempo, com os mesmos postais. Cada um tem ${DAYS} dias, por isso não é preciso ter pressa. Ganha quem entregar mais postais.`,
     needed: 'Falta pelo menos um amigo.',

@@ -198,6 +198,7 @@ export function createIsland({ which, openMenu, invited = () => null }) {
     leave() { playing = false; clock.stop(); door.pause(); },
     // The game with friends, while it is on the screen.
     get together() { return door.on; },
+    get home() { return door.home; },
     leaveFriends: () => door.leave(),
     ask: () => door.ask(),
 

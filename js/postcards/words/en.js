@@ -279,7 +279,7 @@ export default {
   wholeNext: left => left ? `There is another map waiting for you: ${{ eu: 'Europe', af: 'Africa' }[left]}.` : 'You can keep travelling, so that you do not forget any of it.',
 
   friends: {
-    ...shared('Postcard Trail'),
+    ...shared('Postcard Trail', { robot: 'against' }),
     about: 'With friends, you all set off from the same country, with the same postcards and questions for your own age. Your passport is kept.',
     how: `Everyone travels at the same time, with the same postcards. You each have ${DAYS} days, so there is no need to hurry. Whoever delivers the most postcards wins.`,
     needed: 'You need at least one friend.',

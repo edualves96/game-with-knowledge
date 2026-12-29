@@ -241,6 +241,7 @@ export function createFootball({ which, openMenu, invited = () => null }) {
     alone: () => fresh ? actions.look() : go(),
     together: () => door.actions.together(),
     code: () => door.actions.code(),
+    robot: () => door.actions.robot(),
     look: () => { fresh = false; screen = 'look'; note = ''; draw('#fb-title'); gather(2.4); },
     skin: i => { state.look.skin = +i; changed(`[data-fb="skin:${i}"]`); },
     wear: (kind, id) => {
@@ -287,6 +288,7 @@ export function createFootball({ which, openMenu, invited = () => null }) {
     leave() { playing = false; clock.stop(); door?.pause(); pitch?.stop(); },
     // The match with a friend, while it is on the screen.
     get together() { return !!door?.on; },
+    get home() { return !!door?.home; },
     leaveFriends: () => door.leave(),
     ask: () => door.ask(),
 

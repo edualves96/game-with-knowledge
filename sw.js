@@ -3,7 +3,7 @@
 // While you work on the game at http://localhost, this steps aside, so every reload shows your changes.
 
 /* Written by "npm run release". Do not edit by hand. */
-const RELEASE = 'b9a45b0ca4bd5af5';
+const RELEASE = '223715d0f8c8bde2';
 const FILES = {
   './': '24fe595fc225399a',
   'city-building-game/': 'fe2bd1aaab95a873',
@@ -73,7 +73,7 @@ const FILES = {
   'js/express/art.js': '4b5a1fd0212755b2',
   'js/express/engine.js': 'cb307c2a87595e57',
   'js/express/events.js': '7e7ff782aaf20d46',
-  'js/express/friends.js': 'cb2c3ef7eb6a2b29',
+  'js/express/friends.js': '35684be7a8b6fc13',
   'js/express/game.js': '02bc7318238d07fc',
   'js/express/save.js': '99b97e3002dc0500',
   'js/express/stage.js': '4bdbfcd13f797e86',
@@ -83,7 +83,7 @@ const FILES = {
   'js/football/art.js': '8441b5145b4a4152',
   'js/football/config.js': '3245331714796f6f',
   'js/football/engine.js': '746b50cdb28e644f',
-  'js/football/friends.js': '36847c242c2a959f',
+  'js/football/friends.js': 'ee6f0f3487d36d4a',
   'js/football/game.js': '3b3d0f3b04171555',
   'js/football/pitch.js': '4019db098b211cd6',
   'js/football/save.js': 'c764b442098f6010',
@@ -128,7 +128,7 @@ const FILES = {
   'js/postcards/engine.js': '2089372f8929c741',
   'js/postcards/facts.js': '13e8faafdff7ba59',
   'js/postcards/flags.js': 'a0845f32d88f8fcc',
-  'js/postcards/friends.js': 'f4ce1f5d1b733849',
+  'js/postcards/friends.js': 'e274530cecac97cf',
   'js/postcards/game.js': '28b03a0f29ea3335',
   'js/postcards/map.js': 'e82e2b413f1c31bd',
   'js/postcards/parts.js': '7d63900e104bb8e0',
@@ -152,7 +152,7 @@ const FILES = {
   'js/shell.js': 'ed28a5772258f085',
   'js/street/art.js': '5d7ee3b48d85ac22',
   'js/street/engine.js': '9cb615dfbd90dfc5',
-  'js/street/friends.js': '343d3e2e88a73cf3',
+  'js/street/friends.js': '598dc21084c03494',
   'js/street/game.js': '59fa207e23af2e3f',
   'js/street/save.js': '510f8114defd9e65',
   'js/street/sheet.js': 'b7a5219b14130587',
@@ -167,14 +167,14 @@ const FILES = {
   'js/together/luck.js': '32d6aca9e72e44d7',
   'js/together/room.js': 'b57d937f5b2a5e8c',
   'js/together/save.js': '79c0e6b00b579a82',
-  'js/together/table.js': '5592fde36cc1dcff',
+  'js/together/table.js': '66dec2edc7067333',
   'js/together/words/en.js': 'd83ab725f89aa68d',
   'js/together/words/pt.js': '18d6760e6c3a86d4',
   'js/ui.js': '9a057121345a824f',
   'js/visit.js': '372d8f827a10cef2',
   'js/whales/art.js': '33181d80abf2ddb2',
   'js/whales/engine.js': '3c1ed5b8ec04e153',
-  'js/whales/friends.js': '13c9344d1d1b4a93',
+  'js/whales/friends.js': '890d5802906230c7',
   'js/whales/game.js': 'fb6310ae86f8d57f',
   'js/whales/save.js': '2be4cad384b064dc',
   'js/whales/stage.js': '70ac786529b3456d',

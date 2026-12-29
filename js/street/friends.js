@@ -82,7 +82,7 @@ export function createFriends({ W, stage, band, back }) {
     end() {
       const list = ranking(now), best = list.filter(p => p.first), missed = room.notes.missed ?? [];
       const tied = ({ seat, shops }) => list.some(p => p.seat !== seat && p.shops === shops); // then the coins decide
-      return `<h2 class="title" id="st-title" tabindex="-1">${best.length > 1 ? F.draw : best[0].seat === me ? F.youWon : F.won(name(best[0].seat))}</h2>
+      return `<h2 class="title" id="st-title" tabindex="-1">${best.length > 1 ? F.draw : best[0].seat === me ? F.youWon : F.won(best[0].seat === g.ana ? null : table.split(best[0].seat))}</h2>
         <ol class="seats">${list.map(p => { const { seat, shops, coins } = p; return `<li>${table.chip(seat)}<b>${seat === g.ana ? 'Ana' : name(seat)}</b><span class="soft">${seat === me ? `${F.you} · ` : ''}${tied(p) ? F.shopsAnd(shops, coins) : F.shops(shops)}</span></li>`; }).join('')}</ol>
         <p>${F.both(now.right, now.sums)}</p>
         ${missed.length ? `<h3>${F.practise}</h3><ul class="practise">${missed.map(sum => `<li>${steps(sum, format).map(line => `<span>${line}</span>`).join('')}</li>`).join('')}</ul>` : ''}

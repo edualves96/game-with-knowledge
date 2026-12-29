@@ -67,7 +67,7 @@ export function createFriends({ W, atlas, solo, known, back }) {
 
     end() {
       const list = ranking(g), best = list.filter(p => p.first), total = list.reduce((sum, p) => sum + p.cards, 0), been = new Set(Object.values(g.path).flat()).size;
-      return `<h2 class="title" id="pc-title" tabindex="-1">${best.length > 1 ? F.draw : best[0].seat === me ? F.youWon : F.whoWon(table.name(best[0].seat))}</h2>
+      return `<h2 class="title" id="pc-title" tabindex="-1">${best.length > 1 ? F.draw : best[0].seat === me ? F.youWon : F.whoWon(table.split(best[0].seat))}</h2>
         <ol class="seats">${list.map(({ seat, cards, right }) => `<li>${table.chip(seat)}<b>${table.name(seat)}</b><span class="soft">${seat === me ? `${F.you} · ` : ''}${F.did(cards, right)}</span></li>`).join('')}</ol>
         <p>${best.length < 2 && list[0].cards === list[1].cards ? `${F.closer} ` : ''}${F.both(total, been)}</p>
         ${lessons(room.notes.missed ?? [], F.learn)}${table.foot()}`;

@@ -52,7 +52,7 @@ export function createFriends({ W, stage, solo, back }) {
 
     end() {
       const list = ranking(g), best = list.filter(p => p.first), missed = room.notes.missed ?? [], add = what => list.reduce((sum, p) => sum + p[what], 0);
-      return `<h2 class="title" id="wh-title" tabindex="-1">${best.length > 1 ? F.draw : best[0].seat === me ? F.youWon : F.whoWon(table.name(best[0].seat))}</h2>
+      return `<h2 class="title" id="wh-title" tabindex="-1">${best.length > 1 ? F.draw : best[0].seat === me ? F.youWon : F.whoWon(table.split(best[0].seat))}</h2>
         <ol class="seats">${list.map(({ seat, whales: n, sums }) => `<li>${table.chip(seat)}<b>${table.name(seat)}</b><span class="soft">${seat === me ? `${F.you} · ` : ''}${F.did(n, sums)}</span></li>`).join('')}</ol>
         <p>${best.length < 2 && list[0].whales === list[1].whales ? `${F.fewer} ` : ''}${F.both(add('right'), add('sums'))}</p>
         ${missed.length ? `<h3>${F.practise}</h3><ul class="practise">${missed.map(([a, b]) => `<li>${way(a, b) ?? `${a} × ${b} = ${a * b}`}</li>`).join('')}</ul>` : ''}

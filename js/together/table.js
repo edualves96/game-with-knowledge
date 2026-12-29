@@ -208,6 +208,8 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
     get me() { return me; },
     chip, title, aloud, brief, warn, wants,
     name: seat => esc(names[seat] ?? ''),
+    // For a large title: a long name may go on to the next line between its two words.
+    split: seat => esc(names[seat] ?? '').replace(/(?!^)\p{Lu}/u, '<wbr>$&'),
     // For how long this player has not touched anything, in milliseconds.
     get idle() { return Date.now() - touched; },
     touch() { touched = Date.now(); },

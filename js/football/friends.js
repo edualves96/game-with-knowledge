@@ -75,7 +75,7 @@ export function createFriends({ F, pitch, solo, offer, chosen, back }) {
 
     end() {
       const list = ranking(g), best = list.filter(p => p.first), right = list.reduce((sum, p) => sum + p.right, 0), missed = (room.notes.missed ?? []).filter(exists);
-      return `<h2 class="title" id="fb-title" tabindex="-1">${best.length > 1 ? F.draw : best[0].seat === me ? F.youWon : F.whoWon(name())}</h2>
+      return `<h2 class="title" id="fb-title" tabindex="-1">${best.length > 1 ? F.draw : best[0].seat === me ? F.youWon : F.whoWon(table.split(best[0].seat))}</h2>
         ${g.penalties ? `<p>${F.shootout(list[0].scored, list[1].scored)}</p>` : ''}
         <ol class="seats">${list.map(p => `<li>${table.chip(p.seat)}<b>${table.name(p.seat)}</b><span class="soft">${p.seat === me ? `${F.you} · ` : ''}${F.did(p.goals, p.right)}</span></li>`).join('')}</ol>
         <p>${F.both(right, 2 * g.moment)}</p>

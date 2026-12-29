@@ -32,7 +32,7 @@ export default {
     title: 'Escolhe um jogo',
     play: 'Jogar', how: 'Como se joga',
     town: {
-      name: 'Age of Quests', about: 'Constrói uma vila, da Idade das Trevas à Idade Imperial. Cada edifício começa com uma pergunta.',
+      name: words.title, about: 'Constrói uma vila, da Idade das Trevas à Idade Imperial. Cada edifício começa com uma pergunta.',
       facts: 'Cerca de 2 h 40 min, de uma vez ou aos poucos.',
       picture: 'Uma vila ao pôr do sol, com um castelo, uma biblioteca, um moinho e um porto.',
     },
@@ -106,10 +106,10 @@ export default {
         ['Como são as perguntas?', 'Vão das muito fáceis às mesmo difíceis. Vê aqui [100 delas, com as respostas|questions].'],
         ['Posso mudar a dificuldade das perguntas?', 'Sim, no menu de cada jogo, ao escolher outra idade. Nesse caso, esse jogo começa do princípio.'],
         ['Quanto tempo tenho para responder?', `Depende da idade que escolheste: ${times}. Se precisares de mais tempo para ler, o menu de cada jogo dá-te o dobro. Se o tempo acabar, conta como uma resposta errada. O tempo continua a contar se fechares o jogo a meio de uma pergunta, por isso para entre duas.`],
-        ['Posso escolher os temas das perguntas?', `Sim, no menu do Age of Quests, do ${words.football.title} e da ${words.island.title}: só história, por exemplo, ou história e ciência. Vale para os três e podes mudar quando quiseres. A ${words.postcards.title} é sempre sobre geografia, a ${words.street.title} é só de contas a ${words.footprint.title} é só de animais e o ${words.express.title} é só de história. Para um trabalho de casa, há [ligações que já abrem com um tema|teachers].`],
-        ['As perguntas são as mesmas em todos os jogos?', `O Age of Quests, o ${words.football.title} e a ${words.island.title} usam as mesmas, mas cada um dá-te primeiro as que ainda não viste nos outros. As da ${words.postcards.title} são outras: vêm do mapa. As contas da ${words.street.title} são feitas na altura, a ${words.footprint.title} tem pistas em vez de perguntas, e o ${words.express.title} tem vagões para pôr por ordem.`],
+        ['Posso escolher os temas das perguntas?', `Sim, no menu da ${words.title}, do ${words.football.title} e da ${words.island.title}: só história, por exemplo, ou história e ciência. Vale para os três e podes mudar quando quiseres. A ${words.postcards.title} é sempre sobre geografia, a ${words.street.title} é só de contas, a ${words.footprint.title} é só de animais e o ${words.express.title} é só de história. Para um trabalho de casa, há [ligações que já abrem com um tema|teachers].`],
+        ['As perguntas são as mesmas em todos os jogos?', `A ${words.title}, o ${words.football.title} e a ${words.island.title} usam as mesmas, mas cada um dá-te primeiro as que ainda não viste nos outros. As da ${words.postcards.title} são outras: vêm do mapa. As contas da ${words.street.title} são feitas na altura, a ${words.footprint.title} tem pistas em vez de perguntas, e o ${words.express.title} tem vagões para pôr por ordem.`],
         ['Posso jogar com amigos?', `Na [${words.street.title}|street], sim: podem ser até ${MOST}, cada um no seu dispositivo. Os outros jogos são para uma pessoa.`],
-        ['Posso jogar noutro dispositivo?', 'A tua vila, sim. No menu do Age of Quests, «Ver o meu código» transforma-a num código. No outro dispositivo, escolhe «Tenho um código» e cola-o. O teu nome, os teus pontos e, para já, os outros jogos ficam no dispositivo onde começaste.'],
+        ['Posso jogar noutro dispositivo?', `A tua vila, sim. No menu da ${words.title}, «Ver o meu código» transforma-a num código. No outro dispositivo, escolhe «Tenho um código» e cola-o. O teu nome, os teus pontos e, para já, os outros jogos ficam no dispositivo onde começaste.`],
         ['Para que servem os pontos?', `Para a classificação, que é a mesma em todos os jogos. Cada resposta certa vale ${POINTS} pontos, seja qual for a tua idade. Não compram nada e ninguém os pode comprar.`],
         ['Posso escolher o meu nome?', 'Não. Os jogos escolhem-no à sorte, para ninguém escrever o nome verdadeiro nem palavras feias. Nunca muda, a não ser que apagues os dados do navegador. Se já houver alguém com o mesmo, o teu leva um número.'],
         ['O que já fiz nos jogos pode desaparecer?', 'Pode, se apagares os dados do navegador ou jogares numa janela privada, porque só está guardado neste navegador. Alguns navegadores também apagam os dados de sites que não abres há algum tempo. Para não perderes a vila, guarda uma cópia do código dela.'],
@@ -120,10 +120,10 @@ export default {
     },
 
     town: {
-      slug: 'jogo-de-construir-cidades/', label: 'Age of Quests',
-      title: 'Age of Quests: jogo de construir cidades online grátis',
+      slug: 'jogo-de-construir-cidades/', label: words.title,
+      title: 'Era das Missões: jogo de construir cidades online grátis',
       description: 'Um jogo de construir cidades em que cada passo é uma missão: uma pergunta de cultura geral. Grátis, online, sem anúncios, a partir dos 6 anos.',
-      heading: 'Age of Quests: um jogo de construir cidades com missões',
+      heading: 'Era das Missões: um jogo de construir cidades com missões',
       intro: 'Começas com uma casa e um campo vazio. Cada resposta certa dá início a uma obra, melhora um edifício ou leva a tua vila à Idade seguinte.',
       sections: [
         ['Como se joga?', 'Toca num terreno, escolhe Construir e responde a uma pergunta. Se acertares, a obra começa. Os edifícios produzem recursos, e com eles constróis mais, melhoras o que já tens e avanças de Idade.'],
@@ -311,7 +311,7 @@ export default {
       intro: 'Das fáceis às difíceis, para um quiz em casa, na escola ou no carro. Toca numa pergunta para veres a resposta.',
       groups: ['Perguntas fáceis para crianças, dos 6 aos 9 anos', 'Perguntas para crianças, dos 10 aos 13 anos', 'Perguntas para jovens, dos 14 aos 17 anos', 'Perguntas difíceis para adultos'],
       jump: 'Escolhe um nível', subject: 'Cultura geral',
-      more: questions => ['Queres mais perguntas?', `Estas 100 vêm do Age of Quests, do ${words.football.title} e da ${words.island.title}, três jogos grátis com mais de ${questions}, e ainda desafios com números. Lá escolhes entre quatro respostas, e cada resposta certa constrói uma vila, faz avançar a bola ou enche uma ilha. Vê [os jogos|learn].`],
+      more: questions => ['Queres mais perguntas?', `Estas 100 vêm da ${words.title}, do ${words.football.title} e da ${words.island.title}, três jogos grátis com mais de ${questions}, e ainda desafios com números. Lá escolhes entre quatro respostas, e cada resposta certa constrói uma vila, faz avançar a bola ou enche uma ilha. Vê [os jogos|learn].`],
       play: 'Jogar com estas perguntas',
     },
 

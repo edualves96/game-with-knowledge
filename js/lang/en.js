@@ -34,7 +34,7 @@ export default {
   bands: { b1: '6 to 9', b2: '10 to 13', b3: '14 to 17', b4: '18 and up' },
   categories: { geo: 'Geography', hist: 'History', sci: 'Science', art: 'Art and music', sport: 'Sports', nature: 'Nature', num: 'Numbers' },
 
-  menu: 'Menu', close: 'Close', stock: 'Resources', town: 'Your town',
+  menu: 'Menu', close: 'Close', stock: 'Resources', town: 'Your town', title: 'Age of Quests',
   plot: {
     locked: id => `${name(id)}, not open yet`,
     working: id => `${name(id)}, being built`,

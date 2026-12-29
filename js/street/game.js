@@ -46,7 +46,7 @@ export function createStreet({ openMenu, invited = () => null }) {
   const throwButton = () => `<button class="btn" data-st="roll">${W.roll}</button>`;
 
   const panels = {
-    ask: () => `<h2 id="st-title" tabindex="-1">${W.friends.ask}</h2>${notice ? `<p class="notice" role="alert">${W.friends.problems[notice]}</p>` : ''}<p>${W.friends.about}</p>
+    ask: () => `<h2 id="st-title" tabindex="-1">${W.friends.ask}</h2>${notice ? `<p class="heed" role="alert">${W.friends.problems[notice]}</p>` : ''}<p>${W.friends.about}</p>
       <button class="btn" data-st="alone">${W.friends.alone}</button><button class="btn quiet" data-st="together">${W.friends.together}</button>
       <button class="link" data-st="code">${W.friends.have}</button>`,
 

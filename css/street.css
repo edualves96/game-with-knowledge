@@ -30,13 +30,13 @@
 .practise span { white-space: nowrap; }
 
 /* With friends */
-.notice { background: #fff1cf; border-radius: 10px; padding: 10px 14px; font-weight: 700; }
+.heed { margin-top: 12px; background: #fff1cf; border-radius: 10px; padding: 10px 14px; font-weight: 700; }
 .link { justify-self: center; background: none; border: 0; padding: 12px; min-height: 44px; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .small { font-size: .95rem; }
 .body-form { display: grid; gap: 12px; }
 #street .digits { width: 100%; text-align: center; font-size: 1.7rem; font-weight: 800; letter-spacing: .14em; }
-.invite { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
-.invite .number { margin: 0; display: grid; place-content: center; background: var(--well); border-radius: 12px; font-size: 1.7rem; font-weight: 800; letter-spacing: .04em; font-variant-numeric: tabular-nums; user-select: all; white-space: nowrap; }
+.joining { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+.joining .number { margin: 0; display: grid; place-content: center; background: var(--well); border-radius: 12px; font-size: 1.7rem; font-weight: 800; letter-spacing: .04em; font-variant-numeric: tabular-nums; user-select: all; white-space: nowrap; }
 .seats { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
 .seats li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 11px; min-height: 42px; padding: 6px 14px; background: var(--well); border-radius: 10px; }
 .seats b { max-width: calc(100% - 30px); overflow-wrap: anywhere; }

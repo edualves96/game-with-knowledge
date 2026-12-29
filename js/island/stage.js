@@ -40,7 +40,7 @@ export class Stage {
     this.svg.setAttribute('viewBox', `0 0 ${all.width} ${all.height}`);
     const inside = island(state, map, { ...view, fresh: fresh ? view.fresh : null, path: fresh ? view.path : -1 });
     const [hx, hy] = lands[state.at];
-    this.isle.innerHTML = `${inside}<g class="me" style="transform:translate(${hx - 22}px,${hy + 20}px)"><g>${person(0)}</g></g>${got && fresh ? this.floating(got, lands[got.at]) : ''}`;
+    this.isle.innerHTML = `${inside}<g class="islander" style="transform:translate(${hx - 22}px,${hy + 20}px)"><g>${person(0)}</g></g>${got && fresh ? this.floating(got, lands[got.at]) : ''}`;
     this.isle.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${scale.toFixed(3)})`;
     this.buttons(view.taps && near === null, lands, [x, y, scale]);
   }
@@ -71,7 +71,7 @@ export class Stage {
       const here = line.shift();
       for (const i of state.paths) if (ways[i].includes(here)) { const next = ways[i].find(n => n !== here); if (!(next in before)) { before[next] = here; line.push(next); } }
     }
-    const me = this.isle.querySelector('.me');
+    const me = this.isle.querySelector('.islander');
     if (calm() || from === to || !(to in before) || !me) return;
     const way = [to];
     while (way[0] !== from) way.unshift(before[way[0]]);

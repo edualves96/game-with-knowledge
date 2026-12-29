@@ -37,7 +37,7 @@ export default {
   bands: { b1: '6 a 9', b2: '10 a 13', b3: '14 a 17', b4: '18 ou mais' },
   categories: { geo: 'Geografia', hist: 'História', sci: 'Ciência', art: 'Arte e música', sport: 'Desporto', nature: 'Natureza', num: 'Números' },
 
-  menu: 'Menu', close: 'Fechar', stock: 'Recursos', town: 'A tua vila',
+  menu: 'Menu', close: 'Fechar', stock: 'Recursos', town: 'A tua vila', title: 'Era das Missões',
   plot: {
     locked: id => `${name(id)}, ainda indisponível`,
     working: id => `${name(id)}, em construção`,

@@ -216,7 +216,7 @@ dialog[open] { animation: lift .22s cubic-bezier(.2, .8, .3, 1); }
 .wave { animation: wave 6s ease-in-out infinite; }
 .cloud { animation: drift 100s ease-in-out infinite alternate; }
 .pop { animation: pop 2.2s ease-out forwards; }
-.land { animation: land .7s cubic-bezier(.3, 1.6, .5, 1); }
+#town .land { animation: land .7s cubic-bezier(.3, 1.6, .5, 1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.4s; }
 .quick::view-transition-old(root), .quick::view-transition-new(root) { animation-duration: .3s; }
 @keyframes spin { to { transform: rotate(360deg); } }

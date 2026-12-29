@@ -4,7 +4,7 @@ Calm games where knowledge is the only currency. Nothing to buy, no accounts, no
 
 There are seven games, all played by answering questions:
 
-- **Age of Quests**: build a town through four Ages, train soldiers, and send them hunting or raiding.
+- **Age of Quests** (Era das Missões in Portuguese): build a town through four Ages, train soldiers, and send them hunting or raiding.
 - **Tactical Knowledge** (Conhecimento Tático): take a football player from a village team to the Planet Cup.
 - **Postcard Trail** (Rota dos Postais): deliver postcards across Europe, learning where each country is, its capital and its flag.
 - **Sum Street** (Rua das Contas): throw a die, walk round a street and buy its shops, doing the sums of every purchase and every customer. Alone, or with up to three friends.

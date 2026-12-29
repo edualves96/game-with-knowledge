@@ -487,7 +487,7 @@ function start(town) {
 function play() {
   earned = {};
   const away = E.settle(state, Date.now());
-  enter('town', 'Age of Quests', () => {
+  enter('town', T.title, () => {
     $('#goal').before($('#town'));
     drawAll();
     $('#age').focus({ focusVisible: false });
@@ -500,7 +500,7 @@ function showMenu(confirming = null) {
   view = { mode: 'menu' };
   const total = state.right + state.wrong;
   const sure = (text, button) => `<p>${text}</p><div class="row"><button class="btn quiet" data-do="menu">${T.keepTown}</button><button class="btn danger" ${button}>${T.startOver}</button></div>`;
-  show(`<div class="top plain"><h2 id="sheet-title">Age of Quests</h2>${closeButton()}</div>
+  show(`<div class="top plain"><h2 id="sheet-title">${T.title}</h2>${closeButton()}</div>
     <p>${T.how(RULES.buildMinutes)}</p>
     ${total ? `<p>${T.answered(state.right, total)}</p>` : ''}
     ${yourPoints()}

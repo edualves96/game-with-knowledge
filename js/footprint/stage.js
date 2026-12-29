@@ -29,7 +29,7 @@ export class Stage {
       this.table.innerHTML = view.cards.map(id => this.card(id)).join('');
     } else {
       this.table.className = `table alone ${view.ran ? 'ran' : ''}`;
-      this.table.innerHTML = `<span class="portrait" aria-hidden="true">${view.alone ? animal(view.alone) : `<b>?</b>`}</span>${[1, 2, 3, 4].map(i => `<span class="print n${i}" aria-hidden="true">${paw}</span>`).join('')}`;
+      this.table.innerHTML = `<span class="figure" aria-hidden="true">${view.alone ? animal(view.alone) : `<b>?</b>`}</span>${[1, 2, 3, 4].map(i => `<span class="print n${i}" aria-hidden="true">${paw}</span>`).join('')}`;
     }
     this.place();
     this.choose(view.chosen ?? []);

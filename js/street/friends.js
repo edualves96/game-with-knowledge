@@ -61,7 +61,7 @@ export function createFriends({ W, stage, band, back }) {
 
     code: problem => `<form class="body-form">${title(F.enter)}<p id="st-digits">${F.digits}</p>
       <input class="code digits" id="st-code" inputmode="numeric" autocomplete="off" maxlength="9" aria-labelledby="st-title" aria-describedby="st-digits">
-      ${problem ? `<p class="notice" role="alert">${F.problems[problem]}</p>` : ''}
+      ${problem ? `<p class="heed" role="alert">${F.problems[problem]}</p>` : ''}
       <button class="btn">${F.go}</button><button type="button" class="btn quiet" data-st="back">${F.back}</button></form>`,
 
     failed: problem => `${aloud(F.problems[problem], 'alert')}<button class="btn" data-st="retry">${F.again}</button><button class="btn quiet" data-st="back">${F.back}</button>`,
@@ -69,7 +69,7 @@ export function createFriends({ W, stage, band, back }) {
     waiting() {
       const { seats, seat: mine, first } = room.view, free = MOST - seats.length;
       return `${title(F.invite(free))}
-        ${free ? `<div class="invite"><p class="number"><span class="unseen">${F.code}: </span>${code()}</p><button class="btn quiet" data-st="send">${F.send}</button></div>` : ''}
+        ${free ? `<div class="joining"><p class="number"><span class="unseen">${F.code}: </span>${code()}</p><button class="btn quiet" data-st="send">${F.send}</button></div>` : ''}
         <ul class="seats">${Array.from({ length: MOST }, (_, i) => {
     const there = seats.find(s => s.seat === i);
     return there ? `<li>${chip(i)}<b>${esc(there.name)}</b><span class="soft">${i === mine ? F.you : F.in}</span></li>` : `<li class="empty"><i aria-hidden="true"></i><span>${F.free}</span></li>`;
@@ -166,7 +166,7 @@ export function createFriends({ W, stage, band, back }) {
   // No connection: said once at the top of the panel, until it is back.
   function warn() {
     const there = panel.querySelector('.trouble');
-    if (trouble && !there) panel.firstElementChild?.insertAdjacentHTML('afterbegin', `<p class="notice trouble" role="status">${F.trouble}</p>`);
+    if (trouble && !there) panel.firstElementChild?.insertAdjacentHTML('afterbegin', `<p class="heed trouble" role="status">${F.trouble}</p>`);
     if (!trouble) there?.remove();
   }
 

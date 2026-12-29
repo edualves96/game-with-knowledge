@@ -32,7 +32,7 @@ export default {
     title: 'Choose a game',
     play: 'Play', how: 'How to play',
     town: {
-      name: 'Age of Quests', about: 'Build a town from the Dark Age to the Imperial Age. Every building starts with a question.',
+      name: words.title, about: 'Build a town from the Dark Age to the Imperial Age. Every building starts with a question.',
       facts: 'About 2 h 40 min, in one go or a little at a time.',
       picture: 'A town at sunset, with a castle, a library, a windmill and a harbour.',
     },
@@ -120,7 +120,7 @@ export default {
     },
 
     town: {
-      slug: 'city-building-game/', label: 'Age of Quests',
+      slug: 'city-building-game/', label: words.title,
       title: 'Age of Quests: a Free Online City-Building Quest Game',
       description: 'Build a city from the Dark Age to the Imperial Age. Every step is a quest: a general knowledge question. Free to play online, no ads, ages 6 and up.',
       heading: 'Age of Quests: a quest game where you build a city',

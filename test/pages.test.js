@@ -144,3 +144,15 @@ test('the texts of both languages have the same shape', () => {
   assert.deepEqual(shape(a), shape(b));
   assert.equal(a.calm.facts('1').length, b.calm.facts('1').length);
 });
+
+test('no game changes the look of another: their style sheets are all on at the same time', () => {
+  const shared = ['answer', 'btn', 'foot', 'item', 'need', 'play-panel', 'side', 'still']; // meant for more than one, or with nothing to clash
+  const sheets = {};
+  for (const file of new Set([...files['index.html'].matchAll(/href="(css\/[\w-]+\.css)"/g)].map(m => m[1]))) {
+    const css = read(file).replace(/\/\*[^]*?\*\//g, '');
+    for (const [, name] of css.matchAll(/(?:^|[{},])\s*\.([a-zA-Z][\w-]*)(?=[^{}]*\{)/g)) (sheets[name] ??= new Set()).add(file);
+    for (const [, name] of css.matchAll(/@keyframes\s+([\w-]+)/g)) (sheets[`(moving) ${name}`] ??= []).push(file);
+  }
+  assert.ok(Object.keys(sheets).length > 100);
+  assert.deepEqual(Object.entries(sheets).filter(([name, where]) => (where.size ?? where.length) > 1 && !shared.includes(name)).map(([name, where]) => `.${name}: ${[...where].join(', ')}`), []);
+});

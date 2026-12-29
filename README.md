@@ -147,4 +147,4 @@ Each visit adds one to a few totals of the day (`js/visit.js`), after the first 
 
 What happens in the games is added up on the device and sent when the page goes out of sight, as totals too.
 
-In the menu of each game, people can tell us about a mistake (`js/report.js`). The report shows up on the statistics page, with the last question they saw if they agreed to send it. It is deleted when you mark it as solved, or after 180 days.
+In the menu of each game, people can tell us about a mistake (`js/report.js`), and the page about us has a box for ideas (`js/ideas.js`). Both show up on the statistics page, a mistake with the last question they saw if they agreed to send it. They are deleted when you mark them as solved, or after 180 days.

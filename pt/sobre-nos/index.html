@@ -25,6 +25,7 @@
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../../css/site.css">
 <script type="module" src="../../js/visit.js" fetchpriority="low"></script>
+<script type="module" src="../../js/ideas.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"AboutPage","name":"Sobre nós","url":"https://gameofknowledge.pt/pt/sobre-nos/","description":"Quem faz o Joga com o Conhecimento e porquê: jogos educativos pequenos e calmos, sem nada para comprar, sem anúncios e com o código todo à vista.","inLanguage":"pt-PT","publisher":{"@type":"Organization","name":"Joga com o Conhecimento","url":"https://gameofknowledge.pt/pt/","logo":"https://gameofknowledge.pt/icons/icon-512.png","sameAs":["https://github.com/edualves96/game-with-knowledge"]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Joga com o Conhecimento","item":"https://gameofknowledge.pt/pt/"},{"@type":"ListItem","position":2,"name":"Sobre nós","item":"https://gameofknowledge.pt/pt/sobre-nos/"}]}]}</script>
 </head>
 <body>
@@ -38,7 +39,11 @@
   <div class="beach"><div class="wide text">
     <section><h2>Só para divertir</h2><p>Não há nada para comprar, não há anúncios e ninguém ganha por pagar. Paras quando quiseres, e os jogos esperam por ti.</p></section>
     <section><h2>Também podes fazer coisas destas</h2><p>Queremos mostrar aos mais novos que é possível fazer jogos como estes. O código está todo à vista <a href="https://github.com/edualves96/game-with-knowledge">no GitHub</a>.</p></section>
-    <section><h2>Fala connosco</h2><p>Encontraste um erro? Abre o menu desse jogo e escolhe «Avisar de um erro». Tens uma ideia? Escreve-nos <a href="https://github.com/edualves96/game-with-knowledge/issues">no GitHub</a>. Essa página é pública e precisa de conta, por isso não deixes lá dados pessoais. Se fores criança, pede ajuda a um adulto.</p></section>
+    <section id="ideas"><h2>Fala connosco</h2><p>Encontraste um erro? Abre o menu desse jogo e escolhe «Avisar de um erro», para sabermos onde é. Tens uma ideia? Escreve-a aqui, sem criar conta.</p>
+      <form class="ideas" hidden novalidate data-sending="A enviar…" data-missing="Falta escreveres a tua ideia." data-failed="A ideia não chegou cá. O que escreveste continua aqui: confirma que tens internet e tenta daqui a pouco." data-thanks="Obrigado! A tua ideia já chegou.">
+        <label for="idea">A tua ideia</label><textarea id="idea" name="words" rows="4" aria-describedby="idea-care"></textarea><p id="idea-care">Não escrevas o teu nome, a tua escola nem contactos. Lemos tudo, mas não conseguimos responder.</p>
+        <button class="btn" name="send">Enviar</button><p class="told" role="status"></p>
+      </form></section>
     <section><h2>Independente</h2><p>Este projeto não tem ligação à série Age of Empires nem à Microsoft. Os clubes, os jogadores e os países do Conhecimento Tático são inventados.</p></section>
     <section><h2>O mapa</h2><p>O mapa da Rota dos Postais foi feito a partir do Natural Earth, que qualquer pessoa pode usar, com as fronteiras que Portugal reconhece.</p></section>
   </div></div>

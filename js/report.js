@@ -1,13 +1,11 @@
 // Telling us about a problem, from the menu of each game: where it is, a few words, and the last question if the player agrees.
-// It goes to the database (database/statistics-and-reports.sql), and only whoever has the code of the statistics page reads it.
 
 import { lastQuestion } from './clock.js';
-import { call } from './database.js';
 import { T } from './i18n.js';
+import { LONGEST, SHORTEST, clean, tell } from './tell.js';
 import { esc } from './ui.js';
 
 const KINDS = ['question', 'look', 'broken', 'other'];
-const LONGEST = 400, SHORTEST = 3; // letters, as in the database
 
 let draft = { kind: null, words: '', attach: true }; // stays until it is sent, even if the panel is closed by accident
 
@@ -36,21 +34,8 @@ export function keep(box) {
 }
 export const missing = () => !draft.kind ? 'where' : clean(draft.words).length < SHORTEST ? 'what' : '';
 
-// Whatever looks like an email or a phone number stays on the device. Years, such as 1939-1945, are not phone numbers.
-export const clean = text => text.replace(/\s+/g, ' ').trim()
-  .replace(/\S+@\S+/g, '…')
-  .replace(/\+?\d[\d ().-]{7,}\d/g, found => found.replace(/\D/g, '').length < 9 ? found : '…');
-
-const first = (list, agent) => list.find(([, sign]) => sign.test(agent))?.[0];
-const BROWSERS = [['Edge', /Edg/], ['Samsung Internet', /SamsungBrowser/], ['Opera', /OPR\//], ['Firefox', /Firefox|FxiOS/], ['Chrome', /Chrome|CriOS/], ['Safari', /Safari/]];
-const SYSTEMS = [['Android', /Android/], ['iOS', /iPhone|iPad/], ['Windows', /Windows/], ['ChromeOS', /CrOS/], ['macOS', /Mac OS/], ['Linux', /Linux/]];
-export const device = (agent, width, height) => [`${width} x ${height}`, first(BROWSERS, agent), first(SYSTEMS, agent)].filter(Boolean).join(', ');
-
 export async function sendReport(game) {
   const question = draft.attach ? lastQuestion(game) : null;
-  await call('report_problem', {
-    game, kind: draft.kind, words: clean(draft.words), language: T.code, device: device(navigator.userAgent, innerWidth, innerHeight),
-    question: question ? `${question.words}${question.id ? ` [${question.id}]` : ''}` : null,
-  });
+  await tell(game, draft.kind, draft.words, T.code, question ? `${question.words}${question.id ? ` [${question.id}]` : ''}` : null);
   draft = { kind: null, words: '', attach: true };
 }

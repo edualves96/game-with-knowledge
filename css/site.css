@@ -153,6 +153,17 @@ details p { padding: 0 16px 16px; max-width: 68ch; }
 .quiz summary { font-weight: 600; line-height: 1.35; min-height: 52px; }
 .quiz p { font-weight: 800; font-size: 1.15rem; padding-top: 6px; }
 .level ~ .btn { margin-top: 18px; max-width: 420px; }
+/* The box for ideas (js/ideas.js) */
+.ideas { background: var(--panel); border-radius: 16px; padding: 18px; margin-top: 14px; }
+.ideas:not([hidden]) { display: grid; gap: 8px; }
+.ideas label { font-weight: 800; }
+.ideas textarea { font: inherit; color: var(--ink); background: #fff; border: 2px solid #6f7c8c; border-radius: 12px; padding: 10px 12px; width: 100%; min-height: 112px; resize: vertical; }
+.ideas textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.ideas p { font-size: .95rem; color: var(--soft); }
+.ideas .btn { justify-self: start; min-width: 160px; margin-top: 4px; }
+.ideas .told { font-size: 1rem; font-weight: 700; color: var(--ink); }
+.ideas .told:empty { display: none; }
+
 /* Homework (js/assign.js): what to choose, and what to send */
 .assign { background: var(--panel); border-radius: 20px; padding: clamp(16px, 4vw, 28px); margin-top: 16px; display: grid; gap: 28px; }
 .choosing { display: grid; gap: 24px; align-content: start; min-width: 0; }

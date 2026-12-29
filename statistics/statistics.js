@@ -28,8 +28,8 @@ const WORDS = {
       friends: (n, one) => `${n} ${one ? 'game' : 'games'} with friends`, reports: (n, one) => `${n} ${one ? 'report' : 'reports'} to look at`, perDay: 'Times opened per day', perWeek: 'Times opened per week', times: 'Times opened',
     },
     reports: {
-      title: 'Problems people told us about', none: 'Nothing to look at right now. What people write in the menu of a game shows up here.', kinds: { question: 'A question', look: 'A picture', broken: 'It does not work', other: 'Something else' },
-      saw: 'Last question they saw:', solved: 'Solved', ask: 'Erase this one for good?', erase: 'Erase', stay: 'Keep', failed: 'It was not erased. Try again in a few minutes.', more: n => `Show ${n} more`, kept: 'They are erased after 180 days, even if nobody solves them.',
+      title: 'Problems and ideas', none: 'Nothing to look at right now. What people write in the menu of a game or in “About us” shows up here.', site: 'About us', kinds: { question: 'A question', look: 'A picture', broken: 'It does not work', other: 'Something else', idea: 'An idea' },
+      saw: 'Last question they saw:', solved: 'Solved', done: 'Done with it', ask: 'Erase this one for good?', erase: 'Erase', stay: 'Keep', failed: 'It was not erased. Try again in a few minutes.', more: n => `Show ${n} more`, kept: 'They are erased after 180 days, even if nobody deals with them.',
     },
     about: 'A visit is someone arriving from outside the site who then taps, scrolls or types: robots only open the page. Reloading or going from page to page does not count. The country comes from the time zone of the device, so it can be wrong for someone who is travelling. Visits from this device are not counted while it remembers the code.',
     forget: 'Forget the code on this device',
@@ -59,8 +59,8 @@ const WORDS = {
       friends: (n, one) => `${n} ${one ? 'jogo' : 'jogos'} com amigos`, reports: (n, one) => `${n} ${one ? 'aviso' : 'avisos'} por ver`, perDay: 'Vezes aberto por dia', perWeek: 'Vezes aberto por semana', times: 'Vezes aberto',
     },
     reports: {
-      title: 'Avisos de erros', none: 'Não há nada por ver. O que as pessoas escreverem no menu de um jogo aparece aqui.', kinds: { question: 'Uma pergunta', look: 'Uma imagem', broken: 'Não funciona', other: 'Outra coisa' },
-      saw: 'Última pergunta que viu:', solved: 'Resolvido', ask: 'Apagar este aviso para sempre?', erase: 'Apagar', stay: 'Manter', failed: 'Não foi apagado. Tenta de novo daqui a uns minutos.', more: n => `Mostrar mais ${n}`, kept: 'São apagados ao fim de 180 dias, mesmo que ninguém os resolva.',
+      title: 'Avisos e ideias', none: 'Não há nada por ver. O que as pessoas escreverem no menu de um jogo ou em «Sobre nós» aparece aqui.', site: 'Sobre nós', kinds: { question: 'Uma pergunta', look: 'Uma imagem', broken: 'Não funciona', other: 'Outra coisa', idea: 'Uma ideia' },
+      saw: 'Última pergunta que viu:', solved: 'Resolvido', done: 'Já tratei disto', ask: 'Apagar isto para sempre?', erase: 'Apagar', stay: 'Manter', failed: 'Não foi apagado. Tenta de novo daqui a uns minutos.', more: n => `Mostrar mais ${n}`, kept: 'São apagados ao fim de 180 dias, mesmo que ninguém trate deles.',
     },
     about: 'Uma visita é alguém que chega de fora do site e depois toca, desliza ou escreve: os robôs só abrem a página. Recarregar ou passar de página em página não conta. O país vem do fuso horário do dispositivo, por isso pode estar errado para quem anda em viagem. As visitas deste dispositivo não contam enquanto ele se lembrar do código.',
     forget: 'Esquecer o código neste dispositivo',
@@ -247,14 +247,14 @@ function reports() {
   const R = W().reports, all = found.reports, when = at => new Date(at).toLocaleString(W().locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   return el('section', { class: 'panel', id: 'reports' }, el('h2', { tabindex: '-1' }, all.length ? `${R.title} (${num(all.length)})` : R.title),
     all.length ? el('ul', { class: 'reports' }, all.slice(0, shown).map(r => el('li', {},
-      el('p', { class: 'which' }, el('b', {}, W().values.game[r.game] ?? r.game), ` · ${R.kinds[r.kind] ?? r.kind}`),
+      el('p', { class: 'which' }, el('b', {}, r.game === 'site' ? R.site : W().values.game[r.game] ?? r.game), ` · ${R.kinds[r.kind] ?? r.kind}`),
       el('p', { class: 'wrote', lang: r.language === 'pt' ? 'pt-PT' : 'en' }, r.words),
       r.question && el('p', { class: 'soft' }, `${R.saw} `, el('q', { lang: r.language === 'pt' ? 'pt-PT' : 'en' }, r.question)),
       el('p', { class: 'soft' }, [when(r.at), W().values.language[r.language], r.device].filter(Boolean).join(' · ')),
       erasing?.id === r.id
         ? el('div', { class: 'sure', role: 'group', 'aria-label': R.ask }, el('p', { role: erasing.failed ? 'alert' : null }, erasing.failed ? R.failed : R.ask),
           el('button', { class: 'btn quiet', click: () => { erasing = null; draw(`[data-report="${r.id}"]`); } }, R.stay), el('button', { class: 'btn', id: 'erase', click: e => erase(r.id, e.target) }, R.erase))
-        : el('button', { class: 'btn quiet', 'data-report': r.id, click: () => { erasing = { id: r.id }; draw('#erase'); } }, R.solved))))
+        : el('button', { class: 'btn quiet', 'data-report': r.id, click: () => { erasing = { id: r.id }; draw('#erase'); } }, r.kind === 'idea' ? R.done : R.solved))))
       : el('p', { class: 'soft' }, R.none),
     all.length > shown && el('button', { class: 'btn quiet', click: () => { const next = all[shown].id; shown += 20; draw(`[data-report="${next}"]`); } }, R.more(num(Math.min(20, all.length - shown)))),
     all.length > 0 && el('p', { class: 'soft' }, R.kept));

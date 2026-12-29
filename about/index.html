@@ -25,6 +25,7 @@
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../css/site.css">
 <script type="module" src="../js/visit.js" fetchpriority="low"></script>
+<script type="module" src="../js/ideas.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"AboutPage","name":"About us","url":"https://gameofknowledge.pt/about/","description":"Who makes Game With Knowledge and why: small, calm educational games with nothing to buy, no ads and all of the code out in the open for curious kids.","inLanguage":"en","publisher":{"@type":"Organization","name":"Game With Knowledge","url":"https://gameofknowledge.pt/","logo":"https://gameofknowledge.pt/icons/icon-512.png","sameAs":["https://github.com/edualves96/game-with-knowledge"]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Game With Knowledge","item":"https://gameofknowledge.pt/"},{"@type":"ListItem","position":2,"name":"About us","item":"https://gameofknowledge.pt/about/"}]}]}</script>
 </head>
 <body>
@@ -38,7 +39,11 @@
   <div class="beach"><div class="wide text">
     <section><h2>Just for fun</h2><p>There is nothing to buy, there are no ads and nobody can pay to win. Stop whenever you like, and the games wait for you.</p></section>
     <section><h2>You can make things like this</h2><p>We also want to show kids that it is possible to make games like these. All of the code is there to see <a href="https://github.com/edualves96/game-with-knowledge">on GitHub</a>.</p></section>
-    <section><h2>Talk to us</h2><p>Found a mistake? Open the menu of that game and choose “Tell us about it”. Have an idea? Write to us <a href="https://github.com/edualves96/game-with-knowledge/issues">on GitHub</a>. That page is public and needs an account, so leave personal details out. If you are a child, ask an adult.</p></section>
+    <section id="ideas"><h2>Talk to us</h2><p>Found a mistake? Open the menu of that game and choose “Tell us about it”, so we know where it is. Have an idea? Write it here, with no account.</p>
+      <form class="ideas" hidden novalidate data-sending="Sending…" data-missing="Your idea is missing." data-failed="Your idea did not get here. What you wrote is still in the box: check your internet and try again in a while." data-thanks="Thank you! Your idea has arrived.">
+        <label for="idea">Your idea</label><textarea id="idea" name="words" rows="4" aria-describedby="idea-care"></textarea><p id="idea-care">Do not write your name, your school or how to contact you. We read everything, but we cannot answer.</p>
+        <button class="btn" name="send">Send</button><p class="told" role="status"></p>
+      </form></section>
     <section><h2>Independent</h2><p>This project is not connected to the Age of Empires series or to Microsoft. The clubs, players and countries in Tactical Knowledge are made up.</p></section>
     <section><h2>The map</h2><p>The map of Postcard Trail was made from Natural Earth, which anyone can use, with the borders that Portugal recognises.</p></section>
   </div></div>

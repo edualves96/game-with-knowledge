@@ -135,6 +135,7 @@ function head(site, id) {
     home && ['game', ...GAMES.slice(1)].map(f => `<link rel="stylesheet" href="${to(path, `css/${f}.css`)}" media="print" data-games>`),
     `<script type="module" src="${to(path, home ? 'js/main.js' : 'js/visit.js')}" fetchpriority="low"></script>`,
     id === 'teachers' && `<script type="module" src="${to(path, 'js/assign.js')}"></script>`,
+    id === 'about' && DATABASE && `<script type="module" src="${to(path, 'js/ideas.js')}"></script>`,
     `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': facts(site, id) })}</script>`,
   );
 }
@@ -157,7 +158,13 @@ function footer(site, id, path) {
 }
 
 const answer = (question, text) => `<details><summary>${question}${arrow}</summary><p>${text}</p></details>`;
-const part = ([name, text]) => `<section><h2>${name}</h2><p>${text}</p></section>`;
+// The box for ideas shows up when js/ideas.js is there to send them.
+const ideas = ({ what, care, send, ...says }) => `
+      <form class="ideas" hidden novalidate${Object.entries(says).map(([name, text]) => ` data-${name}="${attr(text)}"`).join('')}>
+        <label for="idea">${what}</label><textarea id="idea" name="words" rows="4" aria-describedby="idea-care"></textarea><p id="idea-care">${care}</p>
+        <button class="btn" name="send">${send}</button><p class="told" role="status"></p>
+      </form>`;
+const part = ([name, text, box]) => `<section${box ? ' id="ideas"' : ''}><h2>${name}</h2><p>${text}</p>${box && DATABASE ? ideas(box) : ''}</section>`;
 
 // The name of the game is in every link for whoever hears the page instead of seeing it.
 const unseen = name => `<span class="unseen"> ${name}</span>`;

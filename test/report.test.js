@@ -2,10 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { clean, device } from '../js/report.js';
+import { LONGEST, clean, device } from '../js/tell.js';
 import { LANGUAGES } from '../js/i18n.js';
 
-const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), sql = read('database/statistics-and-reports.sql'), form = read('js/report.js');
+const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), sql = read('database/statistics-and-reports.sql'), form = read('js/report.js'), ideas = read('js/ideas.js');
 
 test('emails and phone numbers stay on the device', () => {
   assert.equal(clean('  sou a Ana,\n ana.silva@escola.pt  '), 'sou a Ana, …');
@@ -26,19 +26,20 @@ test('the size, the browser and the system are told, and nothing more', () => {
 
 test('the database, the form, the texts and the statistics page know the same kinds of mistake', () => {
   const kinds = form.match(/KINDS = \[([^\]]+)\]/)[1].match(/\w+/g);
-  assert.deepEqual(sql.match(/kind not in \(([^)]+)\)/)[1].match(/\w+/g), kinds);
+  assert.deepEqual(sql.match(/kind not in \(([^)]+)\)/)[1].match(/\w+/g), [...kinds, 'idea']);
+  assert.ok(ideas.includes("tell('site', 'idea', ") && sql.includes("game = 'site'"));
   for (const { report } of Object.values(LANGUAGES)) assert.deepEqual(Object.keys(report.kinds), kinds);
-  for (const [, line] of read('statistics/statistics.js').matchAll(/kinds: \{([^}]*)\}/g)) for (const kind of kinds) assert.ok(line.includes(` ${kind}: '`), kind);
+  for (const [, line] of read('statistics/statistics.js').matchAll(/kinds: \{([^}]*)\}/g)) for (const kind of [...kinds, 'idea']) assert.ok(line.includes(` ${kind}: '`), kind);
 });
 
 test('what the form lets people write fits in the database', () => {
-  assert.ok(+form.match(/LONGEST = (\d+)/)[1] <= +sql.match(/length\(words\) > (\d+)/)[1]);
+  assert.ok(LONGEST <= +sql.match(/length\(words\) > (\d+)/)[1]);
 });
 
 // The names of the details have to be the ones of the functions, or the database does not find them.
 test('the games send what the functions of the database ask for', () => {
   const asks = name => sql.match(new RegExp(`function public\\.${name}\\(([^)]*)\\)`))[1].split(', ').map(p => p.split(' ')[0]).sort();
-  assert.deepEqual(asks('report_problem'), [...form.match(/call\('report_problem', \{([\s\S]*?)\n  \}\)/)[1].matchAll(/(?:^|, |\n    )(\w+)(?=[:,]| *$)/g)].map(m => m[1]).filter(w => asks('report_problem').includes(w)).sort());
+  assert.deepEqual(asks('report_problem'), read('js/tell.js').match(/call\('report_problem', \{ ([^\n]*) \}\)/)[1].replace(/\([^()]*\)/g, '').split(', ').map(p => p.split(':')[0]).sort());
   assert.deepEqual(asks('count_play'), ['asked', 'correct', 'friends', 'game', 'seconds']);
   assert.deepEqual(asks('solve_report'), ['code', 'report']);
 });

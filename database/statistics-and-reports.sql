@@ -1,17 +1,17 @@
--- The totals of each game, and the problems people tell us about. Run it after statistics.sql, and again whenever a page or a game is
+-- The totals of each game, and the problems and ideas people tell us about. Run it after statistics.sql, and again whenever a page or a game is
 -- added to the site. Running it again is safe: the numbers, the reports and your secret code stay as they are.
 
 create or replace function statistics.is_game(game text) returns boolean language sql immutable set search_path = '' as $$
   select coalesce(game in ('town', 'football', 'postcards', 'street', 'island', 'footprint', 'express', 'whales', 'lighthouse'), false);
 $$;
 
--- What people write in "Tell us about a problem", in the menu of each game. Only whoever has the secret code can read it,
+-- What people write in the menu of each game, about a mistake, and on the page about us, with an idea. Only whoever has the secret code can read it,
 -- and nothing says who wrote it. It is erased when you mark it as solved, or after 180 days.
 create table if not exists statistics.reports (
   id bigint generated always as identity primary key,
   at timestamptz not null default now(),
-  game text not null,
-  kind text not null,             -- question, look, broken or other
+  game text not null,             -- a game, or 'site' for what comes from the page about us
+  kind text not null,             -- question, look, broken, other or idea
   words text not null,            -- what the person wrote
   question text,                  -- the last question on their screen, if they agreed to send it
   language text not null,
@@ -79,7 +79,7 @@ end $$;
 create or replace function public.report_problem(game text, kind text, words text, question text, language text, device text) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  if not statistics.is_game(game) or kind is null or kind not in ('question', 'look', 'broken', 'other')
+  if not (statistics.is_game(game) or coalesce(game = 'site', false)) or kind is null or kind not in ('question', 'look', 'broken', 'other', 'idea')
     or words is null or length(trim(words)) < 3 or length(words) > 500 or length(question) > 500
     or language is null or language not in ('pt', 'en') or device is null or length(device) > 80
   then raise exception 'Unknown report'; end if;
@@ -135,4 +135,4 @@ grant execute on function public.count_visit, public.count_game, public.count_pl
 create extension if not exists pg_cron with schema pg_catalog;
 select cron.schedule('erase-reports', '23 4 * * *', $$delete from statistics.reports where at < now() - interval '180 days'$$);
 
-select 'Done: each game has its numbers, and reports can arrive' as statistics;
+select 'Done: each game has its numbers, and mistakes and ideas can arrive' as statistics;

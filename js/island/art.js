@@ -1,7 +1,7 @@
 // The drawings of Isle of Answers: the island, what grows on each land, houses, flags and the boat. Everything stands on (0, 0).
 
 import { reached } from './engine.js';
-import { at, person, tree } from '../street/art.js';
+import { COLOURS, at, person, tree } from '../street/art.js';
 
 const INK = '#23303d', ROOF = '#c7533a', WALL = '#f7ecda', WOOD = '#7d5133', SAND = '#ecd7a0', GRASS = '#95ca6b';
 export const SEA = '#5fb4dc';
@@ -34,8 +34,9 @@ const GROWS = {
   wheat: [[-26, -4], [-17, -8], [-8, -10], [1, -11], [10, -10], [19, -8], [27, -4]].map(([x, y]) => row(x, y)).join('') + [[-21, 2], [-12, 0], [-3, -1], [6, -1], [15, 0], [23, 2]].map(([x, y]) => row(x, y)).join(''),
   harbour: `<path d="M-30 2H30V9H-30Z" fill="#a9774a"/><path d="M-26 9v9M-9 9v9M9 9v9M26 9v9" stroke="${WOOD}" stroke-width="3.500"/><path d="M-30 5.500H30" stroke="${WOOD}" stroke-width="1"/>`,
 };
-const house = `${shade(17, 5)}<rect x="-13" y="-17" width="26" height="18" fill="${WALL}"/><path d="M-17 -15L0 -31L17 -15Z" fill="${ROOF}"/><rect x="-4" y="-10" width="8" height="11" fill="${WOOD}"/><rect x="5.500" y="-12" width="5" height="5" fill="#ffe49a"/><rect x="-10.500" y="-12" width="5" height="5" fill="#ffe49a"/>`;
-const flag = `<path d="M0 0V-30" stroke="${WOOD}" stroke-width="2.600" stroke-linecap="round"/><path class="cloth" d="M1 -30Q7 -34 12 -30T22 -30V-17Q17 -13 12 -17T1 -17Z" fill="#ff8f5c"/>`;
+// who: with friends, whoever built it or planted it, by the number of their seat.
+const house = who => `${shade(17, 5)}<rect x="-13" y="-17" width="26" height="18" fill="${WALL}"/><path d="M-17 -15L0 -31L17 -15Z" fill="${COLOURS[who] ?? ROOF}"/><rect x="-4" y="-10" width="8" height="11" fill="${WOOD}"/><rect x="5.500" y="-12" width="5" height="5" fill="#ffe49a"/><rect x="-10.500" y="-12" width="5" height="5" fill="#ffe49a"/>`;
+const flag = (who = 0) => `<path d="M0 0V-30" stroke="${WOOD}" stroke-width="2.600" stroke-linecap="round"/><path class="cloth" d="M1 -30Q7 -34 12 -30T22 -30V-17Q17 -13 12 -17T1 -17Z" fill="${COLOURS[who]}"/>`;
 const star = '<path d="M0 -13L3.800 -4.600L13 -3.600L6.200 2.600L8.200 11.600L0 7L-8.200 11.600L-6.200 2.600L-13 -3.600L-3.800 -4.600Z" fill="#ffc531" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/>';
 export const boat = `<path d="M-24 0H24L16 12H-16Z" fill="${WOOD}"/><path d="M-24 0H24L22.500 3.500H-22.500Z" fill="${ROOF}"/><path d="M0 0V-36" stroke="${WOOD}" stroke-width="2.600"/><path d="M2 -35Q22 -22 18 -5H2Z" fill="#fff"/><path d="M-2 -30V-5H-15Q-13 -20 -2 -30Z" fill="#ffe9c2"/>`;
 export const GOOD = {
@@ -45,14 +46,15 @@ export const GOOD = {
 };
 
 // One land. show: { cat, there, here, open, star, fresh: 'house', 'flag' or nothing }
-export function place({ kind, flag: planted, house: built }, { cat, there, picked, ready, star: shines, fresh }) {
+export function place({ kind, flag: planted, house: built, planter, builder }, { cat, there, picked, ready, star: shines, fresh }) {
   return `<g>${picked ? '<ellipse cy="2" rx="47" ry="29" fill="none" stroke="#fff" stroke-width="5"/>' : ''}${ready ? '<ellipse class="ready" cy="2" rx="47" ry="29" fill="none" stroke="#ffc531" stroke-width="5"/>' : ''}
     <g${there ? '' : ' class="asleep"'}><ellipse cy="2" rx="42" ry="25" fill="${GROUND[kind]}"/>${GROWS[kind]}</g>
-    ${built ? at(0, 19, `<g class="${fresh === 'house' ? 'raised' : ''}">${house}</g>`, 1.05) : planted ? at(-3, 21, `<g class="${fresh === 'flag' ? 'raised' : ''}">${flag}</g>`) : ''}
+    ${built ? at(0, 19, `<g class="${fresh === 'house' ? 'raised' : ''}">${house(builder)}</g>`, 1.05) : planted ? at(-3, 21, `<g class="${fresh === 'flag' ? 'raised' : ''}">${flag(planter)}</g>`) : ''}
     ${at(31, 13, sign(cat))}${shines ? at(-31, -20, `<g class="shine">${star}</g>`) : ''}</g>`;
 }
 
-/* The whole island. map: from map.js. look: { picked, ready: lands where something can be built now, cat: land => subject, fresh: { at, what }, path } */
+/* The whole island. map: from map.js. look: { picked, ready: lands where something can be built now, cat: land => subject,
+   fresh: { at, what } or a list of them, path: the new one, or a list } */
 
 // A soft line through all the points of the coast, and back to the first.
 const smooth = points => points.map((p, i) => {
@@ -62,15 +64,15 @@ const smooth = points => points.map((p, i) => {
 }).join('') + 'Z';
 
 export function island(s, map, { picked = null, ready = [], cat, fresh = null, path = -1 }) {
-  const { lands, ways } = map, there = reached(s), edge = smooth(map.coast);
+  const { lands, ways } = map, there = reached(s), edge = smooth(map.coast), news = [fresh ?? []].flat(), laid = [path].flat();
   const roads = ways.map(([a, b], i) => {
     const d = `M${lands[a].join(' ')}L${lands[b].join(' ')}`;
-    if (s.paths.includes(i)) return `<path class="${i === path ? 'laid' : ''}" pathLength="1" d="${d}" stroke="#e3cc98" stroke-width="13" stroke-linecap="round"/>`;
+    if (s.paths.includes(i)) return `<path class="${laid.includes(i) ? 'laid' : ''}" pathLength="1" d="${d}" stroke="#e3cc98" stroke-width="13" stroke-linecap="round"/>`;
     return there.has(a) && there.has(b) ? '' : `<path d="${d}" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-dasharray="1 10" stroke-linecap="round"/>`;
   }).join('');
   const order = lands.map((_, i) => i).sort((a, b) => lands[a][1] - lands[b][1]);
   return `<g stroke-linejoin="round"><path d="${edge}" fill="#7cc4e4" stroke="#7cc4e4" stroke-width="30"/><path d="${edge}" fill="${GRASS}" stroke="${SAND}" stroke-width="13"/></g>${roads}
     ${at(...map.boat, `<g class="boat">${boat}</g>`, .85)}
-    ${order.map(i => at(...lands[i], place(s.lands[i], { cat: cat(i), there: there.has(i), picked: picked === i, ready: ready.includes(i) && picked !== i, star: s.star === i && !s.full, fresh: fresh?.at === i ? fresh.what : null }))).join('')}`;
+    ${order.map(i => at(...lands[i], place(s.lands[i], { cat: cat(i), there: there.has(i), picked: picked === i, ready: ready.includes(i) && picked !== i, star: s.star === i && !s.full, fresh: news.find(n => n.at === i)?.what ?? null }))).join('')}`;
 }
 export { person };

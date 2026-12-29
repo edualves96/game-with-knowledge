@@ -1,5 +1,5 @@
-// The screens of a game of Sum Street with friends: coming in, the waiting room, the turns and the end. Loaded when someone wants
-// to play with friends (js/street/game.js). The rules are in together.js, and the talking between devices in js/together/room.js.
+// The screens of a game of Sum Street with friends: the turns and the end. Loaded when someone wants to play with friends
+// (js/street/game.js). The rules are in together.js. The waiting room, and all that is the same in other games, is in js/together/table.js.
 
 import { COLOURS } from './art.js';
 import { TABLE } from './save.js';
@@ -9,18 +9,16 @@ import { BONUS, DO, MOST, ROUNDS, RULES, VISIT, begin as deal, feeOf, follow, ma
 import { Clock, begin, clockRow, holdTaps, left } from '../clock.js';
 import { T } from '../i18n.js';
 import { rightAnswer } from '../player.js';
-import { Room, SILENT } from '../together/room.js';
-import { $, esc, opening, plus } from '../ui.js';
+import { SILENT } from '../together/room.js';
+import { createTable } from '../together/table.js';
+import { $, opening, plus } from '../ui.js';
 
 const SKY = { street: '#95ca6b', shop: '#c6e8f4', evening: '#ffd9ae', waiting: '#c6e8f4' };
 const IDLE = 60_000;               // milliseconds without touching anything in your turn until the game may play for you
 const READ = 1900;                 // to read what someone else did
 const LONG = 4;                    // more news than this is not shown one by one
-const ROOM = 5000, OTHERS_TURN = 6000; // milliseconds between looks, in case someone's device cannot tell the others that something happened
-const WAITED = 600_000;            // a waiting room left open for this long looks less often
+const OTHERS_TURN = 6000;          // milliseconds between looks, in case someone's device cannot tell the others that something happened
 const TOLD = 2500;                 // how a small sum went stays at least this long
-const TAKE = 1200, OTHERS = 2500;  // before playing for someone who left, and how long the next player waits in case the first one does not
-const site = new URL('../../', import.meta.url);
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = ms => new Promise(done => setTimeout(done, ms));
 
@@ -28,57 +26,27 @@ const wait = ms => new Promise(done => setTimeout(done, ms));
 export function createFriends({ W, stage, band, back }) {
   const F = W.friends, { format, bar: heading, wording, answers } = pieces(W);
   const panel = $('#st-panel'), bar = $('#st-bar'), clock = new Clock(), short = new Clock();
-  let on = false, room = null;
   let g = null, luck = null, done = 0;        // the game with all the moves so far, what it was drawn with, and how many moves that is
   let now = null, news = [];                  // the game as it is on the screen, and what is still to be shown
-  let names = {}, me = null;
-  let screen = null;                          // coming, code, failed, waiting, ready, rolling, offer, question, verdict, sending, away, watch or end
+  let screen = null;                          // one of js/together/table.js, or ready, rolling, offer, question, verdict, sending, away, watch or end
   let last = null;                            // your answer: { question, choice, result, fee, spot, shops }
   let extra = null;                           // the small sum while you wait: { question } and then { choice, turn, at }
-  let sending = false, trouble = false, busy = false, touched = 0, minder = 0, seated = [], host = null, returned = false;
+  let sending = false, busy = false;
+  let room = null, me = null;                 // see js/together/room.js, and your seat
 
   /* Who is who */
 
-  const name = seat => seat === g?.ana ? null : esc(names[seat] ?? '');
-  // On one line there is only room for a word: Penguin for SpeedyPenguin, but not if someone else is a Penguin too.
-  const brief = seat => {
-    if (seat === g.ana) return 'Ana';
-    const word = full => (full.match(/\p{Lu}[^\p{Lu}]*/gu) ?? [full]).at(T.code === 'pt' ? 0 : -1), mine = word(names[seat] ?? '');
-    return esc(g.order.some(other => other !== seat && other !== g.ana && word(names[other] ?? '') === mine) ? names[seat] : mine);
-  };
-  const chip = seat => `<i style="--who:${COLOURS[seat]}" aria-hidden="true"></i>`;
+  const name = seat => seat === g?.ana ? null : table.name(seat);
+  const brief = seat => seat === g.ana ? 'Ana' : table.brief(seat, g.order.filter(other => other !== g.ana));
   const owners = () => `<ul class="owners">${[...now.order].sort((a, b) => (b === me) - (a === me) || a - b).map(seat =>
     `<li style="--who:${COLOURS[seat]}"><i aria-hidden="true"></i>${seat === me ? F.you : brief(seat)} ${shopsOf(now, seat)}${now.away.includes(seat) ? ` <span class="soft">(${F.left})</span>` : ''}</li>`).join('')}</ul>`;
 
   /* Panels */
 
-  const title = text => `<h2 id="st-title" tabindex="-1">${text}</h2>`, aloud = (text, role = 'status') => `<div role="${role}">${title(text)}</div>`;
+  const title = text => table.title(text), aloud = text => table.aloud(text, 'status');
   const shopAt = plot => g.shops[plot];
-  const code = () => String(room.code).replace(/(...)(...)/, '$1 $2');
 
   const panels = {
-    coming: () => aloud(F.coming),
-
-    code: problem => `<form class="body-form">${title(F.enter)}<p id="st-digits">${F.digits}</p>
-      <input class="code digits" id="st-code" inputmode="numeric" autocomplete="off" maxlength="9" aria-labelledby="st-title" aria-describedby="st-digits">
-      ${problem ? `<p class="heed" role="alert">${F.problems[problem]}</p>` : ''}
-      <button class="btn">${F.go}</button><button type="button" class="btn quiet" data-st="back">${F.back}</button></form>`,
-
-    failed: problem => `${aloud(F.problems[problem], 'alert')}<button class="btn" data-st="retry">${F.again}</button><button class="btn quiet" data-st="back">${F.back}</button>`,
-
-    waiting() {
-      const { seats, seat: mine, first } = room.view, free = MOST - seats.length;
-      return `${title(F.invite(free))}
-        ${free ? `<div class="joining"><p class="number"><span class="unseen">${F.code}: </span>${code()}</p><button class="btn quiet" data-st="send">${F.send}</button></div>` : ''}
-        <ul class="seats">${Array.from({ length: MOST }, (_, i) => {
-    const there = seats.find(s => s.seat === i);
-    return there ? `<li>${chip(i)}<b>${esc(there.name)}</b><span class="soft">${i === mine ? F.you : F.in}</span></li>` : `<li class="empty"><i aria-hidden="true"></i><span>${F.free}</span></li>`;
-  }).join('')}</ul><p class="unseen" role="status"></p>
-        <p class="soft small">${F.how(ROUNDS)} ${F.safe}</p>
-        ${seats.length < 2 ? `<p>${F.needed}</p>` : mine === first ? '' : `<p>${F.host(esc(names[first]))}</p>`}
-        <div class="foot two">${seats.length > 1 && mine === first ? `<button class="btn" data-st="start">${F.start(seats.length)}</button>` : ''}<button class="btn quiet" data-st="leave">${F.leave}</button></div>`;
-    },
-
     ready: () => `${title(F.yours)}<p>${now.owners[now.places[me]] === null ? '' : `${W.standing(shopAt(now.places[me]))} `}<span class="unseen">${ahead()}</span></p>${owners()}<button class="btn" data-st="roll">${W.roll}</button>`,
     rolling: () => `${aloud(W.rolling)}${owners()}`,
     sending: () => `${aloud(F.sending)}${owners()}`,
@@ -115,10 +83,10 @@ export function createFriends({ W, stage, band, back }) {
       const list = ranking(now), best = list.filter(p => p.first), missed = room.notes.missed ?? [];
       const tied = ({ seat, shops }) => list.some(p => p.seat !== seat && p.shops === shops); // then the coins decide
       return `<h2 class="title" id="st-title" tabindex="-1">${best.length > 1 ? F.draw : best[0].seat === me ? F.youWon : F.won(name(best[0].seat))}</h2>
-        <ol class="seats">${list.map(p => { const { seat, shops, coins } = p; return `<li>${chip(seat)}<b>${seat === g.ana ? 'Ana' : name(seat)}</b><span class="soft">${seat === me ? `${F.you} · ` : ''}${tied(p) ? F.shopsAnd(shops, coins) : F.shops(shops)}</span></li>`; }).join('')}</ol>
+        <ol class="seats">${list.map(p => { const { seat, shops, coins } = p; return `<li>${table.chip(seat)}<b>${seat === g.ana ? 'Ana' : name(seat)}</b><span class="soft">${seat === me ? `${F.you} · ` : ''}${tied(p) ? F.shopsAnd(shops, coins) : F.shops(shops)}</span></li>`; }).join('')}</ol>
         <p>${F.both(now.right, now.sums)}</p>
         ${missed.length ? `<h3>${F.practise}</h3><ul class="practise">${missed.map(sum => `<li>${steps(sum, format).map(line => `<span>${line}</span>`).join('')}</li>`).join('')}</ul>` : ''}
-        <div class="foot two"><p class="wants" role="status"></p><button class="btn" data-st="more">${F.more}</button><button class="btn quiet" data-st="leave">${F.leave}</button></div>`;
+        ${table.foot()}`;
     },
   };
   // For screen readers: what the die can reach. 1 is Ana, as when you play alone.
@@ -131,7 +99,7 @@ export function createFriends({ W, stage, band, back }) {
 
   const street = (game, more = {}) => ({ scene: 'street', state: { ...game, me, street: luck, at: game.places[playing(game) ?? me] }, die: game.spot?.die, ...more });
   const views = {
-    waiting: () => ({ scene: 'waiting', people: room.view.seats.map(s => s.seat), seats: MOST }),
+    waiting: () => ({ scene: 'waiting', people: table.room.view.seats.map(s => s.seat), seats: MOST }),
     question: () => ({ scene: 'shop', state: now, who: me, ...now.spot }),
     verdict() {
       const { result, fee, spot, shops } = last, won = result.right && spot.what === 'buy';
@@ -147,14 +115,13 @@ export function createFriends({ W, stage, band, back }) {
     bar.innerHTML = heading(W.street(1), about, g && screen !== 'waiting' && screen !== 'end' ? now.coins[me] : null);
   }
 
-  function draw(focus = '#st-title', details) {
+  function draw(focus = '#st-title', inside = panels[screen]()) {
     clock.stop();
     if (screen !== 'watch') short.stop();
     drawBar();
-    const inside = panels[screen](details);
     panel.innerHTML = `<div class="body">${inside}</div>`;
     panel.scrollTop = 0;
-    warn();
+    table.warn();
     if (focus) panel.querySelector(focus)?.focus({ focusVisible: false, preventScroll: true });
     if (['coming', 'code', 'failed'].includes(screen)) return; // the street stays as it was
     look((views[screen] ?? (() => street(now)))());
@@ -163,129 +130,69 @@ export function createFriends({ W, stage, band, back }) {
     document.querySelector('meta[name="theme-color"]').content = view.party ? SKY.shop : SKY[view.scene];
     stage.show(view);
   }
-  // No connection: said once at the top of the panel, until it is back.
-  function warn() {
-    const there = panel.querySelector('.trouble');
-    if (trouble && !there) panel.firstElementChild?.insertAdjacentHTML('afterbegin', `<p class="heed trouble" role="status">${F.trouble}</p>`);
-    if (!trouble) there?.remove();
-  }
-
-  /* Coming in */
-
-  async function enter(ask, onProblem) {
-    screen = 'coming';
-    draw();
-    const attempt = room, problem = await ask();
-    if (!on || attempt !== room) return;
-    if (problem) onProblem(problem);
-  }
-  const typing = problem => { screen = 'code'; draw('#st-code', problem); };
-  function sit() {
-    room?.end();
-    [g, luck, now, news, last, extra, names, seated] = [null, null, null, [], null, null, {}, []];
-    sending = trouble = busy = false;
-    room = new Room({ game: 'street', rules: RULES, places: MOST, place: TABLE, pace, on: { news: heard, gone, trouble: yes => { if (trouble !== yes) { trouble = yes; warn(); } } } });
-  }
-  function byInvitation(number) {
-    sit();
-    returned = true;
-    enter(() => room.join(number), problem => problem === 'offline' ? failed(() => byInvitation(number)) : typing(problem));
-  }
-  let again = null;
-  function failed(retry) {
-    again = retry;
-    screen = 'failed';
-    draw('#st-title', 'offline');
-  }
-  const leaveTo = why => { on = false; clock.stop(); short.stop(); clearTimeout(minder); room?.end(); room = null; back(why); };
-  // The room is no longer there, or the others began another game without you.
-  function gone() {
-    if (screen !== 'end') return leaveTo('over');
-    panel.querySelector('[data-st="more"]')?.remove();
-    panel.querySelector('.wants').textContent = F.problems.started;
-  }
 
   /* News from the room */
 
   // How often to look for news, and whether anybody is here in their turn.
   function pace() {
-    if (!g || g.over || !room.view.in) return { every: g || Date.now() - touched > WAITED ? undefined : ROOM, here: true };
-    if (playing(g) === me) return { every: 15_000, here: screen === 'question' || Date.now() - touched < IDLE };
-    const { quiet } = room.view.seats.find(s => s.seat === playing(g)) ?? { quiet: 0 };
+    if (playing(g) === me) return { every: 15_000, here: screen === 'question' || table.idle < IDLE };
+    const quiet = Math.min(table.quiet(playing(g)), SILENT + 1);
     return { every: quiet > SILENT ? OTHERS_TURN : Math.min(OTHERS_TURN, (SILENT + 1 - quiet) * 1000), here: true };
   }
 
-  function heard(view) {
-    if (!on) return;
-    me = view.seat;
-    if (view.in && view.luck === null) {
-      g = null;
-      for (const { seat, name } of view.seats) names[seat] = name;
-      return wait_(view);
-    }
-    if (view.in && luck !== view.luck) { // a new game
-      names = Object.fromEntries(view.seats.map(s => [s.seat, s.name]));
-      g = deal(view.seats.map(s => s.seat), luck = view.luck);
-      [now, news, done, last, extra, sending, busy, seated] = [structuredClone(g), [], 0, null, null, false, false, []];
-      if (room.notes.luck !== luck) room.keep({ luck });
-      const late = room.moves.length > 0;
-      catchUp();
-      if (late) { now = structuredClone(g); news = []; } // back after a while: straight to how it is now
-      screen = null;
-    } else if (g) catchUp();
-    else return room.again(); // back when the others are already waiting for another game
-    if (!view.in) return wants(view.seats);
-    if (returned && g.away.includes(me) && !g.over) room.move(DO.back);
-    returned = false;
-    mind();
-    run();
-  }
+  const table = createTable({
+    F, id: 'st', root: '#street', game: 'street', rules: RULES, places: MOST, place: TABLE, back,
+    on: {
+      draw(name, inside, focus) { screen = name; draw(focus, inside); },
+      clear() {
+        [g, luck, now, news, last, extra] = [null, null, null, [], null, null];
+        sending = busy = false;
+      },
+      deal(seats, drawn, late) {
+        ({ room, me } = table);
+        g = deal(seats, luck = drawn);
+        [now, news, done, last, extra, sending, busy] = [structuredClone(g), [], 0, null, null, false, false];
+        catchUp();
+        if (late) { now = structuredClone(g); news = []; } // back after a while: straight to how it is now
+        screen = null;
+      },
+      news(returned) {
+        catchUp();
+        if (!room.view.in) return;
+        if (returned && g.away.includes(me) && !g.over) room.move(DO.back);
+        mind();
+        run();
+      },
+      over: () => !g || g.over,
+      ended: () => screen === 'end',
+      stop() { clock.stop(); short.stop(); },
+      pace,
+    },
+  });
   function catchUp() { while (done < room.moves.length) news.push(...follow(g, room.moves[done++])); }
 
-  // The waiting room. Only what changed is said aloud.
-  function wait_(view) {
-    const here = view.seats.map(s => s.seat), before = seated, same = screen === 'waiting' && String([here, view.first]) === String([before, host]);
-    [seated, host] = [here, view.first];
-    if (same) return;
-    touched = Date.now();
-    const focused = screen === 'waiting' ? document.activeElement?.dataset?.st : null, first = screen !== 'waiting';
-    const came = here.filter(s => !before.includes(s) && s !== me), went = before.filter(s => !here.includes(s));
-    screen = 'waiting';
-    draw(first ? '#st-title' : focused ? `[data-st="${focused}"]` : null);
-    if (!first) panel.querySelector('[role="status"]:not(.trouble)').textContent = [...came.map(s => F.came(names[s])), ...went.map(s => F.went(names[s]))].join(' ');
-  }
-  function wants(seats) {
-    const line = panel.querySelector('.wants'), text = seats.length ? F.wants(seats.map(s => s.name)) : '';
-    if (line && line.textContent !== text) line.textContent = text;
-  }
-
-  // Plays for whoever is not there. If the first player at the table does not do it, the next one does.
+  // Plays for whoever is not there in their turn.
   function mind() {
-    clearTimeout(minder);
-    const turn = playing(g);
-    if (turn === null || turn === me || g.away.includes(me)) return;
-    const { quiet } = room.view.seats.find(s => s.seat === turn) ?? { quiet: 9999 }, at = g.turn;
-    if (quiet <= SILENT) return;
-    const place = g.order.filter(s => s !== g.ana && s !== turn && !g.away.includes(s)).sort().indexOf(me);
-    minder = setTimeout(() => room?.move(DO.playFor + turn, { still: () => g.turn === at }), TAKE + place * OTHERS);
+    const turn = playing(g), at = g.turn, others = g.order.filter(s => s !== g.ana && s !== turn && !g.away.includes(s));
+    table.cover(turn === me || g.away.includes(me) ? null : turn, others, DO.playFor + turn, () => g.turn === at);
   }
 
   /* Showing what happened, one thing after the other */
 
   // Your own answer stays on the screen for as long as you want to look at it.
-  const held = () => !on || !g || screen === 'verdict' || screen === 'away' && !g.over || screen === 'question' && !news.some(e => e.how === 'auto' && e.who === me);
+  const held = () => !table.on || !g || screen === 'verdict' || screen === 'away' && !g.over || screen === 'question' && !news.some(e => e.how === 'auto' && e.who === me);
 
   async function run() {
     if (busy || held()) return;
     busy = true;
     const mine = room;
     try {
-      while (news.length && on && room === mine && !held()) {
+      while (news.length && table.on && room === mine && !held()) {
         if (news.length > LONG) { now = news.shift().game; continue; }
         await tell(news.shift());
       }
     } finally { if (room === mine) busy = false; }
-    if (on && room === mine && !held()) settle();
+    if (table.on && room === mine && !held()) settle();
   }
 
   // What to do now that there is nothing more to show.
@@ -297,7 +204,7 @@ export function createFriends({ W, stage, band, back }) {
       room.keep({ ...room.notes, question: null, over: true });
       screen = 'end';
       draw();
-      if (!room.view.in) wants(room.view.seats);
+      table.wants();
       return;
     }
     if (sending) return screen === 'rolling' ? null : show('sending');
@@ -319,7 +226,7 @@ export function createFriends({ W, stage, band, back }) {
   }
   function show(what, focus) {
     if (screen === what) return drawBar();
-    touched = Date.now();
+    table.touch();
     screen = what;
     draw(focus);
   }
@@ -375,7 +282,7 @@ export function createFriends({ W, stage, band, back }) {
     const box = panel.querySelector('.while');
     if (extra?.choice !== undefined && extra.turn !== g.turn) {
       const more = extra.at + TOLD - Date.now();
-      if (more > 0) { setTimeout(() => { if (on && screen === 'watch') small(); }, more); return; }
+      if (more > 0) { setTimeout(() => { if (table.on && screen === 'watch') small(); }, more); return; }
       extra = null;
     }
     if (!extra && !g.over && mayHelp(g, me) && playing(g) !== me) extra = { question: quickSum(band()) };
@@ -431,33 +338,7 @@ export function createFriends({ W, stage, band, back }) {
     send(sent.what);
   }
 
-  async function invite(button) {
-    const text = F.message(code()), url = new URL(`${T.path}#join-${room.code}`, site).href;
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    try { await navigator.clipboard.writeText(`${text} ${url}`); } catch {
-      const box = document.createElement('textarea');
-      box.value = `${text} ${url}`;
-      document.body.append(box);
-      box.select();
-      document.execCommand('copy');
-      box.remove();
-      button.focus();
-    }
-    button.textContent = panel.querySelector('.unseen[role="status"]').textContent = F.copied;
-  }
-
   const actions = {
-    enter() {
-      const digits = $('#st-code').value.replace(/\D/g, '');
-      if (digits.length !== 6) return typing('none');
-      byInvitation(+digits);
-    },
-    back: () => leaveTo(null),
-    retry: () => again(),
-    send: button => invite(button),
-    start: button => { button.disabled = true; room.start(); },
     roll() {
       if (playing(g) !== me || g.spot || sending) return;
       screen = 'rolling';
@@ -473,46 +354,18 @@ export function createFriends({ W, stage, band, back }) {
     },
     pass() { if (screen === 'offer' && !sending) { screen = 'sending'; draw(); send(DO.pass); } },
     next() { screen = null; run(); },
-    return() { screen = null; now = structuredClone(g); news = []; touched = Date.now(); room.move(DO.back); },
-    more: button => { button.disabled = true; room.again(); },
-    leave: () => api.leave(),
+    return() { screen = null; now = structuredClone(g); news = []; table.touch(); room.move(DO.back); },
   };
 
-  $('#street').addEventListener('submit', e => { e.preventDefault(); if (on) actions.enter(); });
-  for (const sign of ['pointerdown', 'keydown']) $('#street').addEventListener(sign, () => { touched = Date.now(); }, { passive: true });
-
-  const api = {
-    get on() { return on; },
-    // how: 'open' a room, 'code' to type one, 'resume' the one that was going on, or the number of an invitation.
-    open(how) {
-      on = true;
-      if (Number.isInteger(how)) return byInvitation(how);
-      sit();
-      if (how === 'code') return typing();
-      const start = () => { returned = true; enter(() => how === 'open' ? room.open() : room.resume(), problem => problem === 'offline' ? failed(start) : (how === 'resume' && room.forget(), leaveTo(how === 'resume' && ['none', 'started'].includes(problem) ? 'over' : problem))); };
-      start();
-    },
+  return {
+    get on() { return table.on; },
+    open: how => table.open(how),
+    pause: () => table.pause(),
+    leave: () => table.leave(),
     tap(button) {
+      if (button.dataset.room) return table.tap(button);
       if (button.dataset.choice) return screen === 'question' ? answer(+button.dataset.choice) : solve(+button.dataset.choice);
       actions[button.dataset.st]?.(button);
     },
-    // Back to the home page: the seat is kept, and the game plays for you until you return.
-    pause() {
-      if (!on) return;
-      on = false;
-      clock.stop();
-      short.stop();
-      clearTimeout(minder);
-      room?.pause();
-      room?.end();
-      room = null;
-    },
-    // Out of the game. The same invitation takes you back while it lasts.
-    leave() {
-      if (g?.over || !g) { const mine = room; mine?.leave(); mine?.forget(); return leaveTo(null); }
-      room.leave();
-      leaveTo('left');
-    },
   };
-  return api;
 }

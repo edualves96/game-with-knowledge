@@ -6,7 +6,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BANDS, CATEGORIES, DATABASE, LINKS } from '../js/config.js';
-import { MOST } from '../js/street/together.js';
+import { MOST as ON_ISLAND } from '../js/island/together.js';
+import { MOST as ON_STREET } from '../js/street/together.js';
 import { BANK, linesOf } from '../js/questions/index.js';
 import { moving, pictures } from './art.js';
 import en from '../site/en.js';
@@ -18,6 +19,7 @@ import { inAddress } from '../js/subjects.js';
 export const SITE = 'https://gameofknowledge.pt/'; // the old address knows it too: tools/old-address.js
 export const SITES = [en, pt];
 const GAMES = ['town', 'football', 'postcards', 'street', 'island', 'footprint', 'express', 'whales', 'lighthouse']; // each has a page, a card on the home page and a picture in tools/art.js
+const FRIENDS = { street: ON_STREET, island: ON_ISLAND }; // how many people can play together
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 const words = site => LANGUAGES[site.code]; // those of the games
@@ -83,8 +85,8 @@ function facts(site, id) {
     '@type': ['VideoGame', 'WebApplication'], '@id': `${SITE}${pathOf(site, key)}#game`,
     name: site.games[key].name, url: SITE + pathOf(site, key), description: site.pages[key].description, image: `${SITE}art/${key}.svg`,
     inLanguage: site.html, applicationCategory: 'GameApplication', operatingSystem: 'Any', gamePlatform: 'Web browser',
-    playMode: key === 'street' ? ['https://schema.org/SinglePlayer', 'https://schema.org/MultiPlayer'] : 'https://schema.org/SinglePlayer',
-    ...(key === 'street' && { numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 1, maxValue: MOST } }),
+    playMode: FRIENDS[key] ? ['https://schema.org/SinglePlayer', 'https://schema.org/MultiPlayer'] : 'https://schema.org/SinglePlayer',
+    ...(FRIENDS[key] && { numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 1, maxValue: FRIENDS[key] } }),
     typicalAgeRange: '6-', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' }, publisher: maker,
   });
   if (id === 'home') return [{ '@type': 'WebSite', name: site.name, url, description: page.description, inLanguage: site.html, publisher: maker }, ...GAMES.map(game)];

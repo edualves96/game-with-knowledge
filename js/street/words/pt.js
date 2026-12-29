@@ -1,5 +1,8 @@
 // Tudo o que a Rua das Contas diz em português europeu. As contas são feitas em js/street/sums.js, e os seus códigos estão aqui em "sums".
 
+import { ROUNDS } from '../together.js';
+import shared from '../../together/words/pt.js';
+
 // Cada loja: o artigo e o nome; uma coisa barata, no singular e no plural; e uma cara, também.
 const shops = {
   bakery: ['a', 'padaria', 'pão', 'pães', 'um bolo de anos', 'bolos de anos'],
@@ -100,33 +103,9 @@ export default {
 
   // Jogar com amigos. who: o nome de quem joga, ou nada para a Ana.
   friends: {
-    ask: 'Só tu ou com amigos?',
+    ...shared('Rua das Contas'),
     about: 'Com amigos, a rua é uma só e cada um recebe contas para a sua idade. A tua rua fica guardada.',
-    alone: 'Só eu', together: 'Com amigos', have: 'Tenho um código',
-    enter: 'Escreve o código do convite', digits: 'São seis algarismos.', go: 'Entrar', back: 'Voltar',
-    coming: 'A entrar…', again: 'Tentar outra vez',
-    problems: {
-      none: 'Esse código não abre nenhum jogo. Confirma-o com quem te convidou.',
-      started: 'Esse jogo já começou. Pede um convite para o próximo.',
-      full: 'Esse jogo já está cheio.',
-      busy: 'Há muita gente a entrar ao mesmo tempo. Tenta daqui a um minuto.',
-      rules: 'Um dos aparelhos ainda tem a versão antiga do jogo. Fechem a página em todos e voltem a abri-la.',
-      offline: 'Não foi possível ligar ao jogo. Vê se tens internet e tenta outra vez.',
-      over: 'O jogo com os teus amigos já acabou.',
-      left: 'Saíste do jogo. Podes voltar com o mesmo convite.',
-    },
-
-    waiting: 'Sala de espera',
-    invite: n => n === 0 ? 'Estão todos!' : n === 1 ? 'Convida mais um amigo' : `Convida até ${n} amigos`,
-    code: 'Código do convite', send: 'Enviar convite', copied: 'Convite copiado',
-    message: code => `Joga comigo na Rua das Contas! O código do convite é ${code}.`,
-    you: 'Tu', in: 'Já entrou', free: 'Lugar livre',
-    came: who => `${who} entrou.`, went: who => `${who} saiu.`,
-    how: throws => `Cada um lança o dado ${throws} vezes. Ganha quem ficar com mais lojas.`,
-    safe: 'Só entra quem tiver o convite. Não há conversas: só se veem os nomes à sorte.',
-    needed: 'Falta pelo menos um amigo. Se forem só dois, a Ana também joga.',
-    start: n => `Começar com ${n}`,
-    host: who => `${who} começa o jogo quando estiverem todos.`,
+    how: `Cada um lança o dado ${ROUNDS} vezes. Ganha quem ficar com mais lojas.`, needed: 'Falta pelo menos um amigo. Se forem só dois, a Ana também joga.',
 
     round: (n, all) => `Volta ${n} de ${all}`,
     yours: 'É a tua vez',
@@ -148,18 +127,13 @@ export default {
     passed: who => `${who ?? 'A Ana'} seguiu caminho.`,
     visit: (id, n) => `A visita ${she(id) ? 'à' : 'ao'} ${yours(id)} ${name(id)} deu-te ${coins(n)}.`,
     gone: who => `${who} não está aqui. O jogo joga por essa pessoa.`,
-    left: 'saiu',
     away: 'O jogo está a jogar por ti', awayAbout: 'Estiveste algum tempo sem tocar em nada, e os teus amigos não ficaram à espera.', comeBack: 'Voltar a jogar',
     while: 'Enquanto esperas:', worth: n => `Vale ${coins(n)}`, gained: n => `Certo! Ganhaste ${coins(n)}.`,
-    sending: 'Só um momento…', trouble: 'Sem ligação. A tentar outra vez…',
 
-    over: 'Fim do jogo',
     won: who => `${who ?? 'A Ana'} ficou com mais lojas!`, youWon: 'Ficaste com mais lojas!', draw: 'Empate!',
     shops: shopsOf, shopsAnd: (n, c) => `${shopsOf(n)} e ${coins(c)}`,
     both: (right, all) => `Juntos acertaram em <b>${right} de ${all}</b> contas.`,
     practise: 'Para treinares',
-    more: 'Jogar outra vez', leave: 'Sair',
-    wants: names => `${names.join(' e ')} ${names.length > 1 ? 'querem' : 'quer'} jogar outra vez.`,
   },
 
   // id: a loja onde a conta aparece. e: escreve os cêntimos em euros.

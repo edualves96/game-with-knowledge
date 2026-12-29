@@ -306,6 +306,10 @@ export default {
     changeAgeAsk: band => `<b>Change to “${band}”?</b> Your houses will be gone for good, and you start on a new island.`,
     startOverAsk: '<b>Start over?</b> Your houses will be gone for good.',
     keep: 'Keep my houses',
+    friends: 'Play with friends',
+    friendsHow: 'You all share the island and answer at the same time. Whatever each of you gets goes to the same pile, to make paths and houses. You win together if every land has a house before the questions run out.',
+    friendsLeave: 'Leave the game with friends',
+    friendsHome: 'Your seat is kept, and your friends go on playing.',
   },
 
   // Mystery Footprint. The rest of its texts is in js/footprint/words.

@@ -25,7 +25,7 @@ export const landsOf = island => mapOf(island).lands.length - 1; // without the 
 
 /* An island */
 
-function land(s, island, rng) {
+export function land(s, island, rng) {
   const n = landsOf(island), subjects = CATEGORIES.filter(cat => cat !== 'num');
   // Wood, stone and wheat are the first ones to be reached, so that nobody waits for any of them. The harbour is for numbers.
   const kinds = [...GOODS, ...shuffle(Array.from({ length: n - 3 }, (_, i) => GOODS[i % 3]), rng)];

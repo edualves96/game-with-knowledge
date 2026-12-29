@@ -1,5 +1,8 @@
 // Everything Sum Street says in English. The sums are made in js/street/sums.js, and their codes are here in "sums".
 
+import { ROUNDS } from '../together.js';
+import shared from '../../together/words/en.js';
+
 // Each shop: its name; something cheap, one and many; and something dear, one and many.
 const shops = {
   bakery: ['bakery', 'loaf', 'loaves', 'a birthday cake', 'birthday cakes'],
@@ -96,33 +99,9 @@ export default {
 
   // Playing with friends. who: the name of whoever is playing, or nothing for Ana.
   friends: {
-    ask: 'On your own or with friends?',
+    ...shared('Sum Street'),
     about: 'With friends, you all share one street, and everyone gets sums for their own age. Your own street stays saved.',
-    alone: 'On my own', together: 'With friends', have: 'I have a code',
-    enter: 'Type the code of the invitation', digits: 'It has six digits.', go: 'Join', back: 'Back',
-    coming: 'Joining…', again: 'Try again',
-    problems: {
-      none: 'That code does not open any game. Check it with whoever invited you.',
-      started: 'That game has already started. Ask for an invitation to the next one.',
-      full: 'That game is already full.',
-      busy: 'A lot of people are joining at the same time. Try again in a minute.',
-      rules: 'One of the devices still has the old version of the game. Close the page on all of them and open it again.',
-      offline: 'The game could not be reached. Check your internet connection and try again.',
-      over: 'The game with your friends is over.',
-      left: 'You left the game. The same invitation takes you back.',
-    },
-
-    waiting: 'Waiting room',
-    invite: n => n === 0 ? 'Everyone is here!' : n === 1 ? 'Invite one more friend' : `Invite up to ${n} friends`,
-    code: 'Invitation code', send: 'Send the invitation', copied: 'Invitation copied',
-    message: code => `Play Sum Street with me! The invitation code is ${code}.`,
-    you: 'You', in: 'Here', free: 'Free seat',
-    came: who => `${who} is here.`, went: who => `${who} left.`,
-    how: throws => `Everyone throws the die ${throws} times. Whoever has the most shops wins.`,
-    safe: 'Only people with the invitation can join. There is no chat: you only see the random names.',
-    needed: 'You need at least one friend. If there are only two of you, Ana plays too.',
-    start: n => `Start with ${n}`,
-    host: who => `${who} starts the game when everyone is here.`,
+    how: `Everyone throws the die ${ROUNDS} times. Whoever has the most shops wins.`, needed: 'You need at least one friend. If there are only two of you, Ana plays too.',
 
     round: (n, all) => `Round ${n} of ${all}`,
     yours: 'It is your turn',
@@ -144,18 +123,13 @@ export default {
     passed: who => `${who ?? 'Ana'} walked on.`,
     visit: (id, n) => `The visit to your ${name(id)} earned you ${coins(n)}.`,
     gone: who => `${who} is not here. The game is playing for them.`,
-    left: 'left',
     away: 'The game is playing for you', awayAbout: 'You did not touch anything for a while, and your friends did not have to wait.', comeBack: 'Play again',
     while: 'While you wait:', worth: n => `Worth ${coins(n)}`, gained: n => `Right! You earned ${coins(n)}.`,
-    sending: 'Just a moment…', trouble: 'No connection. Trying again…',
 
-    over: 'End of the game',
     won: who => `${who ?? 'Ana'} has the most shops!`, youWon: 'You have the most shops!', draw: 'It is a draw!',
     shops: shopsOf, shopsAnd: (n, c) => `${shopsOf(n)} and ${coins(c)}`,
     both: (right, all) => `Together you got <b>${right} of ${all}</b> sums right.`,
     practise: 'To practise',
-    more: 'Play again', leave: 'Leave',
-    wants: names => `${names.join(' and ')} ${names.length > 1 ? 'want' : 'wants'} to play again.`,
   },
 
   // id: the shop where the sum comes up.

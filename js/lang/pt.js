@@ -309,6 +309,10 @@ export default {
     changeAgeAsk: band => `<b>Mudar para «${band}»?</b> As tuas casas desaparecem para sempre e começas numa ilha nova.`,
     startOverAsk: '<b>Começar de novo?</b> As tuas casas desaparecem para sempre.',
     keep: 'Manter as casas',
+    friends: 'Jogar com amigos',
+    friendsHow: 'A ilha é de todos e respondem ao mesmo tempo. O que cada um ganha vai para o mesmo monte, para fazerem caminhos e casas. Ganham juntos se todas as terras tiverem uma casa antes de acabarem as perguntas.',
+    friendsLeave: 'Sair do jogo com amigos',
+    friendsHome: 'O teu lugar fica guardado, e os teus amigos continuam a jogar.',
   },
 
   // Pegada Misteriosa. O resto dos textos está em js/footprint/words.

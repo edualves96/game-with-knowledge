@@ -18,7 +18,7 @@ import { WHALES, loadWhales } from './whales/save.js';
 import { LIGHTHOUSE, SLOW, loadLighthouse, today } from './lighthouse/save.js';
 import { CAREER, TOWN as SAVE, arrive, keep } from './arrive.js';
 import { PLAYER, comeBack, leave, newcomer, player, ranking, rightAnswer, send } from './player.js';
-import { $, answerList, closeButton, esc, icon, num, opening, plus } from './ui.js';
+import { $, answerList, closeButton, esc, icon, num, opening, plus, toast } from './ui.js';
 
 const arrival = arrive(); // before anything reads the saves
 fromAddress(location.href);
@@ -34,11 +34,11 @@ const openPostcards = async () => {
 };
 const openStreet = async () => {
   const { createStreet } = await import('./street/game.js');
-  return street ??= createStreet({ openMenu: () => showGameMenu(), invited });
+  return street ??= createStreet({ openMenu: () => showGameMenu(), invited: () => invited('street') });
 };
 const openIsland = async () => {
   const { createIsland } = await import('./island/game.js');
-  return island ??= createIsland({ which: () => ({ met: met('island'), only: subjects() }), openMenu: () => showGameMenu() });
+  return island ??= createIsland({ which: () => ({ met: met('island'), only: subjects() }), openMenu: () => showGameMenu(), invited: () => invited('island') });
 };
 const openFootprint = async () => {
   const { createFootprint } = await import('./footprint/game.js');
@@ -59,14 +59,20 @@ const openLighthouse = async () => {
 // The questions already seen in the other games that use the same ones.
 const met = game => Object.entries({ town: state, football: football.career, island: GAMES.island.saved() }).flatMap(([name, saved]) => name === game ? [] : saved?.seen ?? []);
 
-// An invitation to play with friends, such as #join-482915. The number is handed to the game, and the address becomes the one of the game.
-let invitation = null;
-function invited() { const code = invitation; invitation = null; return code; }
+// An invitation to play with friends, such as #join-island-482915, or only #join-482915 for the street. The number is handed to the game,
+// and the address becomes the one of the game.
+let invitation = null; // { name, code }
+function invited(name) {
+  if (invitation?.name !== name) return null;
+  const { code } = invitation;
+  invitation = null;
+  return code;
+}
 function readInvitation() {
-  const [, code] = location.hash.match(/^#join-(\d{6})$/) ?? [];
-  if (!code) return;
-  invitation = +code;
-  history.replaceState(history.state, '', '#play-street');
+  const [, name = 'street', code] = location.hash.match(/^#join-(?:([a-z]+)-)?(\d{6})$/) ?? [];
+  if (!code || !GAMES[name]?.W.friends) return;
+  invitation = { name, code: +code };
+  history.replaceState(history.state, '', `#play-${name}`);
 }
 // The games in their own folders. W: their texts. anySubject: whether the subjects chosen in the menu matter.
 const GAMES = {
@@ -162,14 +168,6 @@ function drawTown(town) {
 function drawAll() {
   drawTown(state);
   drawHud();
-}
-
-function toast(text) {
-  const el = document.createElement('div');
-  el.className = 'toast';
-  el.textContent = text;
-  $('#toasts').append(el);
-  setTimeout(() => el.remove(), 4300);
 }
 
 function announce(finished) {
@@ -624,7 +622,7 @@ function showGameStart(name) {
 
 // Both ways of losing what you have ask first, like in the town's menu.
 function showGameMenu(confirming = null) {
-  if (game === 'street' && street.together) return showFriendsMenu();
+  if (withFriends()?.together) return showFriendsMenu();
   view = { mode: 'game-menu', game };
   const { W, saved, anySubject } = GAMES[game], { right, wrong, band } = saved();
   const sure = (text, button) => `<p>${text}</p><div class="row"><button class="btn quiet" data-do="game-menu">${W.keep}</button><button class="btn danger" ${button}>${T.startOver}</button></div>`;
@@ -646,7 +644,9 @@ function showGameMenu(confirming = null) {
   if (confirming) sheet.querySelector('[data-do="game-menu"]').focus({ focusVisible: false });
 }
 
-// In a game with friends: nothing here touches your own street.
+// The game being played, if it can be played with friends.
+const withFriends = () => ({ street, island })[game];
+// In a game with friends: nothing here touches what you have on your own.
 function showFriendsMenu() {
   view = { mode: 'game-menu', game };
   const { W, saved } = GAMES[game];
@@ -769,8 +769,8 @@ sheet.addEventListener('click', e => {
     'leave-now': async () => { button.disabled = true; try { await leave(); showRanking(); } catch { askLeave(true); } },
     'come-back': () => { comeBack(); showRanking(); },
     'game-menu': () => showGameMenu(),
-    friends: () => { sheet.close(); street.ask(); },
-    'friends-leave': () => { sheet.close(); street.leaveFriends(); },
+    friends: () => { sheet.close(); withFriends().ask(); },
+    'friends-leave': () => { sheet.close(); withFriends().leaveFriends(); },
     'game-confirm': () => showGameMenu('wipe'),
     'game-wipe': () => wipeGame(),
     again: () => location.reload(), // a browser may remember that a file did not arrive

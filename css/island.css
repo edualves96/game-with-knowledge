@@ -23,6 +23,14 @@
 #island .btn:disabled { opacity: 1; color: var(--soft); }
 .cargo .btn { display: grid; justify-items: center; gap: 2px; padding-inline: 6px; }
 
+/* With friends: how many questions are left, and the ones to remember. */
+.stock { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
+.stock .meter { height: 8px; }
+.stock b { font-variant-numeric: tabular-nums; line-height: 1; }
+#island .owners svg { width: 15px; height: 14px; margin-left: -2px; }
+#island .practise li { display: grid; gap: 2px; font-weight: 400; }
+#island .practise p + p { font-weight: 800; }
+
 /* So that the island does not jump between one land and another. */
 @media (max-width: 859px) and (min-height: 481px) { #is-panel .body { min-height: 206px; align-content: start; } }
 

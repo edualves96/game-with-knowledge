@@ -1,26 +1,31 @@
 // The screens of Isle of Answers: the lands, the questions, and the end of each island. Loaded when the game is first opened (js/main.js).
 
 import * as I from './engine.js';
-import { ISLAND, loadIsland } from './save.js';
+import { ISLAND, loadIsland, tableWaits } from './save.js';
+import { ICON, pieces } from './sheet.js';
 import { Stage } from './stage.js';
 import en from './words/en.js';
 import pt from './words/pt.js';
 import { Clock, begin, clockRow, left, seconds } from '../clock.js';
 import { T } from '../i18n.js';
-import { wording } from '../questions/index.js';
+import { drawQuestion, wording } from '../questions/index.js';
 import { rightAnswer } from '../player.js';
-import { $, answerList, esc, icon, num, opening, plus } from '../ui.js';
+import { $, answerList, esc, icon, opening, plus } from '../ui.js';
 
-const W = { en, pt }[T.code], ICON = { wood: 'timber', stone: 'stone', wheat: 'grain' }, { HARBOUR } = I;
+const W = { en, pt }[T.code], { HARBOUR } = I;
+const { bar: heading, subject, make } = pieces(W);
 
 // which: what questions to draw (js/questions/index.js). openMenu: called by the menu button.
-export function createIsland({ which, openMenu }) {
+// invited: gives the code of the invitation that brought the player here, once.
+export function createIsland({ which, openMenu, invited = () => null }) {
   const panel = $('#is-panel'), bar = $('#is-bar'), clock = new Clock();
   let state = loadIsland(), playing = false, stage = null;
-  let screen = null;  // land, walking, question, verdict, boat or full
+  let screen = null;  // ask, land, walking, question, verdict, boat or full
   let picked = null;  // the land chosen on the map
   let last = null;    // the answer just given: { question, choice, result }
   let news = null;    // what was just built: { at, what: 'house' or 'path', path }
+  let friends = null; // the game with friends, loaded when it is needed
+  let notice = null;  // what happened to it, said once
 
   function save() {
     if (state) try { localStorage.setItem(ISLAND, JSON.stringify(state)); } catch { /* private mode: play on, unsaved */ }
@@ -28,34 +33,26 @@ export function createIsland({ which, openMenu }) {
   const only = () => which().only;
   const cat = at => I.subjectOf(state, at, only());
 
-  /* Always-visible parts */
-
-  const amount = (good, n) => `<span class="store">${icon(ICON[good])}<span aria-hidden="true">${num(n)}</span><span class="unseen">${W.some(num(n), good)}</span></span>`;
-  function drawBar() {
-    bar.innerHTML = `<div class="club"><h1>${W.island(state.island)}</h1><span class="goods">${I.GOODS.map(good => amount(good, state.goods[good])).join(' ')}</span></div>
-      <button class="square" data-is="menu" aria-label="${T.menu}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>`;
-  }
-
   /* Panels */
 
-  const subject = id => `<span class="subject" data-cat="${id}">${T.categories[id]}</span>`;
   const title = text => `<h2 id="is-title" tabindex="-1">${text}</h2>`;
-  const price = cost => `<span class="price">${Object.entries(cost).map(([good, n]) => amount(good, n)).join(' ')}</span>`;
-  // Something to build. What is missing is said under the button.
-  const make = (action, text, cost, can, main) => `<button class="btn costs ${main ? '' : 'quiet'}" data-is="${action}" ${can ? '' : 'disabled'}><span>${text}</span> ${price(cost)}</button>${can ? '' : `<p class="stakes">${W.needs(I.missing(state, cost))}</p>`}`;
   const gives = (kind, n) => kind === 'harbour' ? W.gives.harbour(n) : W.gives.land(n, kind);
   const stakes = (kind, n) => kind === 'harbour' ? W.stakes.harbour(n) : W.stakes.land(n, kind);
 
   const panels = {
+    ask: () => `${title(W.friends.ask)}${notice ? `<p class="heed" role="alert">${W.friends.problems[notice]}</p>` : ''}<p>${W.friends.about}</p>
+      <button class="btn" data-is="alone">${W.friends.alone}</button><button class="btn quiet" data-is="together">${W.friends.together}</button>
+      <button class="link" data-is="code">${W.friends.have}</button>`,
+
     land() {
       const at = picked, { kind, house } = state.lands[at], there = I.reached(state).has(at), near = I.wayTo(state, at) >= 0;
       const top = `<div class="line">${subject(cat(at))}<span class="soft">${W.have(I.houses(state), I.landsOf(state.island))}</span></div>${title(W.kind(kind))}
         ${news ? `<p class="verdict good" role="status">${news.what === 'house' ? W.built : W.opened}</p>` : ''}${state.right + state.wrong ? '' : `<p>${W.how(seconds(state.band))}</p>`}`;
-      if (!there) return `${top}<p>${near ? W.noPath : W.far}</p>${near ? make('open', W.path, I.PATH, I.canOpen(state, at), true) : ''}`;
+      if (!there) return `${top}<p>${near ? W.noPath : W.far}</p>${near ? make('open', W.path, state, I.PATH, I.canOpen(state, at), true) : ''}`;
       const can = I.canBuild(state, at), more = [state.star === at ? W.shines : house ? W.home : ''].filter(Boolean).join(' ');
       return `${top}<p>${gives(kind, I.pay(state, at))}${more ? ` ${more}` : ''}</p>
-        ${can ? make('build', W.house, I.HOUSE, true, true) : ''}<button class="btn ${can ? 'quiet' : ''}" data-is="visit">${W.answer}</button>
-        ${I.wantsHouse(state, at) && !can ? make('build', W.house, I.HOUSE, false) : at !== HARBOUR && !house && !state.lands[at].flag && state.right + state.wrong ? `<p class="stakes">${W.plant}</p>` : ''}`;
+        ${can ? make('build', W.house, state, I.HOUSE, true, true) : ''}<button class="btn ${can ? 'quiet' : ''}" data-is="visit">${W.answer}</button>
+        ${I.wantsHouse(state, at) && !can ? make('build', W.house, state, I.HOUSE, false) : at !== HARBOUR && !house && !state.lands[at].flag && state.right + state.wrong ? `<p class="stakes">${W.plant}</p>` : ''}`;
     },
 
     walking: () => `<div role="status">${title(W.walking)}</div>`,
@@ -90,7 +87,7 @@ export function createIsland({ which, openMenu }) {
   function look() {
     const base = { state, cat };
     if (screen === 'land') return { ...base, picked, taps: true, ready: builds(), fresh: news?.what === 'house' ? { at: news.at, what: 'house' } : null, path: news?.path };
-    if (screen === 'walking') return base;
+    if (screen === 'walking' || screen === 'ask') return base;
     if (screen === 'question') return { ...base, near: state.question.at };
     if (screen === 'full') return { ...base, party: true };
     if (!last) return base; // the boat, after the page was closed
@@ -102,11 +99,39 @@ export function createIsland({ which, openMenu }) {
 
   function draw(focus = '#is-title') {
     clock.stop();
-    drawBar();
+    bar.innerHTML = heading(W.island(state.island), state.goods);
     panel.innerHTML = `<div class="body">${panels[screen]()}</div>`;
     panel.scrollTop = 0;
     if (focus) panel.querySelector(focus)?.focus({ focusVisible: false, preventScroll: true });
     stage.show(look());
+  }
+
+  // Alone or with friends? Asked on arrival, unless a question was left halfway.
+  function ask(why = null) {
+    notice = why;
+    last = null;
+    screen = 'ask';
+    draw();
+    notice = null;
+  }
+
+  // how: 'open' a room, 'code' to type one, 'resume' the game that was going on, or the number of an invitation.
+  let coming = false;
+  async function together(how) {
+    if (coming) return;
+    coming = true;
+    clock.stop();
+    try {
+      const { createFriends } = await import('./friends.js');
+      friends ??= createFriends({
+        W, stage, band: () => state.band, back: why => { if (playing) ask(why); },
+        // Seen with friends is seen, so it does not come up again on your own island.
+        ask: cat => { const question = drawQuestion(state, Math.random, { met: which().met, only: [cat] }); save(); return question; },
+      });
+    } catch { return playing && ask('offline'); } finally { coming = false; }
+    if (!playing) return;
+    screen = null;
+    friends.open(how);
   }
 
   // Works out where the game is and shows it.
@@ -156,6 +181,9 @@ export function createIsland({ which, openMenu }) {
 
   const actions = {
     menu: () => openMenu(),
+    alone: () => go(),
+    together: () => together('open'),
+    code: () => together('code'),
     land(at) {
       if (screen !== 'land') return;
       picked = +at;
@@ -172,6 +200,7 @@ export function createIsland({ which, openMenu }) {
   $('#island').addEventListener('click', e => {
     const button = e.target.closest('button');
     if (!button || button.disabled) return;
+    if (friends?.on && button.dataset.is !== 'menu') return friends.tap(button);
     if (button.dataset.choice) return answer(+button.dataset.choice);
     const [action, ...args] = (button.dataset.is ?? '').split(':');
     actions[action]?.(...args);
@@ -186,9 +215,16 @@ export function createIsland({ which, openMenu }) {
       stage ??= new Stage($('#is-stage'), $('#is-free'), {
         title: W.map, label: (i, there) => { const { kind, flag, house } = state.lands[i]; return W.land(kind, T.categories[cat(i)], { star: state.star === i, flag, house, there }); },
       });
-      go();
+      const code = invited();
+      if (code || tableWaits()) together(code ?? 'resume');
+      else if (state.question || state.cargo) go();
+      else ask();
     },
-    leave() { playing = false; clock.stop(); },
+    leave() { playing = false; clock.stop(); friends?.pause(); },
+    // The game with friends, while it is on the screen.
+    get together() { return !!friends?.on; },
+    leaveFriends() { friends.leave(); },
+    ask() { clock.stop(); ask(); },
 
     start(band) {
       state = I.newGame(band);
@@ -202,7 +238,7 @@ export function createIsland({ which, openMenu }) {
     // After a change of the save in another tab, or of the subjects in the menu.
     reload() {
       state = loadIsland();
-      if (playing && state) go();
+      if (playing && state && !friends?.on) go();
       return !!state;
     },
   };

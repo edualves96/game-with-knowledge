@@ -23,3 +23,12 @@ export function answerList(question, choice, result, only = false) {
     return `<button class="answer ${mark}" data-choice="${i}" ${result ? 'disabled' : ''}><span>${esc(opt)}</span>${note}</button>`;
   }).join('')}</div>`;
 }
+
+// A short message that goes away by itself.
+export function toast(text) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = text;
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), 4300);
+}

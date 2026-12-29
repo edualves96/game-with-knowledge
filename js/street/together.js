@@ -5,6 +5,7 @@
 
 import { FEE, SHOPS } from './engine.js';
 import { sum } from './sums.js';
+import { int, lucky } from '../together/luck.js';
 
 export const RULES = 2; // goes up whenever the same moves would give another game. Devices with different rules do not play together
 export const ROUNDS = 8, MOST = 4;
@@ -17,15 +18,6 @@ export const VISIT = 2, BONUS = 1;       // coins from whoever comes to your sho
 const TIP = 5, SALE = 0.5;                       // for helping someone else, and for serving in your own shop (of its price)
 const ANA = 0.3;                        // how often Ana buys the plot where she stops
 const AUTO = 0.5;                       // how often the game gets it right for someone who left
-
-// The same number drawn gives the same luck on every device.
-const lucky = seed => () => {
-  seed = (seed + 0x6d2b79f5) | 0;
-  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
-const int = (rng, lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
 
 // seats: who plays, by the number of their seat, which is also their colour.
 export function begin(seats, luck) {

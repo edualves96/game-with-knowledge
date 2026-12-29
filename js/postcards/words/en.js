@@ -1,5 +1,8 @@
 // Everything the postcard game says in English. The tables follow the codes in facts.js.
 
+import { DAYS } from '../engine.js';
+import shared from '../../together/words/en.js';
+
 const countries = {
   ad: 'Andorra', al: 'Albania', at: 'Austria', ba: 'Bosnia and Herzegovina', be: 'Belgium', bg: 'Bulgaria', by: 'Belarus', ch: 'Switzerland', cy: 'Cyprus', cz: 'Czechia', de: 'Germany',
   dk: 'Denmark', ee: 'Estonia', es: 'Spain', fi: 'Finland', fr: 'France', gb: 'United Kingdom', gr: 'Greece', hr: 'Croatia', hu: 'Hungary', ie: 'Ireland', is: 'Iceland', it: 'Italy',
@@ -170,4 +173,22 @@ export default {
   whole: 'You know the whole of Europe!',
   wholeBody: (stamps, trips) => `You have all <b>${stamps}</b> stamps in your passport, after <b>${trips}</b> trips.`,
   wholeNext: 'You can keep travelling, so that you do not forget any of it.',
+
+  friends: {
+    ...shared('Postcard Trail'),
+    about: 'With friends, you all set off from the same country, with the same postcards and questions for your own age. Your passport is kept.',
+    how: `Everyone travels at the same time, with the same postcards. You each have ${DAYS} days, so there is no need to hurry. Whoever delivers the most postcards wins.`,
+    needed: 'You need at least one friend.',
+
+    cards,
+    rest: who => who.length > 1 ? 'The others are still travelling' : `${who[0] ?? ''} is still travelling`,
+    restAbout: n => `You are out of days, and you delivered ${n ? cards(n) : 'no postcards'}. The map shows where everyone is.`,
+    news: { card: (who, id) => `${who} delivered a postcard in ${the(id)}`, finished: who => `${who} has finished the trip`, away: who => `${who} left`, back: who => `${who} is back` },
+
+    whoWon: who => `${who} won!`, youWon: 'You won!', draw: 'It’s a draw!',
+    did: (n, right) => `${cards(n)}, ${right} right`,
+    closer: 'You delivered the same number, so the most right answers win.',
+    both: (n, been) => `Together you delivered <b>${cards(n)}</b> and visited <b>${been} ${been === 1 ? 'country' : 'countries'}</b>.`,
+    learn: 'To learn',
+  },
 };

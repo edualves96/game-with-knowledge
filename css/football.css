@@ -31,6 +31,7 @@
 /* The bar */
 .score { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
 .score strong { font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.score small { font-size: .7em; }
 .team { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .team.away { justify-content: flex-end; text-align: right; }
 .team b { font-size: .8rem; line-height: 1.1; overflow-wrap: break-word; min-width: 0; }
@@ -60,6 +61,9 @@
 .pay .total { background: none; padding-top: 2px; font-size: 1.1rem; font-weight: 800; }
 .invite { justify-content: start; }
 .invite svg { width: 52px; height: 52px; flex: none; }
+
+#football .practise li { display: grid; gap: 2px; font-weight: 400; }
+#football .practise p + p { font-weight: 800; }
 
 /* My player */
 .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; }

@@ -1,4 +1,5 @@
-// The other games played with friends: History Express, Times Table Ahoy and Mystery Footprint (together.js in the folder of each one).
+// The other games played with friends: History Express, Times Table Ahoy, Mystery Footprint, Postcard Trail and Tactical Knowledge
+// (together.js in the folder of each one).
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,8 +7,11 @@ import { createHash } from 'node:crypto';
 import { choose, newGame, rightPlace } from '../js/express/engine.js';
 import { inTime, yearOf } from '../js/express/events.js';
 import * as X from '../js/express/together.js';
+import * as B from '../js/football/together.js';
 import * as F from '../js/footprint/together.js';
 import { STEPS, standing, toTurn } from '../js/footprint/engine.js';
+import { DAYS, distances, makeQuestion, near, newGame as passport, ways } from '../js/postcards/engine.js';
+import * as P from '../js/postcards/together.js';
 import * as street from '../js/street/together.js';
 import * as E from '../js/whales/engine.js';
 import * as H from '../js/whales/together.js';
@@ -45,7 +49,9 @@ const nextSquare = good => (g, seat, rng) => {
   return (rng() < good ? H.DO.right : H.DO.wrong) + at;
 };
 const nextClue = good => (g, seat, rng) => g.answers[seat] === null ? (rng() < good ? F.DO.right : F.DO.wrong) + g.clue : 0;
-const GAMES = [[X, TABLES, nextWagon], [H, TABLES.slice(0, 3), nextSquare], [F, TABLES.slice(0, 3), nextClue]];
+const nextCountry = good => (g, seat, rng) => P.finished(g, seat) ? 0 : rng() < good ? P.DO.arrive + P.OPEN.indexOf(pick(rng, near(P.at(g, seat)).filter(id => P.OPEN.includes(id)))) : P.DO.stay;
+const nextKick = good => (g, seat, rng) => g.answers[seat] ? 0 : B.say(g.moment, rng() < .5 ? 0 : 1, rng() < good);
+const PAIRS = TABLES.slice(0, 3), GAMES = [[X, TABLES, nextWagon], [H, PAIRS, nextSquare], [F, PAIRS, nextClue], [P, TABLES, nextCountry], [B, PAIRS, nextKick]];
 
 test('the same moves give the same game on every device, whoever leaves and comes back', () => {
   for (const [G, tables, next] of GAMES) for (let seed = 1; seed <= 60; seed++) {
@@ -60,6 +66,7 @@ test('the same moves give the same game on every device, whoever leaves and come
 test('the moves fit in the numbers of the database, and the common ones are the same in every game', () => {
   assert.ok(X.CALLS.length <= X.DO.right - X.DO.call, 'there is a number for every event');
   assert.ok(X.DO.guess + 1 < X.DO.away && H.DO.wrong + 35 < H.DO.away && F.DO.wrong + F.CLUES - 1 < F.DO.away);
+  assert.ok(P.DO.arrive + P.OPEN.length <= P.DO.stay && P.DO.stay < P.DO.away && B.say(B.ROUND - 1, 1, true) < B.DO.away);
   for (const [G] of GAMES) for (const name of ['away', 'back', 'playFor']) assert.equal(G.DO[name], street.DO[name]);
 });
 
@@ -67,9 +74,10 @@ test('the moves fit in the numbers of the database, and the common ones are the 
 // together, and put the new value here.
 test('devices with the same rules see the same game', () => {
   // With somebody who leaves right at the beginning, because the game then chooses for them.
-  const start = (G, luck) => { const g = G.begin([0, 1], luck), who = G === X ? X.playing(g) : 1; G.follow(g, { seat: 1 - who, what: G.DO.playFor + who, luck }); return g; };
-  const print = G => createHash('sha256').update(JSON.stringify(Array.from({ length: 50 }, (_, i) => start(G, i * 7919 + 1))) + (G.CALLS ?? '')).digest('hex').slice(0, 12);
-  assert.deepEqual([[X.RULES, print(X)], [H.RULES, print(H)], [F.RULES, print(F)]], [[1, '8e32813e34a8'], [1, '9b932a7c179f'], [1, 'cabf6f3dbc03']]);
+  // A whole one, when everything is decided by what the players do.
+  const start = (G, luck) => { if (G === P || G === B) return play(G, [0, 1], luck, (G === P ? nextCountry : nextKick)(.7)).g; const g = G.begin([0, 1], luck), who = G === X ? X.playing(g) : 1; G.follow(g, { seat: 1 - who, what: G.DO.playFor + who, luck }); return g; };
+  const print = G => createHash('sha256').update(JSON.stringify(Array.from({ length: 50 }, (_, i) => start(G, i * 7919 + 1))) + (G.CALLS ?? G.OPEN ?? '')).digest('hex').slice(0, 12);
+  assert.deepEqual([X, H, F, P, B].map(G => [G.RULES, print(G)]), [[1, '8e32813e34a8'], [1, '9b932a7c179f'], [1, 'cabf6f3dbc03'], [1, '1b16d56b3028'], [1, '940aaec08846']]);
 });
 
 /* History Express */
@@ -227,4 +235,114 @@ test('nobody waits for whoever left, and a late answer does not count', () => {
   assert.deepEqual(go(0, F.DO.right + 1), ['answer', 'clue']);
   assert.deepEqual(go(1, F.DO.right), ['back'], 'the answer to the first clue came too late');
   assert.deepEqual([g.clue, g.right[1], g.away], [2, 0, []]);
+});
+
+/* Postcard Trail */
+
+test('everybody sets off with the same postcards, and nobody can run out of them', () => {
+  for (let luck = 1; luck <= 400; luck++) {
+    const g = P.begin([0, 1, 3], luck * 7919), all = [g.start, ...g.bag];
+    assert.ok(all.every(id => P.OPEN.includes(id)) && new Set(all).size === all.length, 'never the same country twice');
+    all.slice(1).forEach((id, i) => { const steps = distances(all[i], P.OPEN)[id]; assert.ok(steps >= 2 && steps <= (i ? 3 : 2), `${all[i]} to ${id}: ${steps}`); });
+    assert.ok(g.bag.length * 2 > DAYS, 'not even with every answer right');
+  }
+});
+
+test('each one has the same number of days, and only goes to a country that is next to theirs', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const seats = TABLES[seed % TABLES.length], { g, seen } = play(P, seats, seed, nextCountry(.7), seed % 2 ? .04 : 0);
+    for (const seat of seats) {
+      const path = g.path[seat];
+      assert.ok(g.days[seat] === DAYS || g.away.includes(seat));
+      assert.equal(g.days[seat], seen.filter(e => e.who === seat && ['go', 'card', 'stay'].includes(e.kind)).length);
+      assert.equal(g.cards[seat], seen.filter(e => e.who === seat && e.kind === 'card').length);
+      path.slice(1).forEach((id, i) => assert.ok(near(path[i]).includes(id)));
+    }
+  }
+  const g = P.begin([0, 1], 5), far = P.OPEN.find(id => id !== g.start && !near(g.start).includes(id)), kinds = (seat, what) => P.follow(g, { seat, what, luck: 1 }).map(e => e.kind);
+  assert.deepEqual([kinds(0, P.DO.arrive + P.OPEN.indexOf(far)), kinds(0, P.DO.stay - 1), kinds(2, P.DO.stay), g.days[0]], [[], [], [], 0]);
+  assert.deepEqual(kinds(0, P.DO.stay), ['stay']);
+  assert.deepEqual([g.days, P.at(g, 0), g.over], [{ 0: 1, 1: 0 }, g.start, false]);
+});
+
+test('there is always a way to the mailbox and a question about it, for every age', () => {
+  for (let seed = 1; seed <= 120; seed++) {
+    const rng = seeded(seed), g = P.begin([0, 1], luckOf(rng)), solo = ['b1', 'b2', 'b3', 'b4'].map(passport)[seed % 4];
+    while (!P.finished(g, 0)) {
+      const s = { ...solo, at: P.at(g, 0), to: P.to(g, 0) }, options = ways(s, P.OPEN, rng), steps = distances(s.to, P.OPEN), id = options.reduce((a, b) => steps[b] < steps[a] ? b : a);
+      assert.ok(options.every(o => near(s.at).includes(o) && P.OPEN.includes(o)) && steps[id] === steps[s.at] - 1, `${s.at} to ${s.to}: ${options}`);
+      const { opts, right, of } = makeQuestion(s, id, 'name', rng);
+      assert.ok(of === id && opts.length === 4 && opts[right]);
+      P.follow(g, { seat: 0, what: P.DO.arrive + P.OPEN.indexOf(id), luck: 1 });
+    }
+    assert.ok(g.cards[0] >= 4, 'every answer right delivers at least four postcards in twelve days');
+  }
+});
+
+test('nobody waits for whoever left on the trip, and the most postcards win, then the most right answers', () => {
+  const g = P.begin([0, 1, 2], 9), go = (seat, what) => P.follow(g, { seat, what, luck: 1 }).map(e => e.kind);
+  for (let i = 0; i < DAYS; i++) { go(0, P.DO.stay); go(1, P.DO.stay); }
+  assert.ok(!g.over);
+  assert.deepEqual(go(0, P.DO.playFor + 2), ['away', 'over']);
+  assert.deepEqual(P.ranking(g).map(p => p.first), [true, true, true]);
+  g.cards = { 0: 2, 1: 3, 2: 3 };
+  g.path[2] = [g.start, g.start];
+  assert.deepEqual(P.ranking(g).map(p => [p.seat, p.first]), [[2, true], [1, false], [0, false]]);
+});
+
+/* Tactical Knowledge */
+
+test('a right answer takes the ball forward, unless the other closed that side and got it right too', () => {
+  const luck = 3, start = () => B.begin([0, 1], luck), go = (g, seat, side, right) => B.follow(g, { seat, what: B.say(g.moment, side, right), luck: 1 });
+  const both = (g, [side, right], [closed, other]) => { const who = g.ball; go(g, B.rival(g, who), closed, other); return go(g, who, side, right).find(e => e.kind === 'moment'); };
+  for (const [mine, theirs, how] of [[[0, true], [1, true], 'pass'], [[0, true], [0, false], 'pass'], [[1, true], [1, true], 'stopped'], [[1, false], [0, false], 'missed'], [[1, false], [1, true], 'missed']]) {
+    const g = start(), who = g.ball;
+    assert.equal(both(g, mine, theirs).how, how);
+    assert.deepEqual([g.ball, g.step], how === 'pass' ? [who, 1] : [B.rival(g, who), 0]);
+  }
+  const g = start(), who = g.ball, other = B.rival(g, who);
+  assert.deepEqual(go(g, who, 0, true).map(e => e.kind), ['answer'], 'waits for the other');
+  assert.deepEqual(go(g, who, 1, true), [], 'only once');
+  assert.deepEqual(B.follow(g, { seat: other, what: B.say(1, 0, true), luck: 1 }), [], 'about another question');
+  go(g, other, 1, true);
+  assert.equal(both(g, [1, true], [0, true]).how, 'goal');
+  assert.deepEqual([g.goals[who], g.goals[other], g.ball, g.step], [1, 0, other, 0]);
+});
+
+test('each one starts a half, and a draw goes to penalties that always end', () => {
+  let shootouts = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const { g, seen } = play(B, [0, 2], seed, nextKick(.6), seed % 4 ? 0 : .05), moments = seen.filter(e => e.kind === 'moment'), normal = moments.slice(0, B.MOMENTS), kicks = moments.slice(B.MOMENTS);
+    assert.deepEqual([normal[0].who, normal[B.HALF].who, normal[B.HALF].step, normal.length], [g.first, B.rival(g, g.first), 0, B.MOMENTS]);
+    assert.equal(g.goals[0] + g.goals[2], normal.filter(e => e.how === 'goal').length);
+    assert.equal(!!kicks.length, g.goals[0] === g.goals[2]);
+    if (!kicks.length) continue;
+    shootouts++;
+    kicks.forEach((e, i) => assert.ok(e.shot && e.penalties && e.who === (i % 2 ? B.rival(g, g.first) : g.first)));
+    assert.ok(g.kicks[0] === g.kicks[2] && g.kicks[0] <= B.KICKS && (g.scored[0] !== g.scored[2] || g.kicks[0] === B.KICKS));
+  }
+  assert.ok(shootouts > 20);
+});
+
+test('whoever knows more usually wins, and starting with the ball does not help', () => {
+  let better = 0, first = 0, wins = 0;
+  for (let seed = 1; seed <= 1500; seed++) {
+    const { g } = play(B, [0, 1], seed, (g, seat, rng) => nextKick(seat ? .6 : .85)(g, seat, rng)), [top, last] = B.ranking(g);
+    if (last.first) continue;
+    wins++; better += top.seat === 0; first += top.seat === g.first;
+  }
+  assert.ok(better / wins > .75 && better / wins < .95, `${better / wins}`);
+  assert.ok(Math.abs(first / wins - .5) < .05, `${first / wins}`);
+});
+
+test('the match goes on without whoever left, who never scores meanwhile', () => {
+  const g = B.begin([0, 1], 3), go = (seat, what) => B.follow(g, { seat, what, luck: 1 });
+  assert.deepEqual(go(0, B.DO.playFor + 1).map(e => e.kind), ['away'], 'and nothing moves before somebody answers');
+  while (!g.over) go(0, B.say(g.moment, 0, true));
+  assert.ok(g.goals[0] >= 3 && g.goals[1] === 0, `${g.goals[0]}`);
+  const h = B.begin([0, 1], 3);
+  B.follow(h, { seat: 0, what: B.say(0, 0, true), luck: 1 });
+  assert.deepEqual(B.follow(h, { seat: 0, what: B.DO.playFor + 1, luck: 1 }).map(e => e.kind), ['away', 'moment']);
+  assert.deepEqual(B.follow(h, { seat: 1, what: B.say(0, 0, true), luck: 1 }).map(e => e.kind), ['back'], 'the answer came too late');
+  assert.deepEqual([h.moment, h.away, h.answers], [1, [], { 0: null, 1: null }]);
 });

@@ -1,5 +1,8 @@
-// Where Postcard Trail keeps its save. The home page looks here too, without loading the whole game.
-export const TRAIL = 'postcard-trail';
+// Where Postcard Trail is kept. Apart from the game, so that the home page can look without loading it.
+// The room of a game with friends has a place of its own (js/together/room.js), so your passport stays as it was.
+
+export const TRAIL = 'postcard-trail', TABLE = 'postcard-trail-friends';
+
 export function loadTrail() {
   try {
     const saved = JSON.parse(localStorage.getItem(TRAIL));

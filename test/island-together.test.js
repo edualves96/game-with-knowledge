@@ -16,6 +16,10 @@ import expressEn from '../js/express/words/en.js';
 import expressPt from '../js/express/words/pt.js';
 import footprintEn from '../js/footprint/words/en.js';
 import footprintPt from '../js/footprint/words/pt.js';
+import footballEn from '../js/football/words/en.js';
+import footballPt from '../js/football/words/pt.js';
+import postcardsEn from '../js/postcards/words/en.js';
+import postcardsPt from '../js/postcards/words/pt.js';
 import whalesEn from '../js/whales/words/en.js';
 import whalesPt from '../js/whales/words/pt.js';
 import { LANGUAGES } from '../js/i18n.js';
@@ -156,8 +160,8 @@ test('the texts say who did what, in both languages', () => {
 test('every game with friends has all the texts of the waiting room, with its own name', () => {
   const shape = o => Object.entries(o).map(([k, v]) => typeof v === 'object' && v ? `${k}{${shape(v)}}` : `${k}:${typeof v}`).sort().join();
   assert.equal(shape(enShared('X')), shape(ptShared('X')));
-  for (const [a, b] of [[en, pt], [streetEn, streetPt], [expressEn, expressPt], [footprintEn, footprintPt], [whalesEn, whalesPt]]) assert.equal(shape(a.friends), shape(b.friends));
-  for (const [code, shared, games] of [['en', enShared, { street: streetEn, island: en, express: expressEn, footprint: footprintEn, whales: whalesEn }], ['pt', ptShared, { street: streetPt, island: pt, express: expressPt, footprint: footprintPt, whales: whalesPt }]]) {
+  for (const [a, b] of [[en, pt], [streetEn, streetPt], [expressEn, expressPt], [footprintEn, footprintPt], [whalesEn, whalesPt], [postcardsEn, postcardsPt], [{ friends: footballEn }, { friends: footballPt }]]) assert.equal(shape(a.friends), shape(b.friends));
+  for (const [code, shared, games] of [['en', enShared, { street: streetEn, island: en, express: expressEn, footprint: footprintEn, whales: whalesEn, postcards: postcardsEn, football: { friends: footballEn } }], ['pt', ptShared, { street: streetPt, island: pt, express: expressPt, footprint: footprintPt, whales: whalesPt, postcards: postcardsPt, football: { friends: footballPt } }]]) {
     for (const [game, { friends }] of Object.entries(games)) {
       const { title } = LANGUAGES[code][game];
       for (const key of [...Object.keys(shared('X')), 'how', 'needed']) assert.ok(friends[key], `${game} ${code}: ${key}`);
@@ -170,7 +174,7 @@ test('every game with friends has all the texts of the waiting room, with its ow
 
 test('the database has room for every game that can be played with friends', () => {
   const allowed = read('database/together-2.sql').match(/check \(game in \(([^)]+)\)\)/)[1];
-  for (const game of ['street', 'island', 'express', 'footprint', 'whales']) {
+  for (const game of ['street', 'island', 'express', 'footprint', 'whales', 'postcards', 'football']) {
     assert.ok(allowed.includes(`'${game}'`), game);
     assert.ok(read(`js/${game}/friends.js`).includes(`game: '${game}'`));
   }

@@ -44,6 +44,12 @@ export function kickOff(state) {
 export const isShot = state => state.match.ball === 'us' && state.match.step === steps(state).ours - 1;
 export const goldenGoal = state => state.match.asked >= MATCH.questions;
 
+// Two questions of different subjects, for the player to choose one.
+export function pair(state, rng = Math.random, which = {}) {
+  const one = pickQuestion(state, rng, which);
+  return [one, pickQuestion(state, rng, { ...which, besides: one })];
+}
+
 // Gets the next question ready. With the ball, the player first picks one of two subjects.
 // Whatever is waiting stays until it is answered: closing the game is not a way out.
 // which: what to draw from, as in js/questions/index.js.
@@ -58,8 +64,7 @@ export function prepare(state, rng = Math.random, which = {}) {
   if (m.ball === 'them') {
     m.question = drawQuestion(state, rng, which);
   } else {
-    const one = pickQuestion(state, rng, which);
-    m.options = [one, pickQuestion(state, rng, { ...which, besides: one })];
+    m.options = pair(state, rng, which);
   }
   return m;
 }

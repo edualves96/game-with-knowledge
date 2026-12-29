@@ -6,7 +6,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const wait = ms => new Promise(done => setTimeout(done, ms));
 
 // Our side is hero, left, right, back and keeper. Theirs is r1 (who carries the ball) to r4 and rkeeper.
-const GOAL = [[124, 13], [176, 13]];
+const GOAL = [[124, 13], [176, 13]], OWN = [[124, 407], [176, 407]];
 const CONFETTI = ['#ffc531', '#d9382f', '#3f9be8', '#3fae6b', '#d6336c', '#ffffff'];
 
 // Where everybody stands with the ball at our feet...
@@ -28,7 +28,23 @@ function defend(step, steps) {
     r2: [84, y + 2], r3: [216, y + 2], r4: [150, y - 78], keeper: [150, 387], rkeeper: [150, 36],
   };
 }
-const stance = ({ ball: who, step }, { ours, theirs }) => who === 'us' ? attack(step, ours) : defend(step, theirs);
+// With a friend, the other side attacks the way we do, only downwards...
+const turned = ([x, y]) => [x, FIELD.h - y];
+const SAME = { hero: 'r1', left: 'r2', right: 'r3', back: 'r4', keeper: 'rkeeper' }; // who does the same on each side
+function mirror(spots) {
+  const pairs = Object.entries(SAME).flatMap(([a, b]) => [[a, turned(spots[b])], [b, turned(spots[a])]]);
+  return { ...Object.fromEntries(pairs), ball: turned(spots.ball) };
+}
+// ...and in a penalty everybody else waits in the middle.
+const PENALTY = {
+  hero: [150, 122], ball: [150, 98], rkeeper: [150, 30], keeper: [150, 386],
+  left: [44, 224], back: [78, 224], right: [112, 224], r1: [154, 224], r2: [190, 224], r3: [222, 224], r4: [254, 224],
+};
+// facing: whether the other side is a friend.
+function stance({ ball: who, step, facing, penalties }, { ours, theirs }) {
+  const spots = penalties ? PENALTY : who === 'us' || facing ? attack(step, ours) : defend(step, theirs);
+  return who === 'them' && facing ? mirror(spots) : spots;
+}
 
 export class Pitch {
   // free: the part of the screen not covered by anything, where the action should be.
@@ -49,8 +65,9 @@ export class Pitch {
   }
 
   // Draws the ground and everybody on it, but only when something changed.
+  // kits: { ours, theirs }, the colours of each side in a match with a friend, instead of those of the clubs.
   dress(career, rival = null) {
-    const { club, look } = career, sign = JSON.stringify([club, look, rival]);
+    const { club, look } = career, { kits } = this, sign = JSON.stringify([club, look, rival, kits]);
     if (this.club !== club) {
       this.svg.querySelector('.ground').innerHTML = ground(club);
       this.stage.dataset.club = club;
@@ -58,7 +75,7 @@ export class Pitch {
     }
     if (this.sign === sign) return;
     this.sign = sign;
-    const kit = KITS[club], theirs = rival === null ? null : rivalKit(club, rival), actors = {
+    const kit = kits?.ours ?? KITS[club], theirs = rival === null ? null : kits?.theirs ?? rivalKit(club, rival), actors = {
       ...(theirs && { rkeeper: cap(KEEPERS.theirs, 2, 1), r4: cap(theirs, 3, 1), r3: cap(theirs, 1, 1), r2: cap(theirs, 0, 1), r1: cap(theirs, 4, 1) }),
       keeper: cap(KEEPERS.ours, 0), back: cap(kit, 2), left: cap(kit, 1), right: cap(kit, 4),
       cup: `<g class="lifted">${trophy}</g>`,
@@ -122,9 +139,9 @@ export class Pitch {
     this.look(150, spots.ball[1]);
   }
 
-  // Where the ball can go: rings on two team-mates, or on two corners of the goal.
+  // Where the ball can go: rings on two team-mates, or on two corners of the goal. When a friend attacks, on theirs.
   offer(match, steps, shot) {
-    const spots = stance(match, steps), rings = shot ? GOAL : [spots.left, spots.right];
+    const spots = stance(match, steps), rings = match.ball === 'us' ? shot ? GOAL : [spots.left, spots.right] : shot ? OWN : [spots.r2, spots.r3];
     this.svg.querySelector('.marks').innerHTML = match.options.map(({ cat }, i) => {
       const [x, y] = rings[i], [bx, by] = spots.ball;
       return `<g data-pick="${i}" data-cat="${cat}" class="mark"><line x1="${bx}" y1="${by}" x2="${x}" y2="${y}"/><circle cx="${x}" cy="${y}" r="${shot ? 13 : 22}"/></g>`;
@@ -156,7 +173,7 @@ export class Pitch {
   }
 
   // Plays what an answer caused, ending with everybody ready for the next question.
-  // before and after are { ball, step }, with no after if the match is over. words has the shout for a goal.
+  // before and after are { ball, step }, with no after if the match is over. side: as you see it. words has the shout for a goal.
   async play({ event, side, before, after, steps, cheer, words }) {
     const turn = this.stop(), from = stance(before, steps), to = after && stance(after, steps);
     const go = async (spots, ms, follow = spots.ball) => {
@@ -188,7 +205,15 @@ export class Pitch {
     } else if (event === 'closer') {
       if (await go({ r1: [178, from.r1[1] + 22], ball: [186, from.r1[1] + 42], hero: [104, from.hero[1]] }, 480)) return;
     } else if (event === 'conceded') {
-      if (await go({ ball: [174, 407], keeper: [128, 392] }, 1100)) return;
+      if (await go({ ball: OWN[side ?? 1], keeper: [side === 0 ? 172 : 128, 392] }, 1100)) return;
+    } else if (event === 'passed') { // a friend, to one of their own
+      if (await go({ ball: from[side ? 'r3' : 'r2'], r1: [150, from.r1[1] + 30] }, 480)) return;
+    } else if (event === 'cut') {
+      const to = from[side ? 'r3' : 'r2'], spot = [(from.ball[0] + to[0]) / 2, (from.ball[1] + to[1]) / 2];
+      if (await go({ [side ? 'left' : 'hero']: spot, ball: [spot[0], spot[1] - 20] }, 650)) return;
+    } else if (event === 'kept') {
+      const [x] = OWN[side ?? 0];
+      if (await go({ ball: [x, 384], keeper: [x, 393] }, 900)) return;
     }
     if (to) await go(to, 0);
   }

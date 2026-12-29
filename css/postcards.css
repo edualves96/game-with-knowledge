@@ -10,15 +10,16 @@
 .lit .good { fill: #a9e2bf; stroke: var(--right); }
 .lit [data-pick], .sign[data-pick] { cursor: pointer; }
 .lit [data-pick]:hover { fill: #ffe26b; }
-.route { pointer-events: none; fill: none; stroke: var(--ink); stroke-linecap: round; }
-.route circle { fill: var(--ink); stroke: none; }
-.box, .postie { pointer-events: none; transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
+.route { pointer-events: none; fill: none; stroke: var(--way, var(--ink)); stroke-linecap: round; }
+.route circle { fill: var(--way, var(--ink)); stroke: none; }
+.route g { stroke: var(--way); }
+.box, .postie, .fellow { pointer-events: none; transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
 .box > g { animation: nudge 2.4s ease-in-out infinite; }
-.postie .boat { display: none; }
+:is(.postie, .fellow) .boat { display: none; }
 .sailing .postie .boat { display: block; }
 .sailing .postie .shadow { display: none; }
 .postie.going > g { animation: march .7s ease-in-out; }
-#world.still, .still .box, .still .postie { transition: none; }
+#world.still, .still :is(.box, .postie, .fellow) { transition: none; }
 .sign text { font-size: 15px; font-weight: 800; fill: var(--ink); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(255, 255, 255, .92); stroke-width: 4px; stroke-linejoin: round; }
 .sign:not([data-pick]) { pointer-events: none; }
 .sign .pin { fill: var(--ink); stroke: #fff; stroke-width: 2; }
@@ -29,6 +30,7 @@
 .sign.button:hover rect { fill: #fff0a8; }
 
 /* The panel */
+#postcards .owners svg { width: 18px; height: 13px; margin-left: -1px; color: #c7533a; }
 .ways { display: grid; gap: 8px; }
 .pictures { grid-template-columns: 1fr 1fr; }
 .pictures .answer { justify-content: center; min-height: 76px; }

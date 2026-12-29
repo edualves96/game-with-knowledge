@@ -104,13 +104,18 @@ export function prepare(s, rng = Math.random) {
   if (trip.question && !exists(trip.question)) trip.question = null;
   const open = openTo(s), good = id => near(s.at).includes(id) && open.includes(id);
   if (trip.question || (trip.options?.length && trip.options.every(good))) return trip;
+  trip.options = ways(s, open, rng);
+  return trip;
+}
 
-  const around = near(s.at).filter(good), steps = distances(s.to, open);
+// The countries on offer from here: always one on the shortest way to the mailbox, and then rather those with something to learn.
+// open: the countries that take part.
+export function ways(s, open, rng = Math.random) {
+  const around = near(s.at).filter(id => open.includes(id)), steps = distances(s.to, open);
   const best = Math.min(...around.map(id => steps[id]));
   const way = around.includes(s.to) ? s.to : shuffle(around.filter(id => steps[id] === best), rng).sort((a, b) => need(s, b) - need(s, a))[0];
   const others = shuffle(around.filter(id => id !== way), rng).sort((a, b) => Math.sign(need(s, b)) - Math.sign(need(s, a)));
-  trip.options = shuffle([way, ...others.slice(0, OPTIONS - 1)], rng);
-  return trip;
+  return shuffle([way, ...others.slice(0, OPTIONS - 1)], rng);
 }
 
 // how: 'name' if it was chosen by its name, 'map' if it was pointed at on the map.

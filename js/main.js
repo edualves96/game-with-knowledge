@@ -26,11 +26,11 @@ const counter = import('./visit.js').catch(() => null); // some ad blockers stop
 const sheet = $('#sheet');
 const clock = new Clock();
 const scene = new Scene($('#town'), id => game === 'town' && openBuilding(id));
-const football = createFootball({ which: () => ({ met: met('football'), only: subjects() }), openMenu: () => showGameMenu() });
+const football = createFootball({ which: () => ({ met: met('football'), only: subjects() }), openMenu: () => showGameMenu(), invited: () => invited('football') });
 let postcards = null, street = null, island = null, footprint = null, express = null, whales = null, lighthouse = null; // loaded when they are first opened, so that the home page stays light
 const openPostcards = async () => {
   const { createPostcards } = await import('./postcards/game.js');
-  return postcards ??= createPostcards({ openMenu: () => showGameMenu() });
+  return postcards ??= createPostcards({ openMenu: () => showGameMenu(), invited: () => invited('postcards') });
 };
 const openStreet = async () => {
   const { createStreet } = await import('./street/game.js');
@@ -76,7 +76,7 @@ function readInvitation() {
 }
 // The games in their own folders. W: their texts. anySubject: whether the subjects chosen in the menu matter.
 const GAMES = {
-  football: { W: T.football, anySubject: true, saved: () => football.career, get: async () => football },
+  football: { W: T.football, anySubject: true, saved: () => football.career, get: async () => { await football.ready(); return football; } },
   postcards: { W: T.postcards, anySubject: false, saved: () => postcards ? postcards.game : loadTrail(), get: openPostcards },
   street: { W: T.street, anySubject: false, saved: () => street ? street.game : loadStreet(), get: openStreet },
   island: { W: T.island, anySubject: true, saved: () => island ? island.game : loadIsland(), get: openIsland },
@@ -468,7 +468,7 @@ function route(left) {
     if (left) focusCard(left);
     return;
   }
-  if (wanted === game) { if (invitation) street.open(); return; }
+  if (wanted === game) { if (invitation) withFriends().open(); return; }
   if (game) goHome();
   if (wanted === 'town') { if (state) play(); else showStart(); } else if (GAMES[wanted].saved()) playGame(wanted); else showGameStart(wanted);
 }
@@ -645,7 +645,7 @@ function showGameMenu(confirming = null) {
 }
 
 // The game being played, if it can be played with friends.
-const withFriends = () => ({ street, island, express, whales, footprint })[game];
+const withFriends = () => ({ football, postcards, street, island, footprint, express, whales })[game];
 // In a game with friends: nothing here touches what you have on your own.
 function showFriendsMenu() {
   view = { mode: 'game-menu', game };

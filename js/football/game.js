@@ -4,30 +4,48 @@ import { CLUBS, CUP, LOOKS, MATCH, SKINS, STARS_NEEDED } from './config.js';
 import * as F from './engine.js';
 import { KITS, crest, portrait, rivalKit, skinColour, surroundings } from './art.js';
 import { Pitch } from './pitch.js';
+import { CAREER, TABLE } from './save.js';
 import { Clock, begin, clockRow, left, seconds } from '../clock.js';
 import { T } from '../i18n.js';
-import { wording } from '../questions/index.js';
+import { markSeen, wording } from '../questions/index.js';
 import { rightAnswer } from '../player.js';
-import { $, answerList, esc, icon, num, opening, plus } from '../ui.js';
-
-const SAVE = 'tactical-knowledge';
+import { $, answerList, esc, icon, menuButton, num, opening, plus } from '../ui.js';
 
 // which: what questions to draw (js/questions/index.js). openMenu: called by the menu button.
-export function createFootball({ which, openMenu }) {
+// invited: gives the code of the invitation that brought the player here, once.
+export function createFootball({ which, openMenu, invited = () => null }) {
   const panel = $('#fb-panel'), bar = $('#fb-bar'), clock = new Clock();
   let state = load(), playing = false, pitch = null;
-  let screen = null; // club, look, choose, question, verdict, report, invited or cup
+  let screen = null; // ask, club, look, choose, question, verdict, report, invited or cup
   let last = null;   // the answer just given: { question, choice, result, match }
   let note = '';     // a line under the looks, such as missing coins
+  let door = null;   // to the match with a friend
+  let fresh = false; // a career that has just begun, and starts with how you look
 
   function load() {
     try {
-      const saved = JSON.parse(localStorage.getItem(SAVE));
+      const saved = JSON.parse(localStorage.getItem(CAREER));
       return saved?.v === 1 ? saved : null;
     } catch { return null; }
   }
   function save() {
-    if (state) try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch { /* private mode: play on, unsaved */ }
+    if (state) try { localStorage.setItem(CAREER, JSON.stringify(state)); } catch { /* private mode: play on, unsaved */ }
+  }
+
+  // What only matters once the game is opened, so that the home page stays light.
+  async function ready() {
+    if (door) return;
+    const [{ createDoor }, { default: words }] = await Promise.all([import('../together/door.js'), T.code === 'pt' ? import('./words/pt.js') : import('./words/en.js')]);
+    door ??= createDoor({
+      F: words, id: 'fb', place: TABLE, playing: () => playing, going: () => clock.stop(),
+      show: () => { screen = 'ask'; draw('#fb-title'); gather(); },
+      load: async back => (await import('./friends.js')).createFriends({
+        F: words, pitch, back, solo: () => state,
+        // Seen with a friend is seen, so it does not come up again in your own career.
+        offer: () => { const two = F.pair(state, Math.random, { met: which().met }); save(); return two; },
+        chosen: question => { markSeen(state, question); save(); },
+      }),
+    });
   }
 
   const W = () => T.football;
@@ -43,7 +61,7 @@ export function createFootball({ which, openMenu }) {
           <strong role="img" aria-label="${W().score(W().clubs[club], match.us, rivalName(club, match.rival), match.them)}">${match.us} – ${match.them}</strong>
           <span class="team away"><b>${rivalName(club, match.rival)}</b>${crest(rivalKit(club, match.rival))}</span></div>`
       : `<div class="club">${crest(KITS[club])}<h1>${W().clubs[club]}</h1><span class="coins" role="img" aria-label="${W().coins(num(state.coins))}">${icon('coin')}<b>${num(state.coins)}</b></span></div>`;
-    bar.innerHTML = `${middle}<button class="square" data-fb="menu" aria-label="${T.menu}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>`;
+    bar.innerHTML = `${middle}${menuButton('fb')}`;
   }
 
   const counter = match => {
@@ -58,6 +76,8 @@ export function createFootball({ which, openMenu }) {
   const cupRow = won => `<ol class="rounds">${W().rounds.map((name, i) => `<li class="${i < won ? 'done' : i === won ? 'now' : ''}">${name}</li>`).join('')}</ol>`;
 
   const panels = {
+    ask: () => door.panel(),
+
     club() {
       const cup = F.inCup(state), rival = F.nextRival(state);
       const goal = cup
@@ -150,8 +170,15 @@ export function createFootball({ which, openMenu }) {
     document.querySelector('meta[name="theme-color"]').content = surroundings(state.club);
   }
 
+  // You with your own team around, and not the one of a match with a friend.
+  function gather(zoom) {
+    pitch.kits = null;
+    pitch.gather(state, zoom);
+  }
+
   // Works out where the career is and shows it.
   function go() {
+    pitch.kits = null;
     last = null;
     note = '';
     const phase = F.phase(state);
@@ -211,7 +238,10 @@ export function createFootball({ which, openMenu }) {
     done: () => { F.closeReport(state); save(); go(); },
     sign: () => { F.sign(state); save(); go(); },
     club: () => go(),
-    look: () => { screen = 'look'; note = ''; draw('#fb-title'); pitch.gather(state, 2.4); },
+    alone: () => fresh ? actions.look() : go(),
+    together: () => door.actions.together(),
+    code: () => door.actions.code(),
+    look: () => { fresh = false; screen = 'look'; note = ''; draw('#fb-title'); gather(2.4); },
     skin: i => { state.look.skin = +i; changed(`[data-fb="skin:${i}"]`); },
     wear: (kind, id) => {
       const done = F.wear(state, kind, id);
@@ -234,40 +264,48 @@ export function createFootball({ which, openMenu }) {
   $('#football').addEventListener('click', e => {
     const button = e.target.closest('button');
     if (!button || button.disabled) return;
+    if (door?.on && button.dataset.fb !== 'menu') return door.tap(button);
     if (button.dataset.choice) return answer(+button.dataset.choice);
     const [action, ...args] = (button.dataset.fb ?? '').split(':');
     actions[action]?.(...args);
   });
 
   return {
-    key: SAVE,
+    key: CAREER,
+    ready,
     get career() { return state; },
     seen: () => state?.seen ?? [],
     clubName: () => W().clubs[state.club],
 
     open() {
       playing = true;
-      pitch ??= new Pitch($('#fb-stage'), $('#fb-free'), side);
-      go();
+      pitch ??= new Pitch($('#fb-stage'), $('#fb-free'), i => door.on ? door.tap({ dataset: { fb: `side:${i}` } }) : side(i));
+      if (door.welcome(invited())) return;
+      if (F.phase(state) === 'club') door.ask();
+      else go(); // left halfway
     },
-    leave() { playing = false; clock.stop(); pitch?.stop(); },
+    leave() { playing = false; clock.stop(); door?.pause(); pitch?.stop(); },
+    // The match with a friend, while it is on the screen.
+    get together() { return !!door?.on; },
+    leaveFriends: () => door.leave(),
+    ask: () => door.ask(),
 
     start(band) {
       state = F.newCareer(band);
+      fresh = true;
       save();
       this.open();
-      actions.look();
     },
     wipe() {
-      localStorage.removeItem(SAVE);
+      localStorage.removeItem(CAREER);
       state = null;
     },
     // Other subjects were chosen: the two on offer may have to change.
-    newSubjects() { if (playing && screen === 'choose') go(); },
+    newSubjects() { if (playing && !door.on && screen === 'choose') go(); },
     // After a change of the save in another tab.
     reload() {
       state = load();
-      if (playing && state) go();
+      if (playing && state && !door.on) go();
       return !!state;
     },
   };

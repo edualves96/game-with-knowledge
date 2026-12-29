@@ -1,5 +1,8 @@
 // Tudo o que o jogo dos postais diz em português europeu. As tabelas seguem os códigos de facts.js.
 
+import { DAYS } from '../engine.js';
+import shared from '../../together/words/pt.js';
+
 // O artigo de cada país, para poder dizer "da Grécia", "aos Países Baixos" ou "em Portugal".
 const countries = {
   ad: ['', 'Andorra'], al: ['a', 'Albânia'], at: ['a', 'Áustria'], ba: ['a', 'Bósnia-Herzegovina'], be: ['a', 'Bélgica'], bg: ['a', 'Bulgária'], by: ['a', 'Bielorrússia'],
@@ -182,4 +185,22 @@ export default {
   whole: 'Conheces a Europa toda!',
   wholeBody: (stamps, trips) => `Juntaste os <b>${stamps}</b> carimbos do passaporte, em <b>${trips}</b> viagens.`,
   wholeNext: 'Podes continuar a viajar, para não te esqueceres de nada.',
+
+  friends: {
+    ...shared('Rota dos Postais'),
+    about: 'Com amigos, partem todos do mesmo país, com os mesmos postais e perguntas para a idade de cada um. O teu passaporte fica guardado.',
+    how: `Viajam todos ao mesmo tempo, com os mesmos postais. Cada um tem ${DAYS} dias, por isso não é preciso ter pressa. Ganha quem entregar mais postais.`,
+    needed: 'Falta pelo menos um amigo.',
+
+    cards,
+    rest: who => who.length > 1 ? 'Os outros ainda estão a viajar' : `${who[0] ?? ''} ainda está a viajar`,
+    restAbout: n => `Acabaram os teus dias, e entregaste ${n ? cards(n) : 'zero postais'}. No mapa vês por onde anda cada um.`,
+    news: { card: (who, id) => `${who} entregou um postal ${in_(id)}`, finished: who => `${who} já acabou a viagem`, away: who => `${who} saiu`, back: who => `${who} voltou` },
+
+    whoWon: who => `${who} ganhou!`, youWon: 'Ganhaste!', draw: 'Empate!',
+    did: (n, right) => `${cards(n)}, ${right} ${right === 1 ? 'certa' : 'certas'}`,
+    closer: 'Entregaram os mesmos postais, e ganha quem acertou em mais perguntas.',
+    both: (n, been) => `Juntos entregaram <b>${cards(n)}</b> e passaram por <b>${been} ${been === 1 ? 'país' : 'países'}</b>.`,
+    learn: 'Para aprenderes',
+  },
 };

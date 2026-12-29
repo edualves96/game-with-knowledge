@@ -294,6 +294,10 @@ export default {
     changeAgeAsk: band => `<b>Change to “${band}”?</b> Your career will be gone for good, and a new one starts at the village club.`,
     startOverAsk: '<b>Start over?</b> Your career will be gone for good.',
     keep: 'Keep my career',
+    friends: 'Play with a friend',
+    friendsHow: 'Whoever has the ball chooses a side, and the other chooses the side to close. Then you both answer at the same time. A right answer takes the ball forward, and the second in a row is a goal, unless the other closes that side and is right too.',
+    friendsLeave: 'Leave the game with your friend',
+    friendsHome: 'Your seat is kept. If you take long, the other one goes on without you until you are back.',
   },
 
   // Isle of Answers. The rest of its texts is in js/island/words.
@@ -382,6 +386,10 @@ export default {
     changeAgeAsk: band => `<b>Change to “${band}”?</b> Your passport will be gone for good, and a new one starts in Portugal.`,
     startOverAsk: '<b>Start over?</b> Your passport will be gone for good.',
     keep: 'Keep my passport',
+    friends: 'Play with friends',
+    friendsHow: 'You all set off from the same country, with the same postcards, and travel at the same time. Each answer takes a day, and everyone has the same number of days, so there is no need to hurry. Whoever delivers the most postcards wins, and if it is the same number, whoever got the most answers right.',
+    friendsLeave: 'Leave the game with friends',
+    friendsHome: 'Your seat is kept while the others are playing.',
   },
 
   // Sum Street. The rest of its texts are in js/street/words, which only comes with the game.

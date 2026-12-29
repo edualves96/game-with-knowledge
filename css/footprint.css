@@ -24,7 +24,6 @@ button.beast:hover { background: #fff3d9; }
 .fled svg { opacity: .4; }
 #footprint .owners svg { width: 16px; height: 16px; margin-left: -1px; color: #7d5133; }
 #footprint .practise li { background: var(--well); border-radius: 8px; padding: 8px 12px; }
-.mate:empty { display: none; }
 
 /* One animal alone */
 .table.alone { display: block; }

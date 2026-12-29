@@ -297,6 +297,10 @@ export default {
     changeAgeAsk: band => `<b>Mudar para «${band}»?</b> A tua carreira desaparece para sempre e começas outra no clube da aldeia.`,
     startOverAsk: '<b>Começar de novo?</b> A tua carreira desaparece para sempre.',
     keep: 'Manter a carreira',
+    friends: 'Jogar com um amigo',
+    friendsHow: 'Quem tem a bola escolhe um lado, e o outro escolhe o lado que fecha. Depois respondem os dois ao mesmo tempo. Uma resposta certa faz avançar a bola, e a segunda seguida é golo, a não ser que o outro feche esse lado e também acerte.',
+    friendsLeave: 'Sair do jogo com o teu amigo',
+    friendsHome: 'O teu lugar fica guardado. Se demorares, o outro continua sem ti até voltares.',
   },
 
   // Ilha dos Saberes. O resto dos textos está em js/island/words.
@@ -385,6 +389,10 @@ export default {
     changeAgeAsk: band => `<b>Mudar para «${band}»?</b> O teu passaporte desaparece para sempre e começas outro em Portugal.`,
     startOverAsk: '<b>Começar de novo?</b> O teu passaporte desaparece para sempre.',
     keep: 'Manter o passaporte',
+    friends: 'Jogar com amigos',
+    friendsHow: 'Partem todos do mesmo país, com os mesmos postais, e viajam ao mesmo tempo. Cada resposta gasta um dia, e todos têm os mesmos dias, por isso não é preciso ter pressa. Ganha quem entregar mais postais e, se entregarem os mesmos, quem acertar em mais perguntas.',
+    friendsLeave: 'Sair do jogo com amigos',
+    friendsHome: 'O teu lugar fica guardado enquanto os outros estiverem a jogar.',
   },
 
   // Rua das Contas. O resto dos textos está em js/street/words, que só se carrega com o jogo.

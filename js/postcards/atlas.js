@@ -12,6 +12,7 @@ export const postie = `<ellipse cy="1" rx="13" ry="4" fill="rgba(20,40,60,.25)" 
   <path d="M-9 0L-7 -20Q0 -25 7 -20L9 0Z" fill="#c7533a"/>${c(0, -27, 8, '#e6b98a')}${c(-2.8, -26.5, 1.2, '#23303d')}${c(2.8, -26.5, 1.2, '#23303d')}
   <path d="M-2.5 -22.800q2.5 2 5 0" fill="none" stroke="#23303d" stroke-width="1.2" stroke-linecap="round"/><path d="M-10 -31Q0 -34 10 -31L8 -33Q7 -40 0 -40T-8 -33Z" fill="#2f6fb5"/>
   <path d="M-6 -20L8 -8" stroke="#6b4528" stroke-width="2"/><rect x="4" y="-12" width="13" height="10" rx="2" fill="#8a5a34"/><path d="M5 -11l5.5 4 5.5-4" fill="none" stroke="#f3e6c6" stroke-width="1.4"/>`;
+export const postieIn = coat => coat ? postie.replace('#c7533a', coat) : postie; // with a coat of another colour
 export const mailbox = `<ellipse cy="1" rx="9" ry="3" fill="rgba(20,40,60,.25)"/><rect x="-2" y="-18" width="4" height="19" fill="#7d5133"/>
   <path d="M-13 -17V-28A7 7 0 0 1 -6 -35H7A7 7 0 0 1 14 -28V-17Z" fill="#d8382f"/><path d="M-13 -17V-28A6.5 7 0 0 1 0 -28V-17Z" fill="#a92a25"/><path d="M7 -27V-41H15V-36H9.500V-27Z" fill="#ffc531"/>`;
 
@@ -22,7 +23,7 @@ export class Atlas {
     this.free = free;
     stage.innerHTML = `<svg id="world" viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">
         <path class="around" d="${AROUND}"/><g class="countries">${Object.keys(SHAPES).map(id => `<path data-id="${id}" d="${SHAPES[id]}"/>`).join('')}</g>
-        <g class="lit"></g><g class="route"></g><g class="signs"></g><g class="box"><g>${mailbox}</g></g><g class="postie"><g>${postie}</g></g></svg>
+        <g class="lit"></g><g class="route"></g><g class="others"></g><g class="signs"></g><g class="box"><g>${mailbox}</g></g><g class="postie"><g>${postie}</g></g></svg>
       <div class="confetti" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => `<i style="left:${(i * 37) % 100}%;--c:${CONFETTI[i % CONFETTI.length]};animation-delay:${-(i * 0.73) % 5}s;animation-duration:${3.6 + (i % 5) * 0.5}s"></i>`).join('')}</div>`;
     this.world = stage.querySelector('#world');
     this.part = name => this.world.querySelector(`.${name}`);
@@ -34,16 +35,18 @@ export class Atlas {
     for (const el of [free, stage]) new ResizeObserver(() => this.aim()).observe(el);
   }
 
-  // view: { been: countries in colour, fit: what must be in sight, here: where the postie is, names: countries with their name,
+  // view: { been: countries in colour, fit: what must be in sight, here: where the postie is, or null to leave them out, names: countries with their name,
   //   lit: countries in yellow, good: the one with a green edge, pins: { country: letter }, picks: whether lit ones can be tapped,
   //   box: where the mailbox is, path: the way so far, party: whether to celebrate }
+  // With friends, also { coat: the colour of the postie, others: [{ id, colour, at }], and routes: [{ path, colour }] instead of path }.
   show(view) {
     const before = this.view;
-    this.view = { names: [], lit: [], pins: {}, path: [], ...view };
+    this.view = { names: [], lit: [], pins: {}, others: [], routes: [{ path: view.path ?? [] }], ...view };
+    if (before?.coat !== view.coat) this.part('postie').firstElementChild.innerHTML = postieIn(view.coat);
     const been = new Set(view.been);
     for (const [id, el] of Object.entries(this.countries)) el.style.fill = been.has(id) ? PALETTE[COLOUR[id]] : '';
     this.stage.classList.toggle('champion', !!view.party);
-    const moved = before && before.here !== view.here;
+    const moved = before?.here && view.here && before.here !== view.here;
     this.world.classList.toggle('sailing', !!moved && !LAND[before.here].includes(view.here));
     if (!before) this.world.classList.add('still');
     this.aim();
@@ -54,6 +57,12 @@ export class Atlas {
       void walker.getBoundingClientRect();
       walker.classList.add('going');
     }
+  }
+
+  // The others went on, and nothing else changed.
+  meet(others) {
+    this.view.others = others;
+    this.fellows();
   }
 
   // Finds the closest look that still has everything in the free part of the screen, and never beyond the edge of the map.
@@ -79,17 +88,39 @@ export class Atlas {
     this.dress();
   }
 
+  // Where something of a fixed size goes, a few pixels away from the middle of a country.
+  at(id, dx = 0, dy = 0, size = 1) {
+    const { z } = this.camera;
+    return `translate(${(CENTRES[id][0] + dx / z).toFixed(1)}px, ${(CENTRES[id][1] + dy / z).toFixed(1)}px) scale(${(size / z).toFixed(4)})`;
+  }
+
+  // The others stand side by side when they are in the same country. Each one keeps their own figure, so that it walks to the next one.
+  fellows() {
+    const group = this.part('others'), { others, here } = this.view, taken = here ? [here] : [];
+    for (const el of [...group.children]) if (!others.some(({ id }) => `${id}` === el.dataset.who)) el.remove();
+    for (const { id, colour, at } of others) {
+      let el = group.querySelector(`[data-who="${id}"]`);
+      if (!el) {
+        group.insertAdjacentHTML('beforeend', `<g class="fellow" data-who="${id}">${postieIn(colour)}</g>`);
+        el = group.lastElementChild;
+      }
+      const beside = [0, -24, 24, -48][taken.filter(place => place === at).length];
+      taken.push(at);
+      el.style.transform = this.at(at, beside, 0, 0.85);
+    }
+  }
+
   // Everything that keeps its size on the screen, whatever the camera does.
   dress() {
-    const { x, y, z, free } = this.camera, { here, box, names, lit, good, pins, picks, path } = this.view;
-    const at = (id, dx = 0, dy = 0) => `translate(${(CENTRES[id][0] + dx / z).toFixed(1)}px, ${(CENTRES[id][1] + dy / z).toFixed(1)}px) scale(${(1 / z).toFixed(4)})`;
+    const { x, y, z, free } = this.camera, { here, box, names, lit, good, pins, picks, routes } = this.view, at = (...where) => this.at(...where);
     const onScreen = id => [CENTRES[id][0] * z + x, CENTRES[id][1] * z + y];
     const pick = id => picks && lit.includes(id) ? ` data-pick="${id}"` : '';
 
     // Among pins, the postie steps out of the way of the one that would be covered.
-    const covered = Object.keys(pins).some(id => { const [a, b] = [onScreen(id), onScreen(here)]; return Math.abs(a[0] - b[0]) < 28 && Math.abs(a[1] - b[1]) < 38; });
-    this.part('postie').style.transform = at(here);
+    const covered = !here || Object.keys(pins).some(id => { const [a, b] = [onScreen(id), onScreen(here)]; return Math.abs(a[0] - b[0]) < 28 && Math.abs(a[1] - b[1]) < 38; });
+    if (here) this.part('postie').style.transform = at(here);
     this.part('postie').style.display = covered ? 'none' : '';
+    this.fellows();
     this.part('box').style.transform = box ? at(box, box === here ? 27 : 0) : '';
     this.part('box').style.display = box ? '' : 'none';
     // The Vatican has no shape on this map, and others are hard to see, so they get a ring.
@@ -97,10 +128,14 @@ export class Atlas {
       const [, , w, h] = boxOf(id), small = Math.max(w, h) * z < 26, how = `class="${id === good ? 'good' : 'on'}"${pick(id)}`;
       return (SHAPES[id] ? `<path ${how} d="${SHAPES[id]}"/>` : '') + (small ? `<circle ${how} cx="${CENTRES[id][0]}" cy="${CENTRES[id][1]}" r="${(15 / z).toFixed(1)}"/>` : '');
     }).join('');
-    this.part('route').innerHTML = path.slice(1).map((id, i) => {
-      const [a, b] = [CENTRES[path[i]], CENTRES[id]], bend = [(a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.12, (a[1] + b[1]) / 2 - (b[0] - a[0]) * 0.12];
-      return `<path d="M${a}Q${bend.map(Math.round)} ${b}" stroke-width="${(4 / z).toFixed(1)}" stroke-dasharray="0 ${(9 / z).toFixed(1)}"/>`;
-    }).join('') + [...new Set(path.slice(0, -1))].map(id => `<circle cx="${CENTRES[id][0]}" cy="${CENTRES[id][1]}" r="${(4.5 / z).toFixed(1)}"/>`).join('');
+    // Two ways between the same countries bend differently, so that both can be seen.
+    this.part('route').innerHTML = routes.map(({ path, colour }, n) => {
+      const bend = 0.12 + 0.1 * n, line = path.slice(1).map((id, i) => {
+        const [a, b] = [CENTRES[path[i]], CENTRES[id]], middle = [(a[0] + b[0]) / 2 + (b[1] - a[1]) * bend, (a[1] + b[1]) / 2 - (b[0] - a[0]) * bend];
+        return `<path d="M${a}Q${middle.map(Math.round)} ${b}" stroke-width="${(4 / z).toFixed(1)}" stroke-dasharray="0 ${(9 / z).toFixed(1)}"/>`;
+      }).join('') + [...new Set(path.slice(0, -1))].map(id => `<circle cx="${CENTRES[id][0]}" cy="${CENTRES[id][1]}" r="${(4.5 / z).toFixed(1)}"/>`).join('');
+      return colour ? `<g style="--way:${colour}">${line}</g>` : line;
+    }).join('');
 
     // Names look for a place where they cover nothing: first on the country, then around it.
     const taken = [], hits = r => taken.some(t => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1]);

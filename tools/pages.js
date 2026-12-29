@@ -6,8 +6,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BANDS, CATEGORIES, DATABASE, LINKS } from '../js/config.js';
+import { MOST as ON_TRAIN } from '../js/express/together.js';
+import { MOST as ON_TRAIL } from '../js/footprint/together.js';
 import { MOST as ON_ISLAND } from '../js/island/together.js';
 import { MOST as ON_STREET } from '../js/street/together.js';
+import { MOST as AT_SEA } from '../js/whales/together.js';
 import { BANK, linesOf } from '../js/questions/index.js';
 import { moving, pictures } from './art.js';
 import en from '../site/en.js';
@@ -19,7 +22,7 @@ import { inAddress } from '../js/subjects.js';
 export const SITE = 'https://gameofknowledge.pt/'; // the old address knows it too: tools/old-address.js
 export const SITES = [en, pt];
 const GAMES = ['town', 'football', 'postcards', 'street', 'island', 'footprint', 'express', 'whales', 'lighthouse']; // each has a page, a card on the home page and a picture in tools/art.js
-const FRIENDS = { street: ON_STREET, island: ON_ISLAND }; // how many people can play together
+const FRIENDS = { street: ON_STREET, island: ON_ISLAND, footprint: ON_TRAIL, express: ON_TRAIN, whales: AT_SEA }; // how many people can play together
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 const words = site => LANGUAGES[site.code]; // those of the games

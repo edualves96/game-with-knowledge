@@ -42,15 +42,15 @@ const openIsland = async () => {
 };
 const openFootprint = async () => {
   const { createFootprint } = await import('./footprint/game.js');
-  return footprint ??= createFootprint({ openMenu: () => showGameMenu() });
+  return footprint ??= createFootprint({ openMenu: () => showGameMenu(), invited: () => invited('footprint') });
 };
 const openExpress = async () => {
   const { createExpress } = await import('./express/game.js');
-  return express ??= createExpress({ openMenu: () => showGameMenu() });
+  return express ??= createExpress({ openMenu: () => showGameMenu(), invited: () => invited('express') });
 };
 const openWhales = async () => {
   const { createWhales } = await import('./whales/game.js');
-  return whales ??= createWhales({ openMenu: () => showGameMenu() });
+  return whales ??= createWhales({ openMenu: () => showGameMenu(), invited: () => invited('whales') });
 };
 const openLighthouse = async () => {
   const { createLighthouse } = await import('./lighthouse/game.js');
@@ -645,7 +645,7 @@ function showGameMenu(confirming = null) {
 }
 
 // The game being played, if it can be played with friends.
-const withFriends = () => ({ street, island })[game];
+const withFriends = () => ({ street, island, express, whales, footprint })[game];
 // In a game with friends: nothing here touches what you have on your own.
 function showFriendsMenu() {
   view = { mode: 'game-menu', game };

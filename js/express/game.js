@@ -3,25 +3,30 @@
 import { ALL, ERAS, eraOf, inTime } from './events.js';
 import { picture } from './art.js';
 import * as E from './engine.js';
-import { EXPRESS, loadExpress } from './save.js';
+import { EXPRESS, TABLE, loadExpress } from './save.js';
 import { Stage } from './stage.js';
 import en from './words/en.js';
 import pt from './words/pt.js';
 import { Clock, begin, clockRow, left, seconds } from '../clock.js';
 import { T } from '../i18n.js';
 import { rightAnswer } from '../player.js';
-import { $, esc, num, opening, plus } from '../ui.js';
+import { createDoor } from '../together/door.js';
+import { $, esc, gameBar, num, opening, plus } from '../ui.js';
 
 const W = { en, pt }[T.code];
 
-// openMenu: called by the menu button.
-export function createExpress({ openMenu }) {
+// openMenu: called by the menu button. invited: gives the code of the invitation that brought the player here, once.
+export function createExpress({ openMenu, invited = () => null }) {
   const panel = $('#ex-panel'), bar = $('#ex-bar'), clock = new Clock();
   let state = loadExpress(), playing = false, stage = null;
-  let screen = null;  // home, question, verdict, left, timeline or event
+  let screen = null;  // ask, home, question, verdict, left, timeline or event
   let chosen = null;  // the place tapped
   let last = null;    // the answer just given
   let shown = null;   // the event whose page is open
+  const door = createDoor({
+    F: W.friends, id: 'ex', place: TABLE, playing: () => playing, show: () => { screen = 'ask'; draw(); }, going: () => clock.stop(),
+    load: async back => (await import('./friends.js')).createFriends({ W, stage, solo: () => state, back }),
+  });
 
   function save() {
     if (state) try { localStorage.setItem(EXPRESS, JSON.stringify(state)); } catch { /* private mode: play on, unsaved */ }
@@ -31,8 +36,7 @@ export function createExpress({ openMenu }) {
 
   function drawBar() {
     const step = screen === 'question' ? state.train.done + 1 : screen === 'verdict' ? state.train.done : 0;
-    bar.innerHTML = `<div class="club"><h1>${T.express.title}</h1>${step ? `<span class="soft">${W.step(step, E.PLACED)}</span>` : ''}</div>
-      <button class="square" data-ex="menu" aria-label="${T.menu}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>`;
+    bar.innerHTML = gameBar('ex', T.express.title, step ? W.step(step, E.PLACED) : '');
   }
 
   /* Panels */
@@ -42,6 +46,8 @@ export function createExpress({ openMenu }) {
   const timeline = () => `<button class="btn quiet" data-ex="timeline">${W.timeline}</button>`;
 
   const panels = {
+    ask: door.panel,
+
     home: () => `${state.trains ? progress() : `<p>${W.how(seconds(state.band))}</p>`}
       <button class="btn" data-ex="start">${state.trains ? W.another : W.start}</button>${state.trains ? timeline() : ''}`,
 
@@ -86,7 +92,7 @@ export function createExpress({ openMenu }) {
       return { wagons: train.wagons, whole: true, fresh: id, good: right, chosen: right || place === null ? null : place < to ? place : place + 1 };
     }
     if (screen === 'left') return { wagons: train.wagons, whole: true, leaving: true, party: E.whole(state) && train.fresh.length };
-    return screen === 'event' ? { alone: shown } : { wagons: screen === 'home' ? inTime(state.found.slice(-5)) : [], label: W.latest };
+    return screen === 'event' ? { alone: shown } : { wagons: screen === 'home' || screen === 'ask' ? inTime(state.found.slice(-5)) : [], label: W.latest };
   }
 
   /* Putting a screen up */
@@ -125,6 +131,8 @@ export function createExpress({ openMenu }) {
 
   const actions = {
     menu: () => openMenu(),
+    alone: () => go(),
+    ...door.actions,
     start() { E.close(state); E.start(state); go(); },
     pick(place) {
       if (screen !== 'question') return;
@@ -152,6 +160,7 @@ export function createExpress({ openMenu }) {
   $('#express').addEventListener('click', e => {
     const button = e.target.closest('button');
     if (!button || button.disabled) return;
+    if (door.on && button.dataset.ex !== 'menu') return door.tap(button);
     const [action, ...args] = (button.dataset.ex ?? '').split(':');
     actions[action]?.(...args);
   });
@@ -163,9 +172,15 @@ export function createExpress({ openMenu }) {
     open() {
       playing = true;
       stage ??= new Stage($('#ex-stage'), $('#ex-free'), W);
-      go();
+      if (door.welcome(invited())) return;
+      if (state.train && !E.over(state.train)) go(); // left halfway
+      else door.ask();
     },
-    leave() { playing = false; clock.stop(); },
+    leave() { playing = false; clock.stop(); door.pause(); },
+    // The game with friends, while it is on the screen.
+    get together() { return door.on; },
+    leaveFriends: () => door.leave(),
+    ask: () => door.ask(),
 
     start(band) {
       state = E.newGame(band);
@@ -179,7 +194,7 @@ export function createExpress({ openMenu }) {
     // After a change of the save in another tab.
     reload() {
       state = loadExpress();
-      if (playing && state) go();
+      if (playing && state && !door.on) go();
       return !!state;
     },
   };

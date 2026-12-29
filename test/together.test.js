@@ -251,7 +251,7 @@ test('what goes wrong when coming in is told', () => pretend(async ({ room, db, 
 }));
 
 test('closing the page keeps the seat, and leaving does too, but does not open the game by itself again', () => pretend(async ({ room, page, asked, kept }) => {
-  const { tableWaits, TABLE } = await import('../js/street/save.js');
+  const { TABLE } = await import('../js/street/save.js'), { waits } = await import('../js/together/save.js'), tableWaits = () => waits(TABLE);
   await room.join(482915);
   page.dispatchEvent(new Event('pagehide'));
   assert.deepEqual(asked.at(-1).at(1).closing, true);

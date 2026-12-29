@@ -1,6 +1,10 @@
 // Everything Times Table Ahoy says in English.
 
-const whales = ['the blue whale', 'the sperm whale', 'the humpback whale', 'the calf'];
+import { SUMS } from '../together.js';
+import shared from '../../together/words/en.js';
+
+const whales = ['the blue whale', 'the sperm whale', 'the humpback whale', 'the calf'], yours = whales.map(name => name.replace('the', 'your'));
+const some = n => `${n} ${n === 1 ? 'whale' : 'whales'}`, sums = n => `${n} ${n === 1 ? 'sum' : 'sums'}`;
 
 export default {
   how: seconds => `Four whales are hiding in this sea. Every square is a sum: get it right and you look into that square with the spyglass. You have ${seconds} seconds for each sum.`,
@@ -34,6 +38,43 @@ export default {
   review: n => n === 1 ? 'The <b>?</b> is a sum you missed. It will come up again.' : 'Each <b>?</b> is a sum you missed. They will come up again.',
   times: 'Times table: rows times columns', missed: 'to practise', missing: 'still to find',
   ready: 'Back',
+
+  // With a friend. who: a random name, such as SpeedyPenguin. i: which of the four whales.
+  friends: {
+    ...shared('Times Table Ahoy', { pair: true }),
+    about: 'With a friend, each of you hides your own whales and looks for the other’s, with sums for your own age. Your times table is kept.',
+    how: `Each of you hides four whales and looks for the other’s, both at the same time. You have ${SUMS} sums each, so there is no need to hurry.`,
+    needed: 'You need one friend.',
+
+    hide: 'Hide your whales',
+    hideHow: 'Tap a whale and then the place where it goes. Tap it again to turn it.',
+    hideTap: 'They are in random places now. Move any you like.',
+    hidden: 'Leave them here', shuffle: 'Shuffle',
+    picked: i => `You chose ${whales[i]}. Where does it go?`,
+    moved: i => `You moved ${whales[i]}.`,
+    pickFirst: 'Tap a whale first.',
+    noRoom: i => `There is no room for ${whales[i]} there: whales never touch.`,
+    waitHide: who => `${who} is still hiding the whales`,
+    waitHideAbout: n => `After that, you each have ${sums(n)} to find the other’s whales.`,
+
+    search: who => `The whales of ${who} are in this sea. The sum is the number of the row times the number of the column.`,
+    sums: n => `${sums(n)} left`,
+    whales: some,
+    noMore: 'You have no more sums',
+    onward: 'Continue',
+    rest: who => `${who} is still looking`,
+    restAbout: (who, n, all) => `You found ${some(n)} with ${sums(all)}. This is your sea, and the circles are the places where ${who} has already seen a whale.`,
+    news: { hidden: who => `${who} has hidden the whales`, whole: (who, i) => `${who} found ${yours[i]}`, finished: who => `${who} has finished looking`, away: who => `${who} left`, back: who => `${who} is back` },
+
+    whoWon: who => `${who} won!`, youWon: 'You won!', draw: 'It’s a draw!',
+    did: (n, all) => `${some(n)}, ${sums(all)}`,
+    fewer: 'You found the same whales, and whoever needed fewer sums wins.',
+    both: (right, all) => `Together you got <b>${right} of ${all}</b> sums right.`,
+    practise: 'To practise',
+
+    sea: 'Your sea: six rows and six columns of squares',
+    square: (row, col, i, seen) => `row ${row}, column ${col}: ${i < 0 ? 'only water' : whales[i]}${seen ? ', already seen' : ''}`,
+  },
 
   // For people who listen to the screen.
   sea: 'The sea: six rows and six columns of squares',

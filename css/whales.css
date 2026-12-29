@@ -5,6 +5,7 @@
 
 /* The sea in squares: --cell is the side of one, from js/whales/stage.js */
 .chart { position: absolute; display: grid; --all: calc(var(--cell) * 6.4); grid-template: calc(var(--cell) * .52) var(--all) / calc(var(--cell) * .52) var(--all); gap: 8px; padding: 0 7px 7px 0; }
+.chart.plain { grid-template: 0 var(--all) / 0 var(--all); gap: 0; padding: 7px; }
 .chart[hidden] { display: none; }
 .along, .downward { display: grid; gap: calc(var(--cell) * .08); font-weight: 800; font-size: clamp(.7rem, calc(var(--cell) * .41), 1.4rem); line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); }
 .along { grid-area: 1 / 2; grid-template-columns: repeat(6, var(--cell)); align-items: center; }
@@ -22,6 +23,15 @@
 .squares .fog { background: #b9cbd8; }
 .squares .looking { background: #ffe6a3; box-shadow: inset 0 0 0 3px #b35c00; }
 .chart svg { position: relative; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+/* With a friend: your whales, and the ones nobody found */
+.moving rect { stroke: #ffc531; stroke-width: 9px; }
+.unfound { opacity: .62; }
+#whales .owners svg { width: 21px; height: 14px; margin-left: -1px; color: #2f6f9c; }
+#whales .practise li { background: var(--well); border-radius: 8px; padding: 8px 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.where-to { min-height: 2.8em; display: grid; align-items: center; font-weight: 700; }
+
+.wh-end .title { overflow-wrap: anywhere; }
 
 /* What has just been found */
 .latest .appearing { animation: surface .5s cubic-bezier(.3, 1.5, .5, 1); transform-box: fill-box; transform-origin: center; }
@@ -54,7 +64,7 @@
   .wh-question h2 { font-size: 1.35rem; }
   #whales .answer { min-height: 48px; font-size: 1.2rem; }
   #whales .wh-question .soft, .wh-done .verdict, .wh-done .progress { display: none; }
-  .wh-done .title { font-size: 1.4rem; }
+  .wh-done .title, .wh-end .title { font-size: 1.4rem; }
 }
 
 @keyframes surface { from { transform: scale(.4); opacity: 0; } }

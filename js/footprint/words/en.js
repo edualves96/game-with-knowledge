@@ -1,5 +1,7 @@
 // Everything Mystery Footprint says in English.
 
+import shared from '../../together/words/en.js';
+
 // Each animal: its name, a clue that only fits this one (small letters, no full stop), and a fact.
 const animals = {
   cow: ['cow', 'it gives almost all the milk we drink', 'Its stomach has four parts.'],
@@ -131,8 +133,36 @@ export default {
   look: 'Tap an animal to find out more.',
   ready: 'Back',
 
+  // With a friend. who: a random name, such as SpeedyPenguin.
+  friends: {
+    ...shared('Mystery Footprint', { pair: true }),
+    about: 'With a friend, you both follow the same footprints, each with the time for your own age. Your notebook is kept.',
+    how: 'There are four footprints, with the same clues for both of you. One of you getting a clue right is enough. If you both miss two clues, the animal runs away.',
+    needed: 'You need one friend.',
+
+    step: (trail, clue) => `Footprint ${trail}, clue ${clue}`,
+    trail: (n, all) => `Footprint ${n} of ${all}`,
+    stakes: ['One of you getting it right is enough.', 'If you both miss again, the animal runs away.', 'It ran away, but you can still find out who it was.'],
+    answered: who => `${who} has answered.`,
+    thinking: who => `${who} is still thinking.`,
+    absent: who => `${who} is not here now.`,
+    mate: {
+      right: { right: who => `${who} got it right too.`, wrong: who => `${who} missed it, but one of you is enough.` },
+      wrong: { right: who => `${who} got it right, so it does not count as a miss.`, wrong: who => `${who} missed it too.` },
+    },
+    wait: 'Waiting for the answer',
+    clues: n => `${n} ${n === 1 ? 'clue' : 'clues'} right`,
+    so: (n, all) => all === 1 ? 'That was the first footprint.' : `So far you have caught ${n} of ${all}.`,
+    following: 'Follow the next footprint', end: 'See how it went',
+    news: { away: who => `${who} left`, back: who => `${who} is back` },
+
+    result: (n, all) => n === all ? 'You caught all four!' : n === 0 ? 'They all ran away!' : `You caught ${n} of ${all}!`,
+    close: { all: 'What a fine pair of detectives!', some: 'The footprints are always different. Shall we follow four more?' },
+    learn: 'To learn',
+  },
+
   // For whoever hears the screen.
   table: 'The animals on the table',
   turned: id => `${capital(name(id))}, already turned over`,
-  marks: { gone: 'turned over now', kept: 'stays on the table' },
+  marks: { gone: 'turned over now', kept: 'stays on the table', caught: 'caught', fled: 'ran away' },
 };

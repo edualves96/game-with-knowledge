@@ -1,6 +1,6 @@
 /* History Express. Where everything goes on the screen is in game.css. */
 
-#ex-stage { background: #c5e7f2; }
+#ex-stage { background: #c5e7f2; isolation: isolate; }
 .hills { position: absolute; inset: 0; width: 100%; height: 100%; }
 .convoy { position: absolute; inset: 0; }
 .unit { position: absolute; }
@@ -30,18 +30,24 @@
 .tight .gap[aria-pressed="true"] i { inset: 0 -4px 11px; }
 .tight .load { grid-template: minmax(0, 1fr) / 34% minmax(0, 1fr); gap: 3px; padding: 1px 3px; border-width: 3px; }
 .tight .long .load { grid-template-columns: 24% minmax(0, 1fr); }
+.tight .rider .load { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .tight .load b { font-size: .7rem; line-height: 1.04; }
 .tight .load em { font-size: .72rem; line-height: 1.1; }
 .wagon.good .load { background: #dff5e3; box-shadow: 0 0 0 4px var(--right); animation: couple .6s ease-out; }
 .wagon.bad .load { background: #fff0d0; box-shadow: 0 0 0 4px #c96f00; animation: couple .6s ease-out; }
 .big .load { grid-template-rows: minmax(0, 1fr); border-width: 7px; padding: 8px; }
 
+/* With friends: the colour of whoever placed the wagon */
+.by { position: absolute; z-index: 1; top: -5px; right: -3px; width: 17px; height: 17px; border-radius: 50%; background: var(--who); box-shadow: 0 0 0 2.5px #fff, 0 2px 4px rgba(20, 40, 60, .5); }
+
 /* The places between the wagons */
 .gap::before { content: ""; position: absolute; inset: auto -1px 11px; height: 3px; background: #3a4756; }
 .gap i { position: absolute; inset: 8% 3px 22px; display: grid; place-items: center; border: 2.5px dashed #a85400; border-radius: 8px; background: rgba(255, 250, 240, .8); color: #8a4500; font: 800 1.15rem/1 inherit; }
 button.gap { cursor: pointer; background: none; border-radius: 8px; }
 button.gap i::after { content: "+"; }
-button.gap:hover i { background: #fff3d9; }
+button.gap:enabled:hover i { background: #fff3d9; }
+button.gap:disabled { cursor: default; }
+button.gap:disabled:not([aria-pressed="true"]) i { opacity: .55; }
 .gap[aria-pressed="true"] i { background: #ffe1a8; border-style: solid; inset: 2% -4px 18px; z-index: 1; }
 .gap[aria-pressed="true"] i::after { content: none; }
 .gap i svg { width: 100%; height: 100%; min-height: 0; max-height: 44px; }
@@ -54,6 +60,8 @@ button.gap:hover i { background: #fff3d9; }
 .puffs { animation: chug 1.8s ease-in-out infinite; transform-origin: 36px 26px; }
 
 /* The panel */
+#express .owners svg { width: 17px; height: 13px; margin-left: -2px; color: #c96f00; }
+.telling { display: grid; gap: 8px; }
 .arriving { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 12px; }
 .arriving .icon { width: 52px; height: 52px; padding: 3px; border-radius: 10px; background: #f8ecd2; }
 .arriving .icon svg { display: block; width: 100%; height: 100%; }

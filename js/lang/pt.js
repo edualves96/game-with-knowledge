@@ -325,6 +325,10 @@ export default {
     changeAgeAsk: band => `<b>Mudar para «${band}»?</b> O teu caderno desaparece para sempre e começas um novo.`,
     startOverAsk: '<b>Começar de novo?</b> O teu caderno desaparece para sempre.',
     keep: 'Manter o caderno',
+    friends: 'Jogar com um amigo',
+    friendsHow: 'Seguem os dois as mesmas quatro pegadas, com as mesmas pistas ao mesmo tempo. Em cada pista, basta um de vocês acertar. Se falharem os dois em duas pistas da mesma pegada, o animal foge.',
+    friendsLeave: 'Sair do jogo com o teu amigo',
+    friendsHome: 'O teu lugar fica guardado. Se demorares, o outro continua sem ti até voltares.',
   },
 
   // Comboio da História. O resto dos textos está em js/express/words.
@@ -337,6 +341,10 @@ export default {
     changeAgeAsk: band => `<b>Mudar para «${band}»?</b> A tua linha do tempo desaparece para sempre e começas uma nova.`,
     startOverAsk: '<b>Começar de novo?</b> A tua linha do tempo desaparece para sempre.',
     keep: 'Manter a linha do tempo',
+    friends: 'Jogar com amigos',
+    friendsHow: 'O comboio é o mesmo para todos. Na tua vez, chamas um vagão e descobres onde ele entra. Enquanto esperas, dás o teu palpite sobre o vagão dos outros. Quem acerta ganha bilhetes, e no fim ganha quem tiver mais.',
+    friendsLeave: 'Sair do jogo com amigos',
+    friendsHome: 'O teu lugar fica guardado. Se for a tua vez, o jogo joga por ti até voltares.',
   },
 
   // Tabuada à Vista. O resto dos textos está em js/whales/words.
@@ -349,6 +357,10 @@ export default {
     changeAgeAsk: band => `<b>Mudar para «${band}»?</b> A tua tabuada desaparece para sempre e começas uma nova.`,
     startOverAsk: '<b>Começar de novo?</b> A tua tabuada desaparece para sempre.',
     keep: 'Manter a tabuada',
+    friends: 'Jogar com um amigo',
+    friendsHow: 'Cada um esconde quatro baleias no seu mar e procura as do outro, os dois ao mesmo tempo. Têm o mesmo número de contas, por isso não é preciso ter pressa. Ganha quem encontrar mais baleias e, se encontrarem as mesmas, quem precisar de menos contas.',
+    friendsLeave: 'Sair do jogo com o teu amigo',
+    friendsHome: 'O teu lugar fica guardado enquanto o outro estiver a jogar.',
   },
 
   // Farol das Palavras. O resto dos textos, e as palavras escondidas, estão em js/lighthouse/words.

@@ -2,7 +2,7 @@
 
 #fp-stage { background: #7fae66; }
 .woods { position: absolute; inset: 0; width: 100%; height: 100%; }
-.table { position: absolute; display: grid; grid-template-columns: repeat(3, var(--w)); grid-auto-rows: var(--h); gap: 9px; }
+.table { position: absolute; display: grid; grid-template-columns: repeat(var(--cols, 3), var(--w)); grid-auto-rows: var(--h); gap: 9px; }
 
 /* The cards */
 .beast { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 2px; padding: 5px 3px 6px; border-radius: 12px; background: #fffaf0; box-shadow: inset 0 0 0 2px #e5d9bd, 0 3px 0 rgba(20, 40, 60, .22); color: var(--ink); }
@@ -17,6 +17,14 @@ button.beast:hover { background: #fff3d9; }
 .beast.now > svg { width: 100%; height: 100%; opacity: .45; }
 .beast.missed { box-shadow: inset 0 0 0 4px #ffc9a3; }
 .beast.kept { box-shadow: inset 0 0 0 4px var(--wrong); }
+
+/* With a friend: the two of you, and the animals that ran away */
+.sleuth { grid-template-rows: minmax(0, 1fr); padding: 12px 8px; }
+.fled { background: #cfdcc0; box-shadow: inset 0 0 0 2px #a9bd94; }
+.fled svg { opacity: .4; }
+#footprint .owners svg { width: 16px; height: 16px; margin-left: -1px; color: #7d5133; }
+#footprint .practise li { background: var(--well); border-radius: 8px; padding: 8px 12px; }
+.mate:empty { display: none; }
 
 /* One animal alone */
 .table.alone { display: block; }

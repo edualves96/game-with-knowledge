@@ -37,10 +37,10 @@ const any = (list, rng) => list[Math.floor(rng() * list.length)];
 const nearest = (id, wagons) => Math.min(...wagons.map(w => apart(id, w)));
 export const clear = (id, wagons, close) => wagons.every(w => apart(id, w) >= (EVENTS[id].about || EVENTS[w].about ? Math.max(close, UNSURE) : close));
 
-// The next event: one still missing in the timeline, if there is any that keeps its distance from the wagons.
-function choose(s, wagons, rng) {
-  const rest = openTo(s).filter(id => !wagons.includes(id));
-  for (let close = CLOSE[s.band]; ; close *= .7) {
+// The next event: one still missing in the timeline, if there is any that keeps its distance from the wagons. used: those that cannot come.
+export function choose(s, wagons, rng, used = wagons) {
+  const rest = openTo(s).filter(id => !used.includes(id));
+  for (let close = CLOSE[s.band]; close > .0001; close *= .7) {
     const fit = rest.filter(id => clear(id, wagons, close));
     if (!fit.length) continue;
     const fresh = fit.filter(id => !s.found.includes(id)), wanted = fresh.length ? fresh : fit;
@@ -49,6 +49,7 @@ function choose(s, wagons, rng) {
     const taste = list.map(id => (.2 + rng()) * (ends(id) ? .7 : 1) / nearest(id, wagons) ** HARD[s.band]);
     return list[taste.indexOf(Math.max(...taste))];
   }
+  return ALL.find(id => !used.includes(id) && nearest(id, wagons) > 0);
 }
 
 /* A train */

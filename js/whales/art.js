@@ -34,7 +34,9 @@ const bubble = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#eaf7fd"
 const cloud = '<path d="M26 72a17 17 0 0 1 0 -34a22 22 0 0 1 41 -5a19 19 0 0 1 8 39Z" fill="#fff" stroke="#8fa3b3" stroke-width="4"/><path d="M34 84H66" stroke="#fff" stroke-width="6" stroke-linecap="round"/>';
 const ASK = '<text x="50" y="72" text-anchor="middle" font-size="62" font-weight="800" fill="#8a4500">?</text>';
 
-export const SIGNS = { wave, cloud, ask: ASK, bubbles: `<g class="rising">${bubble(34, 62, 15)}${bubble(65, 70, 10)}${bubble(58, 33, 12)}</g>` };
+const RING = '<circle cx="50" cy="50" r="40" fill="none" stroke="#fff" stroke-width="15"/><circle cx="50" cy="50" r="40" fill="none" stroke="#c9402f" stroke-width="8"/>';
+
+export const SIGNS = { wave, cloud, ask: ASK, spotted: RING, bubbles: `<g class="rising">${bubble(34, 62, 15)}${bubble(65, 70, 10)}${bubble(58, 33, 12)}</g>` };
 
 export const inSquare = (square, what) => at(...corner(square), `<g class="appearing">${SIGNS[what]}</g>`);
 
@@ -47,7 +49,7 @@ export function hidden(which, { at: first, down, size }, seen, whole, id) {
   return pieces && `<clipPath id="${id}">${pieces}</clipPath><g clip-path="url(#${id})"><g transform="${turned}">${body}</g></g>`;
 }
 
-// A small boat, with somebody looking through a spyglass. It floats at 0.
-export const boat = `<g class="rocking"><path d="M14 -10V-92" stroke="#7d5133" stroke-width="5" stroke-linecap="round"/><path d="M19 -88C48 -72 54 -48 50 -26H19Z" fill="#fff6df"/><path d="M19 -70C33 -66 44 -58 48 -48" stroke="#e5553f" stroke-width="7" fill="none"/>
-  <g transform="translate(-22 -11) scale(1.35)">${person(1)}</g><path d="M-26 -38L-58 -47" stroke="#d3950d" stroke-width="7" stroke-linecap="round"/><path d="M-26 -38L-42 -42.500" stroke="#8a5a34" stroke-width="7" stroke-linecap="round"/>
+// A small boat, with somebody looking through a spyglass. It floats at 0. who: the seat of a friend, or the one of the first screen.
+export const boat = (who = 1) => `<g class="rocking"><path d="M14 -10V-92" stroke="#7d5133" stroke-width="5" stroke-linecap="round"/><path d="M19 -88C48 -72 54 -48 50 -26H19Z" fill="#fff6df"/><path d="M19 -70C33 -66 44 -58 48 -48" stroke="#e5553f" stroke-width="7" fill="none"/>
+  <g transform="translate(-22 -11) scale(1.35)">${person(who)}</g><path d="M-26 -38L-58 -47" stroke="#d3950d" stroke-width="7" stroke-linecap="round"/><path d="M-26 -38L-42 -42.500" stroke="#8a5a34" stroke-width="7" stroke-linecap="round"/>
   <path d="M-58 -16H60C56 4 44 12 26 12H-32C-46 12 -56 2 -58 -16Z" fill="#d9483b"/><path d="M-57 -8H58" stroke="#fff" stroke-width="4"/></g>`;

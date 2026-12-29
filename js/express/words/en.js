@@ -1,6 +1,8 @@
 // Everything History Express says in English.
 
 import { EVENTS, yearOf } from '../events.js';
+import { TRAINS } from '../together.js';
+import shared from '../../together/words/en.js';
 
 // Each event: its name, the short words on the wagon, and a fact.
 const events = {
@@ -88,6 +90,8 @@ const when = id => ago[id]?.[1] ?? `${EVENTS[id].about ? 'around' : 'in'} ${year
 // The place between two wagons. The first and the last place have only one neighbour.
 const gap = (before, after) => before && after ? `between ${the(before)} and ${the(after)}` : before ? `after ${the(before)}` : `before ${the(after)}`;
 
+const tickets = n => `${n} ${n === 1 ? 'ticket' : 'tickets'}`;
+
 export default {
   name: id => capital(name(id)),
   label: id => events[id][1],
@@ -117,6 +121,38 @@ export default {
   missing: n => n === 1 ? '1 to find.' : `${n} to find.`,
   look: 'Tap an event to find out more.',
   ready: 'Back',
+
+  // With friends. who: a random name, such as SpeedyPenguin. n: tickets, unless it says otherwise.
+  friends: {
+    ...shared('History Express'),
+    about: 'With friends, the train is the same for everyone, and each of you gets wagons for your own age. Your timeline is kept.',
+    how: `You put ${TRAINS} trains in order, one wagon at a time. Finding the right place wins tickets, and whoever has the most at the end wins.`,
+    needed: 'You need at least one friend.',
+
+    train: (n, all) => `Train ${n} of ${all}`,
+    tickets,
+    yours: 'It’s your turn',
+    callAbout: n => `Call the next wagon. If you put it in the right place, you win ${tickets(n)}.`,
+    call: 'Call the wagon',
+    won: n => `You won ${tickets(n)}.`,
+
+    turn: who => `It’s ${who}’s turn`,
+    calling: 'The next wagon is almost here.',
+    gone: who => `${who} is not here. The game is playing for them.`,
+    guessAbout: (who, n) => `It’s ${who}’s turn. If your guess is right, you win ${tickets(n)}.`,
+    guessHint: 'Tap the place where you would put it.',
+    yourGuess: place => `${place}. This is your guess.`,
+    noGuess: 'Your time for guessing is over.',
+    placed: who => `${who} got it right!`, missed: who => `${who} missed this time.`,
+    auto: 'The game put this wagon in its place.',
+    guessed: n => `Your guess was right. You won ${tickets(n)}!`, notGuessed: 'Your guess was not right.',
+    another: 'Another one is coming.',
+    away: 'The game is playing for you', awayAbout: 'You did not touch anything for a while, and your friends did not have to wait.', comeBack: 'Play again',
+
+    whoWon: who => `${who} has the most tickets!`, youWon: 'You have the most tickets!', draw: 'It’s a draw!',
+    both: (right, all) => `Together you put <b>${right} of ${all}</b> wagons in the right place.`,
+    learn: 'To remember',
+  },
 
   // For whoever hears the screen.
   train: 'The train, from the oldest to the most recent', latest: 'The last ones you put in the timeline',

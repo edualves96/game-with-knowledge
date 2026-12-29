@@ -2,7 +2,7 @@
 
 import { COLOURS } from './art.js';
 import * as S from './engine.js';
-import { STREET, loadStreet, tableWaits } from './save.js';
+import { STREET, TABLE, loadStreet } from './save.js';
 import { pieces } from './sheet.js';
 import { Stage } from './stage.js';
 import { steps } from './sums.js';
@@ -11,6 +11,7 @@ import pt from './words/pt.js';
 import { Clock, begin, clockRow, left, seconds } from '../clock.js';
 import { T } from '../i18n.js';
 import { rightAnswer } from '../player.js';
+import { createDoor } from '../together/door.js';
 import { $, opening, plus } from '../ui.js';
 
 const W = { en, pt }[T.code];
@@ -23,8 +24,11 @@ export function createStreet({ openMenu, invited = () => null }) {
   let state = loadStreet(), playing = false, stage = null;
   let screen = null; // ask, home, ready, rolling, offer, question, verdict, report or full
   let last = null;   // the answer just given: { question, choice, result, spot, before }
-  let friends = null; // the game with friends, loaded when it is needed
-  let notice = null, asked = false; // what happened to it, said once; and whether you have just said that you want to play alone
+  let asked = false; // whether you have just said that you want to play alone
+  const door = createDoor({
+    F: W.friends, id: 'st', place: TABLE, playing: () => playing, show: () => { screen = 'ask'; draw('#st-title'); }, going: () => clock.stop(),
+    load: async back => (await import('./friends.js')).createFriends({ W, stage, band: () => state.band, back }),
+  });
 
   function save() {
     if (state) try { localStorage.setItem(STREET, JSON.stringify(state)); } catch { /* private mode: play on, unsaved */ }
@@ -46,9 +50,7 @@ export function createStreet({ openMenu, invited = () => null }) {
   const throwButton = () => `<button class="btn" data-st="roll">${W.roll}</button>`;
 
   const panels = {
-    ask: () => `<h2 id="st-title" tabindex="-1">${W.friends.ask}</h2>${notice ? `<p class="heed" role="alert">${W.friends.problems[notice]}</p>` : ''}<p>${W.friends.about}</p>
-      <button class="btn" data-st="alone">${W.friends.alone}</button><button class="btn quiet" data-st="together">${W.friends.together}</button>
-      <button class="link" data-st="code">${W.friends.have}</button>`,
+    ask: door.panel,
 
     home() {
       const { days, best, before } = state;
@@ -136,29 +138,6 @@ export function createStreet({ openMenu, invited = () => null }) {
     stage.show(view);
   }
 
-  // Alone or with friends? Asked on arrival, unless a day was left halfway.
-  function ask(why = null) {
-    notice = why;
-    screen = 'ask';
-    draw('#st-title');
-    notice = null;
-  }
-
-  // how: 'open' a room, 'code' to type one, 'resume' the game that was going on, or the number of an invitation.
-  let coming = false;
-  async function together(how) {
-    if (coming) return;
-    coming = true;
-    clock.stop();
-    try {
-      const { createFriends } = await import('./friends.js');
-      friends ??= createFriends({ W, stage, band: () => state.band, back: why => { if (playing) ask(why); } });
-    } catch { return playing && ask('offline'); } finally { coming = false; }
-    if (!playing) return;
-    screen = null;
-    friends.open(how);
-  }
-
   // Works out where the day is and shows it.
   function go() {
     last = null;
@@ -204,8 +183,7 @@ export function createStreet({ openMenu, invited = () => null }) {
   const actions = {
     menu: () => openMenu(),
     alone: () => { asked = true; go(); asked = false; },
-    together: () => together('open'),
-    code: () => together('code'),
+    ...door.actions,
     go: () => { S.startDay(state); go(); },
     roll: () => roll(),
     ask: () => { if (screen === 'offer') { S.ask(state); go(); } },
@@ -218,7 +196,7 @@ export function createStreet({ openMenu, invited = () => null }) {
   $('#street').addEventListener('click', e => {
     const button = e.target.closest('button');
     if (!button || button.disabled) return;
-    if (friends?.on && button.dataset.st !== 'menu') return friends.tap(button);
+    if (door.on && button.dataset.st !== 'menu') return door.tap(button);
     if (button.dataset.choice) return answer(+button.dataset.choice);
     actions[button.dataset.st]?.();
   });
@@ -230,16 +208,15 @@ export function createStreet({ openMenu, invited = () => null }) {
     open() {
       playing = true;
       stage ??= new Stage($('#st-stage'), $('#st-free'));
-      const code = invited();
-      if (code || tableWaits()) together(code ?? 'resume');
-      else if (S.phase(state) === 'home') ask();
+      if (door.welcome(invited())) return;
+      if (S.phase(state) === 'home') door.ask(); // unless a day was left halfway
       else go();
     },
-    leave() { playing = false; clock.stop(); friends?.pause(); },
+    leave() { playing = false; clock.stop(); door.pause(); },
     // The game with friends, while it is on the screen.
-    get together() { return !!friends?.on; },
-    leaveFriends() { friends.leave(); },
-    ask() { clock.stop(); ask(); },
+    get together() { return door.on; },
+    leaveFriends: () => door.leave(),
+    ask: () => door.ask(),
 
     start(band) {
       state = S.newGame(band);
@@ -253,7 +230,7 @@ export function createStreet({ openMenu, invited = () => null }) {
     // After a change of the save in another tab.
     reload() {
       state = loadStreet();
-      if (playing && state && !friends?.on) go();
+      if (playing && state && !door.on) go();
       return !!state;
     },
   };

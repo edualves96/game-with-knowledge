@@ -198,6 +198,7 @@ dialog[open] { animation: lift .22s cubic-bezier(.2, .8, .3, 1); }
 /* Playing with friends: the waiting room, who is who, and the end (js/together/table.js) */
 .owners { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .owners li { display: flex; align-items: center; gap: 7px; }
+.owners i, .owners svg { flex: none; }
 .owners i { width: 14px; height: 14px; border-radius: 4px; background: var(--who); }
 .heed { margin-top: 12px; background: #fff1cf; border-radius: 10px; padding: 10px 14px; font-weight: 700; }
 .link { justify-self: center; background: none; border: 0; padding: 12px; min-height: 44px; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

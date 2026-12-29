@@ -158,7 +158,7 @@ test('a game goes on after being saved, and a sea that makes no sense is left be
 });
 
 test('the drawings are whole, and the words are there in both languages', () => {
-  for (const art of [boat, ...Object.keys(SIGNS).map(what => inSquare(17, what)), ...E.WHALES.flatMap((size, i) => [whale(i, size), whale(i, size, false), hidden(i, { at: 1, down: true, size }, [1], size === 1, 'x'), hidden(i, { at: 1, down: false, size }, [1], true, 'x')])]) assert.doesNotMatch(art, /undefined|NaN/);
+  for (const art of [boat(), boat(3), ...Object.keys(SIGNS).map(what => inSquare(17, what)), ...E.WHALES.flatMap((size, i) => [whale(i, size), whale(i, size, false), hidden(i, { at: 1, down: true, size }, [1], size === 1, 'x'), hidden(i, { at: 1, down: false, size }, [1], true, 'x')])]) assert.doesNotMatch(art, /undefined|NaN/);
   assert.ok(!hidden(0, { at: 0, down: false, size: 3 }, [9], false, 'x')); // nothing seen of it yet
   const shape = value => typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shape(v)])) : typeof value;
   assert.deepEqual(shape(pt), shape(en));

@@ -1,6 +1,8 @@
 // Tudo o que o Comboio da História diz em português europeu.
 
 import { EVENTS, yearOf } from '../events.js';
+import { TRAINS } from '../together.js';
+import shared from '../../together/words/pt.js';
 
 // Cada acontecimento: o artigo, o nome, as palavras curtas do vagão e uma curiosidade.
 const events = {
@@ -88,6 +90,8 @@ const when = id => ago[id]?.[1] ?? `${EVENTS[id].about ? 'por volta de' : 'em'} 
 // O lugar entre dois vagões. O primeiro e o último lugar só têm um vizinho.
 const gap = (before, after) => before && after ? `entre ${the(before)} e ${the(after)}` : before ? `depois ${of(before)}` : `antes ${of(after)}`;
 
+const tickets = n => `${n} ${n === 1 ? 'bilhete' : 'bilhetes'}`;
+
 export default {
   name: id => capital(name(id)),
   label: id => events[id][2],
@@ -117,6 +121,38 @@ export default {
   missing: n => n === 1 ? 'Falta 1.' : `Faltam ${n}.`,
   look: 'Toca num acontecimento para saberes mais.',
   ready: 'Voltar',
+
+  // Com amigos. who: um nome à sorte, como PinguimVeloz. n: bilhetes, menos quando se diz.
+  friends: {
+    ...shared('Comboio da História', { artigo: 'o' }),
+    about: 'Com amigos, o comboio é o mesmo para todos, e cada um recebe vagões para a sua idade. A tua linha do tempo fica guardada.',
+    how: `Põem ${TRAINS} comboios por ordem, um vagão de cada vez. Quem acerta no lugar ganha bilhetes, e no fim ganha quem tiver mais.`,
+    needed: 'Falta pelo menos um amigo.',
+
+    train: (n, all) => `Comboio ${n} de ${all}`,
+    tickets,
+    yours: 'É a tua vez',
+    callAbout: n => `Chama o próximo vagão. Se o puseres no lugar certo, ganhas ${tickets(n)}.`,
+    call: 'Chamar o vagão',
+    won: n => `Ganhaste ${tickets(n)}.`,
+
+    turn: who => `É a vez de ${who}`,
+    calling: 'O próximo vagão está quase a chegar.',
+    gone: who => `${who} não está aqui. O jogo joga por essa pessoa.`,
+    guessAbout: (who, n) => `É a vez de ${who}. Se o teu palpite estiver certo, ganhas ${tickets(n)}.`,
+    guessHint: 'Toca no lugar onde o punhas.',
+    yourGuess: place => `${place}. É este o teu palpite.`,
+    noGuess: 'O tempo para dares o teu palpite acabou.',
+    placed: who => `${who} acertou!`, missed: who => `${who} não acertou desta vez.`,
+    auto: 'O jogo pôs este vagão no lugar.',
+    guessed: n => `O teu palpite estava certo. Ganhaste ${tickets(n)}!`, notGuessed: 'O teu palpite não estava certo.',
+    another: 'Vem aí outro.',
+    away: 'O jogo está a jogar por ti', awayAbout: 'Estiveste algum tempo sem tocar em nada, e os teus amigos não ficaram à espera.', comeBack: 'Voltar a jogar',
+
+    whoWon: who => `${who} ficou com mais bilhetes!`, youWon: 'Ficaste com mais bilhetes!', draw: 'Empate!',
+    both: (right, all) => `Juntos puseram <b>${right} de ${all}</b> vagões no lugar certo.`,
+    learn: 'Para aprenderes',
+  },
 
   // Para quem ouve o ecrã.
   train: 'O comboio, do mais antigo para o mais recente', latest: 'Os últimos que puseste na linha do tempo',

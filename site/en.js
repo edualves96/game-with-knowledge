@@ -14,6 +14,9 @@ import { ANIMALS } from '../js/footprint/animals.js';
 import { CARDS, STEPS } from '../js/footprint/engine.js';
 import { ALL } from '../js/express/events.js';
 import { FIRST, PLACED } from '../js/express/engine.js';
+import { GUESSED, MOST as RIDERS, PLACED as TICKETS, TRAINS } from '../js/express/together.js';
+import { TRAILS } from '../js/footprint/together.js';
+import { SUMS } from '../js/whales/together.js';
 import { SIDE, total as sums } from '../js/whales/engine.js';
 import { SLOW, TRIES, read } from '../js/lighthouse/engine.js';
 import hidden from '../js/lighthouse/words/en.js';
@@ -64,17 +67,17 @@ export default {
     },
     footprint: {
       name: words.footprint.title, about: 'Read the clue and turn over the animals that are not like that, until one is left: the one that made the footprint.',
-      facts: 'Footprints of about 2 minutes.',
+      facts: 'Footprints of about 2 minutes. On your own or with a friend.',
       picture: 'Cards with animal faces in a clearing. Two are turned over and have a footprint on the back.',
     },
     express: {
       name: words.express.title, about: 'Find out where each wagon goes, from the oldest to the most recent, and fill in your timeline.',
-      facts: 'Trains of about 2 minutes.',
+      facts: 'Trains of about 2 minutes. On your own or with friends.',
       picture: 'A red train between green hills, with wagons that carry a pyramid, a sailing ship and the Eiffel Tower. One place is empty and has a question mark.',
     },
     whales: {
       name: words.whales.title, about: 'Every square of the sea is a sum from the times table. Get it right and look inside: four whales are hiding.',
-      facts: 'Seas of about 3 minutes.',
+      facts: 'Seas of about 3 minutes. On your own or with a friend.',
       picture: 'A sea divided into squares, with numbers above and beside it. There is a blue whale, part of another whale, bubbles, and a yellow square with a question mark.',
     },
     lighthouse: {
@@ -124,7 +127,7 @@ export default {
         ['How long do I have to answer?', `It depends on the age you chose: ${times}. If you need more time to read, the menu of each game gives you double. When the time runs out, it counts as a wrong answer. The time keeps running if you close the game in the middle of a question, so stop between two.`],
         ['Can I choose the subjects of the questions?', `Yes, in the menu of Age of Quests, ${words.football.title} and ${words.island.title}: only history, for example, or history and science. It is the same for all three and you can change it whenever you like. ${words.postcards.title} is always about geography, ${words.street.title} is all sums, ${words.footprint.title} is all animals, ${words.express.title} is all history, ${words.whales.title} is all times tables and ${words.lighthouse.title} is all words. For homework, there are [links that already open with one subject|teachers].`],
         ['Do the games share questions?', `Age of Quests, ${words.football.title} and ${words.island.title} use the same ones, but each first gives you those you have not seen in the others. The ones in ${words.postcards.title} are different: they come from the map. The sums in ${words.street.title} are made on the spot, ${words.footprint.title} has clues instead of questions, ${words.express.title} has wagons to put in order, ${words.whales.title} has the times table, and ${words.lighthouse.title} has hidden words.`],
-        ['Can I play with friends?', `Yes, in [${words.street.title}|street] and [${words.island.title}|island]: up to ${MOST} of you, each on your own device. On the street, whoever has the most shops wins, and on the island you all win together. The other games are for one person.`],
+        ['Can I play with friends?', `Yes, in five games, each on your own device. In [${words.street.title}|street], [${words.island.title}|island] and [${words.express.title}|express] there can be up to ${MOST} of you. [${words.footprint.title}|footprint] and [${words.whales.title}|whales] are for two. On the island and with the footprints you are all on the same team, and in the others whoever does best wins. The remaining games are for one person.`],
         ['Can I play on another device?', 'Your town, yes. In the menu of Age of Quests, “Get my code” turns it into a code. On the other device, choose “I have a code” and paste it. Your name and your points, and for now the other games, stay on the device where you started.'],
         ['What are the points for?', `For the ranking, which is the same for all the games. Every right answer is worth ${POINTS} points, whatever your age, and in ${words.lighthouse.title} each letter of a word you find counts as an answer. They buy nothing and nobody can buy them.`],
         ['Can I choose my name?', 'No. The games pick it at random, so nobody writes their real name or something rude. It never changes, unless you clear your browser data. If someone else already has it, yours gets a number.'],
@@ -238,7 +241,7 @@ export default {
         ['What is the notebook?', `It is where the animals you have found are kept, sorted into groups. Tap one and you can read two facts about it. There are ${ANIMALS.length} in all. With the notebook full you have won the game, but you can go on following footprints.`],
         ['What changes with age?', 'The clues, the animals and the time. For ages 6 to 9, the clues are about what you can see, such as feathers, legs and stripes. For older players there are molluscs, marsupials and cold-blooded animals, and the less familiar animals turn up from the beginning.'],
         ['How long does it take?', 'A footprint takes about 2 minutes, and filling the notebook about 2 hours, a little at a time. You can stop between two footprints and go on another day.'],
-        ['Can I play with friends?', `Not yet. For now, only in [${words.street.title}|street] and [${words.island.title}|island].`],
+        ['Can I play with friends?', `Yes, with one friend, each on your own device. Choose “With a friend” and send the invitation, which is a link or a six-digit code. You are on the same team: you follow ${TRAILS} footprints, with the same clues at the same time, and one of you getting a clue right is enough. If you both miss two clues of the same footprint, the animal runs away. The clues get harder as you go, and you each have the time for your own age. Your notebook stays saved for later.`],
       ],
     },
 
@@ -256,7 +259,7 @@ export default {
         ['What is the timeline?', 'It is where the events you put in the right place are kept, sorted by period, from prehistory to the 21st century. Tap one to read more about it. With the timeline complete you have won the game, but you can go on getting trains ready.'],
         ['What changes with age?', 'The events, the time to answer and how far apart the wagons are. For ages 6 to 9, the events are the best known ones and far from each other. For older players, they can be only a few years apart.'],
         ['How long does it take?', 'A train takes about 2 minutes, and completing the timeline about an hour, a little at a time. You can stop whenever you like and go on another day.'],
-        ['Can I play with friends?', `Not yet. For now, only in [${words.street.title}|street] and [${words.island.title}|island].`],
+        ['Can I play with friends?', `Yes, up to ${RIDERS} people, each on their own device. Choose “With friends” and send the invitation, which is a link or a six-digit code. The train is the same for everyone, and each of you gets wagons for your own age. When it is your turn, you call a wagon and find out where it goes: get it right and you win ${TICKETS} tickets. While you wait, you guess the place of the others’ wagons, and each right guess is worth ${GUESSED}. After ${TRAINS} trains, whoever has the most tickets wins. Your own timeline stays saved for later.`],
       ],
     },
 
@@ -273,7 +276,7 @@ export default {
         ['Does it really help to learn the times tables?', 'That is the idea. The whales hide mostly in the sums you have not got right yet and in the ones you missed, so those are the ones you meet most.'],
         ['What is my times table?', 'It is a table with all the sums for your age. The ones you get right are filled in, and 7\u00a0×\u00a08 also fills in 8\u00a0×\u00a07. With the table complete you have won the game, but you can go on looking for whales.'],
         ['How long does it take?', 'A sea takes about 3 minutes, and completing the times table between half an hour and an hour, a little at a time. You can stop whenever you like and go on another day.'],
-        ['Can I play with friends?', `Not yet. For now, only in [${words.street.title}|street] and [${words.island.title}|island].`],
+        ['Can I play with friends?', `Yes, with one friend, each on your own device. Choose “With a friend” and send the invitation, which is a link or a six-digit code. Each of you hides four whales in your own sea and looks for the other’s, both at the same time, with sums for your own age. You have ${SUMS} sums each, so there is no need to hurry. Whoever finds more whales wins and, if you find the same, whoever needed fewer sums. Your own times table stays saved for later.`],
       ],
     },
 
@@ -290,7 +293,7 @@ export default {
         ['How much time do I have?', `Putting letters together takes longer than choosing an answer, so each try has twice the time of the other questions: from ${eighteen * SLOW} seconds for adults to ${six * SLOW} for ages 6 to 9.`],
         ['What if I do not find it?', 'The game shows you the word with its clue, and it comes back another day. You lose nothing.'],
         ['How many points is it worth?', 'Ten for each letter of the word, when you find it.'],
-        ['Can I play with friends?', `Not at the same time yet. For that, there are [${words.street.title}|street] and [${words.island.title}|island].`],
+        ['Can I play with friends?', `Not at the same time. But the word of the day is the same for everyone your age, so you can compare how many tries you needed. To play together, try [${words.island.title}|island] or [${words.footprint.title}|footprint].`],
       ],
     },
 
@@ -343,7 +346,7 @@ export default {
         ['Do the questions follow a curriculum?', 'No. They are general knowledge, and do not follow any textbook or curriculum. Before you send a link, play a match on that subject to see if it suits you.'],
         ['How do I know the homework was done?', 'From the notebook. The games do not send results or names to the teacher. In the menu of each game, pupils see how many questions they got right.'],
         ['What about a quiz in class, without phones?', 'You can read out [the 100 questions, with the answers|questions]. They are grouped by age.'],
-        ['Can pupils play with each other?', `Yes, in [${words.street.title}|street] and [${words.island.title}|island]: up to ${MOST} pupils, each at home. One of them chooses “With friends” and sends the invitation to the others. Everyone gets questions for the age they chose, so brothers, sisters and classmates of different years can play together too. For group work, the island is the best choice, because everyone helps to fill it. With friends, the questions come from every subject.`],
+        ['Can pupils play with each other?', `Yes, in five games, each at home. In [${words.street.title}|street], [${words.island.title}|island] and [${words.express.title}|express] there can be up to ${MOST} pupils, and [${words.footprint.title}|footprint] and [${words.whales.title}|whales] are for two. One of them chooses to play with friends and sends the invitation to the others. Everyone gets questions and time for the age they chose, so brothers, sisters and classmates of different years can play together too. Only the clues of the footprints are the same for both. For group work, the island is the best choice, because everyone helps to fill it. For two, the footprints are also played as a team. With friends, the questions come from every subject.`],
         ['How many questions are there?', `In each subject, more than ${young} for ages 6 to 9 and more than ${others} at each of the next levels. Once a pupil has seen them all, they start again. Sums are made on the spot, so they never run out.`],
         ['What if someone needs more time?', 'The menu of each game has a choice of double time to answer. The clock only runs while a question is waiting for its answer.'],
         ['What data about pupils is kept?', 'None that says who they are. There are no accounts and no emails, and pupils cannot write to each other. The ranking only gets a random name and the points, and anyone can leave it. In a game between classmates, the moves are kept for less than a day, with the same random names. Read [the privacy policy|privacy].'],
@@ -390,7 +393,7 @@ export default {
         ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, your shops from Sum Street, your houses from Isle of Answers, your notebook from Mystery Footprint, your timeline from History Express, your table from Times Table Ahoy, your words from Word Lighthouse, your seat in the last game with friends, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
         ['What goes to the ranking', 'When you start a game you get a random name, such as CrazyNapkin. From your first right answer on, the ranking keeps that name, your points, when you joined, when you last scored, and a random key that proves the points are yours. Everyone can see the name and the points. The ranking never gets your age group or your answers.'],
         ['Leaving the ranking', 'Open the ranking and choose “Leave the ranking”. Your name, points and key are deleted from it, and you can go on playing without it.'],
-        ['When you play with friends', 'In Sum Street and Isle of Answers you can play with whoever has the invitation, which only carries a number. So that you all see the same, we keep the random name of each player, the moves (such as throwing the die, buying a shop, going to a land, building a house, getting one right or wrong, leaving and coming back), when each player joined and was last there, and a random key that proves which seat is yours. Only the people in that game see the names and the moves. Your age group, the questions and sums you get and the answer you choose are never sent, and nobody can write messages. We delete all of it in less than a day.'],
+        ['When you play with friends', 'In Sum Street, Isle of Answers, Mystery Footprint, History Express and Times Table Ahoy you can play with whoever has the invitation, which only carries a number. So that you all see the same, we keep the random name of each player, the moves (such as throwing the die, buying a shop, going to a land, building a house, getting one right or wrong, leaving and coming back), when each player joined and was last there, and a random key that proves which seat is yours. In History Express, the moves also say which event is on the wagon you called, and that one is chosen for your age. In Times Table Ahoy, they say in which squares you hid your whales and in which ones you looked. Only the people in that game see the names and the moves. Your age group and the answer you choose are never sent, nor are the other questions and sums you get, and nobody can write messages. We delete all of it in less than a day.'],
         ['How we count visits', 'To know how many people come, and from which countries, each visit adds one to a few totals of the day: the time zone of your device, which tells the country; whether it is a phone, a tablet or a computer; the language; the first page you opened; the kind of place you came from, such as Google; and the games you open. Only the totals are saved. We do not save your IP address or anything that tells you apart from other people, and we leave nothing on your device to count you. A visit only counts after you tap, scroll or type. If your browser asks sites not to track you, it is not counted.'],
         ['Where the ranking, the games with friends and the totals live', `In a database at Supabase, a company that looks after databases. During a game with friends, your device stays connected to it, to know at once when something happens. When it talks to it, Supabase receives your IP address, as any website does. Read ${link(LINKS.database, "Supabase's privacy policy")}.`],
         ['Your town code', 'It holds your town, your age group and which questions you have seen. It has no name or contact details in it, and it only leaves your device if you share it.'],
@@ -398,7 +401,7 @@ export default {
         ['Children', 'The games never ask for a name, email, photo or any other personal detail. They only ask for an age group, to choose how hard the questions are.'],
         ['Deleting everything', '“Start over”, in the menu of each game, deletes what you did in that game. To delete your name, your points, the language and the copy of the games too, leave the ranking first and then clear this site’s data in your browser. Without the key, nobody can tell which name in the ranking was yours.'],
         ['Questions', `Write to us ${link(LINKS.report, 'on GitHub')}. That page is public, so leave personal details out. What you write there is covered by GitHub’s own rules.`],
-        ['Changes', 'If any of this changes, this page will say so. Last updated: 28 December 2026.'],
+        ['Changes', 'If any of this changes, this page will say so. Last updated: 29 December 2026.'],
       ],
     },
   },

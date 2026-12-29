@@ -153,9 +153,9 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
     [seated, host] = [here, view.first];
     if (same) return;
     touched = Date.now();
-    const focused = screen === 'waiting' ? document.activeElement?.dataset?.room : null, first = screen !== 'waiting';
+    const focused = screen === 'waiting' ? document.activeElement?.dataset?.room : null, first = screen !== 'waiting', inside = panel.contains(document.activeElement);
     const came = here.filter(s => !before.includes(s) && s !== me), went = before.filter(s => !here.includes(s));
-    put('waiting', first ? undefined : focused ? `[data-room="${focused}"]` : null);
+    put('waiting', first ? undefined : focused ? `[data-room="${focused}"]` : inside ? undefined : null);
     if (!first) panel.querySelector('[role="status"]:not(.trouble)').textContent = [...came.map(s => F.came(names[s])), ...went.map(s => F.went(names[s]))].join(' ');
   }
   // At the end: who else already said yes to another game.

@@ -9,9 +9,9 @@ There are nine games, all played by answering questions:
 - **Postcard Trail** (Rota dos Postais): deliver postcards across Europe, learning where each country is, its capital and its flag.
 - **Sum Street** (Rua das Contas): throw a die, walk round a street and buy its shops, doing the sums of every purchase and every customer. Alone, or with up to three friends.
 - **Isle of Answers** (Ilha dos Saberes): fill an island with houses. Every land has a subject, and right answers give the wood, stone and wheat to build with. Alone, or with up to three friends on the same island.
-- **Mystery Footprint** (Pegada Misteriosa): find out which of nine animals left a footprint, turning over the ones that do not match each clue.
-- **History Express** (Comboio da História): put wagons in a train in the order of time, each one with an event, and fill in a timeline.
-- **Times Table Ahoy** (Tabuada à Vista): look for four whales in a sea of squares. Each square is a row times a column, and a right answer looks into it.
+- **Mystery Footprint** (Pegada Misteriosa): find out which of nine animals left a footprint, turning over the ones that do not match each clue. Alone, or with a friend on the same team.
+- **History Express** (Comboio da História): put wagons in a train in the order of time, each one with an event, and fill in a timeline. Alone, or with up to three friends on the same train.
+- **Times Table Ahoy** (Tabuada à Vista): look for four whales in a sea of squares. Each square is a row times a column, and a right answer looks into it. Alone, or with a friend, each looking for the other's whales.
 - **Word Lighthouse** (Farol das Palavras): find the hidden word from a clue. The lamps show which letters are right, and there is one word a day, the same for everyone of that age.
 
 **Play it: https://gameofknowledge.pt/**
@@ -48,11 +48,14 @@ Then open http://localhost:4310. Node is the only requirement; there is nothing 
 | Every word of Isle of Answers | `js/island/words/pt.js` and `js/island/words/en.js` |
 | Which animals are in Mystery Footprint, and which clues are true for each one | `js/footprint/animals.js` |
 | How many clues can be missed, and when new animals appear in Mystery Footprint | the top of `js/footprint/engine.js` |
+| The footprints of a game of Mystery Footprint with a friend, and for which ages they are made | the top of `js/footprint/together.js`. The clues are drawn from the same luck on both devices, so a change to the animals, to the clues or to how they are chosen also adds one to `RULES` |
 | Every word of Mystery Footprint: animals, clues and facts | `js/footprint/words/pt.js` and `js/footprint/words/en.js` |
 | Which events are in History Express, when they happened, and which ones each age begins with | `js/express/events.js` and the top of `js/express/engine.js` |
 | How many wagons there are to place, and how close in time they can be, in History Express | the top of `js/express/engine.js` |
+| Trains, turns and tickets of History Express with friends | the top of `js/express/together.js`. If the same moves would then give another game, add one to `RULES`. A change to the lists of events does |
 | Every word of History Express: events, dates and facts | `js/express/words/pt.js` and `js/express/words/en.js` |
 | Which times tables each age gets, how many whales there are and how big they are, in Times Table Ahoy | the top of `js/whales/engine.js` |
+| How many sums each player has in Times Table Ahoy with a friend | the top of `js/whales/together.js`. If the same moves would then give another game, add one to `RULES` |
 | Every word of Times Table Ahoy | `js/whales/words/pt.js` and `js/whales/words/en.js` |
 | The hidden words of Word Lighthouse with their clues, one line each, and everything it says | `js/lighthouse/words/pt.js` and `js/lighthouse/words/en.js` |
 | How many tries there are in Word Lighthouse, and how much time for each | the top of `js/lighthouse/engine.js` and of `js/lighthouse/save.js` |
@@ -64,7 +67,7 @@ Then open http://localhost:4310. Node is the only requirement; there is nothing 
 | Artwork | `js/art.js`, `js/football/art.js` for the football game, `js/postcards/flags.js` and `js/postcards/scenes.js` for the flags and the postcards, `js/street/art.js` for the shops, `js/island/art.js` for the island, `js/footprint/art.js` for the animals, `js/express/art.js` for the events and the train, `js/whales/art.js` for the whales and the boat, and `js/lighthouse/art.js` for the lighthouse. `tools/art.js` turns it into the pictures of the web pages |
 | Colours of each Age | top of `css/game.css`. Text and button colours: top of `css/site.css` |
 | Rules | `js/engine.js`, and `engine.js` in `js/football/`, `js/postcards/`, `js/street/`, `js/island/`, `js/footprint/`, `js/express/`, `js/whales/` and `js/lighthouse/` |
-| Screens | `js/main.js` (Age of Quests, and what the home page remembers about you), `js/football/game.js`, with the moving pitch in `js/football/pitch.js`, `js/postcards/game.js`, with the moving map in `js/postcards/atlas.js`, `js/street/game.js`, with the moving street in `js/street/stage.js` and the game with friends in `js/street/friends.js`, `js/island/game.js`, with the moving island in `js/island/stage.js` and the game with friends in `js/island/friends.js`, `js/footprint/game.js`, with the cards in `js/footprint/stage.js`, `js/express/game.js`, with the train in `js/express/stage.js`, `js/whales/game.js`, with the sea in `js/whales/stage.js`, and `js/lighthouse/game.js`, with the lamps in `js/lighthouse/stage.js` |
+| Screens | `js/main.js` (Age of Quests, and what the home page remembers about you), `js/football/game.js`, with the moving pitch in `js/football/pitch.js`, `js/postcards/game.js`, with the moving map in `js/postcards/atlas.js`, `js/street/game.js`, with the moving street in `js/street/stage.js` and the game with friends in `js/street/friends.js`, `js/island/game.js`, with the moving island in `js/island/stage.js` and the game with friends in `js/island/friends.js`, `js/footprint/game.js`, with the cards in `js/footprint/stage.js` and the game with a friend in `js/footprint/friends.js`, `js/express/game.js`, with the train in `js/express/stage.js` and the game with friends in `js/express/friends.js`, `js/whales/game.js`, with the sea in `js/whales/stage.js` and the game with a friend in `js/whales/friends.js`, and `js/lighthouse/game.js`, with the lamps in `js/lighthouse/stage.js` |
 
 The map of Postcard Trail, `js/postcards/map.js`, is made by `tools/make-map.js` from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. Its borders are the ones Portugal recognises.
 
@@ -103,17 +106,24 @@ A free Supabase project is paused after about a week with little use, and comes 
 
 ## Playing together
 
-Two to four people can share one street in Sum Street, or one island in Isle of Answers, each on their own device. On the street they take turns and one of them wins. On the island they all play at the same time and win together, if every land has a house before the questions run out.
+Five games can be played with friends, each person on their own device:
+
+- Sum Street, two to four people on one street. They take turns and one of them wins.
+- Isle of Answers, two to four people on one island. They all play at the same time and win together, if every land has a house before the questions run out.
+- History Express, two to four people and one train. They take turns placing wagons, and guess where the wagons of the others go while they wait. One of them wins.
+- Times Table Ahoy, two people. Each hides four whales and looks for the ones of the other, at the same time and with the same number of sums. One of them wins.
+- Mystery Footprint, two people on the same team. They get the same clues at the same time, and one right answer is enough.
 
 To set it up, paste all of `database/together.sql` in the SQL Editor of the same Supabase project and run it once, after `database/ranking.sql`. Then do the same with `database/together-2.sql`, which opens rooms for more games than Sum Street.
 
-The database knows no game rules. It keeps an ordered list of moves, which are small numbers, and draws a random number for each one. Every device follows the same list with the same rules (`js/street/together.js` and `js/island/together.js`), so they all see the same game, and a move that is not possible changes nothing. Whether an answer was right is decided on the player's own device, so this is for friends and not for prizes. Another game can use the same tables and the same waiting room: it only needs rules and screens of its own.
+The database knows no game rules. It keeps an ordered list of moves, which are small numbers, and draws a random number for each one. Every device follows the same list with the same rules (`together.js` in the folder of each game), so they all see the same game, and a move that is not possible changes nothing. Whether an answer was right is decided on the player's own device, so this is for friends and not for prizes. Another game can use the same tables and the same waiting room: it only needs rules and screens of its own.
 
+- `js/together/door.js` is the way in: alone or with friends, an invitation, or back to a game that was going on. It loads the rest only when someone goes in.
 - `js/together/table.js` has what is the same in every game: the waiting room, the invitation, playing for whoever left, playing again and leaving. Its texts are in `js/together/words/`.
-- `js/together/room.js` is the room: coming in with the six digits or the link (`#join-482915` for Sum Street, `#join-island-482915` for Isle of Answers), sending moves until they get through, and finding the same seat again after a reload.
+- `js/together/room.js` is the room: coming in with the six digits or the link (`#join-482915` for Sum Street, and with the name of the game for the others, such as `#join-island-482915`), sending moves until they get through, and finding the same seat again after a reload.
 - `js/together/line.js` is a live line on Supabase Realtime. All it ever says is "look again", so nothing about the game goes through it. Where it is blocked, the devices ask for news every few seconds instead.
-- If someone leaves, or is silent for 35 seconds, the other devices play for them until they are back. On the island there are no turns, so they only give back the question that person was answering.
-- Only the random names are shown, nobody can write anything, and the age stays on the device. Rooms are erased within a day.
+- If someone leaves, or is silent for 35 seconds, the other devices play for them until they are back. Where there are no turns, they only stop waiting for that person: on the island, the question they were answering goes back to the pile.
+- Only the random names are shown, nobody can write anything, and the age stays on the device. In History Express the event of each wagon is a move, because everyone sees it, and it was chosen for the age of whoever called it. The privacy page says so. Rooms are erased within a day.
 
 The free plan of Supabase allows 200 devices connected at the same time, which is about 50 games of four.
 

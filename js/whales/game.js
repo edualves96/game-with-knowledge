@@ -1,23 +1,28 @@
 // The screens of Times Table Ahoy: the sea, the sums and the player's own table. Loaded when the game is first opened (js/main.js).
 
 import * as E from './engine.js';
-import { WHALES, loadWhales } from './save.js';
+import { TABLE, WHALES, loadWhales } from './save.js';
 import { Stage } from './stage.js';
 import en from './words/en.js';
 import pt from './words/pt.js';
 import { Clock, begin, clockRow, left, seconds } from '../clock.js';
 import { T } from '../i18n.js';
 import { rightAnswer } from '../player.js';
-import { $, num, opening, plus } from '../ui.js';
+import { createDoor } from '../together/door.js';
+import { $, gameBar, num, opening, plus } from '../ui.js';
 
 const W = { en, pt }[T.code];
 
-// openMenu: called by the menu button.
-export function createWhales({ openMenu }) {
+// openMenu: called by the menu button. invited: gives the code of the invitation that brought the player here, once.
+export function createWhales({ openMenu, invited = () => null }) {
   const panel = $('#wh-panel'), bar = $('#wh-bar'), clock = new Clock();
   let state = loadWhales(), playing = false, stage = null;
-  let screen = null;  // home, choose, question, done or table
+  let screen = null;  // ask, home, choose, question, done or table
   let last = null;    // the answer just given
+  const door = createDoor({
+    F: W.friends, id: 'wh', place: TABLE, playing: () => playing, show: () => { screen = 'ask'; draw(); }, going: () => clock.stop(),
+    load: async back => (await import('./friends.js')).createFriends({ W, stage, solo: () => state, back }),
+  });
 
   function save() {
     if (state) try { localStorage.setItem(WHALES, JSON.stringify(state)); } catch { /* private mode: play on, unsaved */ }
@@ -27,8 +32,7 @@ export function createWhales({ openMenu }) {
 
   function drawBar() {
     const { sea } = state;
-    bar.innerHTML = `<div class="club"><h1>${T.whales.title}</h1>${sea && screen !== 'table' ? `<span class="soft">${W.step(E.count(sea), sea.whales.length)}</span>` : ''}</div>
-      <button class="square" data-wh="menu" aria-label="${T.menu}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>`;
+    bar.innerHTML = gameBar('wh', T.whales.title, sea && !['ask', 'table'].includes(screen) ? W.step(E.count(sea), sea.whales.length) : '');
   }
 
   /* Panels */
@@ -45,6 +49,8 @@ export function createWhales({ openMenu }) {
   const seen = () => !last.right ? E.foggy(state.sea, last.at) ? W.fog : W.again : last.whole ? `<b>${W.found(last.whale)}</b> ${W.alone}` : last.whale >= 0 ? W.part : last.bubbles ? W.bubbles : W.empty;
 
   const panels = {
+    ask: door.panel,
+
     home: () => `${state.seas ? progress() : `<p>${W.how(seconds(state.band))}</p>`}
       <button class="btn" data-wh="start">${state.seas ? W.another : W.start}</button>${state.seas ? table() : ''}`,
 
@@ -111,6 +117,8 @@ export function createWhales({ openMenu }) {
 
   const actions = {
     menu: () => openMenu(),
+    alone: () => go(),
+    ...door.actions,
     start() { last = null; E.close(state); E.sail(state); go(); },
     look(square) {
       if (screen !== 'choose' || !E.pick(state, +square)) return;
@@ -125,6 +133,7 @@ export function createWhales({ openMenu }) {
   $('#whales').addEventListener('click', e => {
     const button = e.target.closest('button');
     if (!button || button.disabled) return;
+    if (door.on && button.dataset.wh !== 'menu') return door.tap(button);
     const [action, ...args] = (button.dataset.wh ?? '').split(':');
     actions[action]?.(...args);
   });
@@ -137,9 +146,15 @@ export function createWhales({ openMenu }) {
       playing = true;
       last = null;
       stage ??= new Stage($('#wh-stage'), $('#wh-free'), W);
-      go();
+      if (door.welcome(invited())) return;
+      if (state.sea && !E.over(state.sea)) go(); // left halfway
+      else door.ask();
     },
-    leave() { playing = false; clock.stop(); },
+    leave() { playing = false; clock.stop(); door.pause(); },
+    // The game with friends, while it is on the screen.
+    get together() { return door.on; },
+    leaveFriends: () => door.leave(),
+    ask: () => door.ask(),
 
     start(band) {
       state = E.newGame(band);
@@ -154,7 +169,7 @@ export function createWhales({ openMenu }) {
     reload() {
       state = loadWhales();
       last = null;
-      if (playing && state) go();
+      if (playing && state && !door.on) go();
       return !!state;
     },
   };

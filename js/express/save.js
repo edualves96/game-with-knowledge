@@ -1,6 +1,7 @@
 // Where History Express is kept. Apart from the game, so that the home page can look without loading it.
+// The room of a game with friends has a place of its own (js/together/room.js), so your timeline stays as it was.
 
-export const EXPRESS = 'history-express';
+export const EXPRESS = 'history-express', TABLE = 'history-express-friends';
 
 export function loadExpress() {
   try {

@@ -51,7 +51,7 @@ export const foggy = (sea, at) => sea.fog === at && sea.seen.length < SIDE * SID
 export const open = (sea, at) => !sea.seen.includes(at) && !foggy(sea, at);
 
 // Whales never touch, except at the corners. They like the products still to learn, above all the ones got wrong.
-function hide(rng, worth) {
+export function hide(rng, worth) {
   for (;;) {
     const whales = [], taken = new Set();
     for (const size of WHALES) {

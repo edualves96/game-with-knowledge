@@ -1,25 +1,26 @@
-// O que todos os jogos com amigos dizem da mesma maneira, em português europeu. game: o nome do jogo, com artigo feminino.
+// O que todos os jogos com amigos dizem da mesma maneira, em português europeu. game: o nome do jogo. artigo: o do nome, «a» ou «o».
+// pair: se o jogo é só para dois.
 
-export default game => ({
-  ask: 'Só tu ou com amigos?',
-  alone: 'Só eu', together: 'Com amigos', have: 'Tenho um código',
+export default (game, { artigo = 'a', pair = false } = {}) => ({
+  ask: `Só tu ou com ${pair ? 'um amigo' : 'amigos'}?`,
+  alone: 'Só eu', together: pair ? 'Com um amigo' : 'Com amigos', have: 'Tenho um código',
   enter: 'Escreve o código do convite', digits: 'São seis algarismos.', go: 'Entrar', back: 'Voltar',
   coming: 'A entrar…', again: 'Tentar outra vez',
   problems: {
-    none: `Esse código não abre nenhum jogo da ${game}. Confirma o código e o jogo com quem te convidou.`,
+    none: `Esse código não abre nenhum jogo d${artigo} ${game}. Confirma o código e o jogo com quem te convidou.`,
     started: 'Esse jogo já começou. Pede um convite para o próximo.',
     full: 'Esse jogo já está cheio.',
     busy: 'Há muita gente a entrar ao mesmo tempo. Tenta daqui a um minuto.',
     rules: 'Um dos aparelhos ainda tem a versão antiga do jogo. Fechem a página em todos e voltem a abri-la.',
     offline: 'Não foi possível ligar ao jogo. Vê se tens internet e tenta outra vez.',
-    over: 'O jogo com os teus amigos já acabou.',
+    over: `O jogo com ${pair ? 'o teu amigo' : 'os teus amigos'} já acabou.`,
     left: 'Saíste do jogo. Podes voltar com o mesmo convite.',
   },
 
   waiting: 'Sala de espera',
-  invite: n => n === 0 ? 'Estão todos!' : n === 1 ? 'Convida mais um amigo' : `Convida até ${n} amigos`,
+  invite: n => n === 0 ? 'Estão todos!' : n === 1 ? pair ? 'Convida um amigo' : 'Convida mais um amigo' : `Convida até ${n} amigos`,
   code: 'Código do convite', send: 'Enviar convite', copied: 'Convite copiado',
-  message: code => `Joga comigo na ${game}! O código do convite é ${code}.`,
+  message: code => `Joga comigo n${artigo} ${game}! O código do convite é ${code}.`,
   you: 'Tu', in: 'Já entrou', free: 'Lugar livre',
   came: who => `${who} entrou.`, went: who => `${who} saiu.`,
   safe: 'Só entra quem tiver o convite. Não há conversas: só se veem os nomes à sorte.',

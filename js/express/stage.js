@@ -4,6 +4,7 @@
 import { ART, locomotive, picture } from './art.js';
 import { FIRST, PLACED } from './engine.js';
 import { eraOf } from './events.js';
+import { COLOURS, person } from '../street/art.js';
 import { esc } from '../ui.js';
 
 const CONFETTI = ['#ffc531', '#d9382f', '#3f9be8', '#3fae6b', '#d6336c', '#ffffff'];
@@ -24,9 +25,10 @@ export class Stage {
   }
 
   // view: { wagons, whole: whether to leave room for a whole train, so that nothing changes size on the way, label, places: whether a place can be chosen, fresh: the one that just came in, good, chosen: a wrong place, leaving, party }
-  // or { alone: an event shown by itself }
+  // by: with friends, the seat of whoever placed each wagon right.
+  // or { alone: an event shown by itself }, or { people: the seats of the friends in the waiting room, each one in a wagon }
   show(view) {
-    const { wagons = [], places, fresh, good, chosen, alone } = this.view = view, W = this.words;
+    const { wagons = [], places, fresh, good, chosen, alone, people, by = {} } = this.view = view.people ? { ...view, wagons: view.people } : view, W = this.words;
     this.stage.classList.toggle('champion', !!view.party);
     this.convoy.className = `convoy ${alone ? 'alone' : ''} ${view.leaving ? 'leaving' : ''}`;
     this.convoy.setAttribute('aria-label', view.label ?? W.train);
@@ -38,9 +40,11 @@ export class Stage {
     };
     const wagon = id => {
       const mark = id !== fresh ? '' : good ? 'good' : 'bad', long = W.date(id).length > 18 ? 'long' : '';
-      return `<span class="unit wagon ${eraOf(id)} ${mark} ${long}"><span class="load">${picture(id)}<span><b>${esc(W.label(id))}</b> <em>${W.date(id)}</em>${mark ? `<span class="unseen">, ${W.marks[mark]}</span>` : ''}</span></span></span>`;
+      const who = by[id] === undefined ? '' : `<i class="by" style="--who:${COLOURS[by[id]]}" aria-hidden="true"></i>`;
+      return `<span class="unit wagon ${eraOf(id)} ${mark} ${long}">${who}<span class="load">${picture(id)}<span><b>${esc(W.label(id))}</b> <em>${W.date(id)}</em>${mark ? `<span class="unseen">, ${W.marks[mark]}</span>` : ''}</span></span></span>`;
     };
-    this.convoy.innerHTML = alone ? `<span class="unit wagon big ${eraOf(alone)}" aria-hidden="true"><span class="load">${picture(alone)}</span></span>`
+    const passenger = seat => `<span class="unit gap still"></span><span class="unit wagon rider" style="--era:${COLOURS[seat]}"><span class="load"><svg viewBox="-32 -34 64 64" aria-hidden="true"><g transform="translate(0 27) scale(1.25)">${person(seat)}</g></svg></span></span>`;
+    this.convoy.innerHTML = people ? `<span class="unit engine" aria-hidden="true">${locomotive}</span>${people.map(passenger).join('')}` : alone ? `<span class="unit wagon big ${eraOf(alone)}" aria-hidden="true"><span class="load">${picture(alone)}</span></span>`
       : `<span class="unit engine" aria-hidden="true">${locomotive}</span>${wagons.map((id, i) => link(i) + wagon(id)).join('')}${link(wagons.length)}`;
     this.place();
   }
@@ -53,6 +57,9 @@ export class Stage {
       el.firstChild.innerHTML = on ? `<svg viewBox="-32 -32 64 64">${ART[this.view.next]}</svg>` : '';
     }
   }
+
+  // The time for choosing is over: the chosen place stays lit.
+  lock() { for (const el of this.convoy.querySelectorAll('button')) el.disabled = true; }
 
   place() {
     const room = this.free.getBoundingClientRect(), all = this.stage.getBoundingClientRect();

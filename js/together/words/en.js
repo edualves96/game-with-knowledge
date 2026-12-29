@@ -1,8 +1,8 @@
-// What every game played with friends says in the same way, in English. game: its name.
+// What every game played with friends says in the same way, in English. game: its name. pair: whether the game is only for two.
 
-export default game => ({
-  ask: 'On your own or with friends?',
-  alone: 'On my own', together: 'With friends', have: 'I have a code',
+export default (game, { pair = false } = {}) => ({
+  ask: `On your own or with ${pair ? 'a friend' : 'friends'}?`,
+  alone: 'On my own', together: pair ? 'With a friend' : 'With friends', have: 'I have a code',
   enter: 'Type the code of the invitation', digits: 'It has six digits.', go: 'Join', back: 'Back',
   coming: 'Joining…', again: 'Try again',
   problems: {
@@ -12,12 +12,12 @@ export default game => ({
     busy: 'A lot of people are joining at the same time. Try again in a minute.',
     rules: 'One of the devices still has the old version of the game. Close the page on all of them and open it again.',
     offline: 'The game could not be reached. Check your internet connection and try again.',
-    over: 'The game with your friends is over.',
+    over: `The game with your ${pair ? 'friend' : 'friends'} is over.`,
     left: 'You left the game. The same invitation takes you back.',
   },
 
   waiting: 'Waiting room',
-  invite: n => n === 0 ? 'Everyone is here!' : n === 1 ? 'Invite one more friend' : `Invite up to ${n} friends`,
+  invite: n => n === 0 ? 'Everyone is here!' : n === 1 ? pair ? 'Invite a friend' : 'Invite one more friend' : `Invite up to ${n} friends`,
   code: 'Invitation code', send: 'Send the invitation', copied: 'Invitation copied',
   message: code => `Play ${game} with me! The invitation code is ${code}.`,
   you: 'You', in: 'Here', free: 'Free seat',

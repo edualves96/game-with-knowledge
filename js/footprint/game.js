@@ -3,25 +3,30 @@
 import { ANIMALS, GROUPS, kindOf } from './animals.js';
 import { animal, paw } from './art.js';
 import * as F from './engine.js';
-import { FOOTPRINT, loadFootprint } from './save.js';
+import { FOOTPRINT, TABLE, loadFootprint } from './save.js';
 import { Stage } from './stage.js';
 import en from './words/en.js';
 import pt from './words/pt.js';
 import { Clock, begin, clockRow, left, seconds } from '../clock.js';
 import { T } from '../i18n.js';
 import { rightAnswer } from '../player.js';
-import { $, esc, num, opening, plus } from '../ui.js';
+import { createDoor } from '../together/door.js';
+import { $, esc, gameBar, num, opening, plus } from '../ui.js';
 
 const W = { en, pt }[T.code];
 
-// openMenu: called by the menu button.
-export function createFootprint({ openMenu }) {
+// openMenu: called by the menu button. invited: gives the code of the invitation that brought the player here, once.
+export function createFootprint({ openMenu, invited = () => null }) {
   const panel = $('#fp-panel'), bar = $('#fp-bar'), clock = new Clock();
   let state = loadFootprint(), playing = false, stage = null;
-  let screen = null;  // home, clue, verdict, reveal, notebook or animal
+  let screen = null;  // ask, home, clue, verdict, reveal, notebook or animal
   let chosen = [];    // the animals tapped for this clue
   let last = null;    // the answer just given: { chosen, result }
   let shown = null;   // the animal whose page is open
+  const door = createDoor({
+    F: W.friends, id: 'fp', place: TABLE, playing: () => playing, show: () => { screen = 'ask'; draw(); }, going: () => clock.stop(),
+    load: async back => (await import('./friends.js')).createFriends({ W, stage, solo: () => state, back }),
+  });
 
   function save() {
     if (state) try { localStorage.setItem(FOOTPRINT, JSON.stringify(state)); } catch { /* private mode: play on, unsaved */ }
@@ -31,8 +36,7 @@ export function createFootprint({ openMenu }) {
 
   function drawBar() {
     const step = screen === 'clue' ? state.trail.step : screen === 'verdict' ? last.result.step : null;
-    bar.innerHTML = `<div class="club"><h1>${T.footprint.title}</h1>${step === null ? '' : `<span class="soft">${W.step(step + 1, F.STEPS)}</span>`}</div>
-      <button class="square" data-fp="menu" aria-label="${T.menu}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>`;
+    bar.innerHTML = gameBar('fp', T.footprint.title, step === null ? '' : W.step(step + 1, F.STEPS));
   }
 
   /* Panels */
@@ -43,6 +47,8 @@ export function createFootprint({ openMenu }) {
   const notebook = () => `<button class="btn quiet" data-fp="notebook">${W.notebook}</button>`;
 
   const panels = {
+    ask: door.panel,
+
     home: () => `${state.chased ? progress() : `<p>${W.how(seconds(state.band))}</p>`}
       <button class="btn" data-fp="follow">${state.chased ? W.another : W.start}</button>${state.chased ? notebook() : ''}`,
 
@@ -133,6 +139,8 @@ export function createFootprint({ openMenu }) {
 
   const actions = {
     menu: () => openMenu(),
+    alone: () => go(),
+    ...door.actions,
     follow() { F.close(state); F.follow(state); go(); },
     pick(id) {
       if (screen !== 'clue') return;
@@ -161,6 +169,7 @@ export function createFootprint({ openMenu }) {
   $('#footprint').addEventListener('click', e => {
     const button = e.target.closest('button');
     if (!button || button.disabled) return;
+    if (door.on && button.dataset.fp !== 'menu') return door.tap(button);
     const [action, ...args] = (button.dataset.fp ?? '').split(':');
     actions[action]?.(...args);
   });
@@ -172,9 +181,15 @@ export function createFootprint({ openMenu }) {
     open() {
       playing = true;
       stage ??= new Stage($('#fp-stage'), $('#fp-free'), W);
-      go();
+      if (door.welcome(invited())) return;
+      if (state.trail && !F.over(state.trail)) go(); // left halfway
+      else door.ask();
     },
-    leave() { playing = false; clock.stop(); },
+    leave() { playing = false; clock.stop(); door.pause(); },
+    // The game with a friend, while it is on the screen.
+    get together() { return door.on; },
+    leaveFriends: () => door.leave(),
+    ask: () => door.ask(),
 
     start(band) {
       state = F.newGame(band);
@@ -188,7 +203,7 @@ export function createFootprint({ openMenu }) {
     // After a change of the save in another tab.
     reload() {
       state = loadFootprint();
-      if (playing && state) go();
+      if (playing && state && !door.on) go();
       return !!state;
     },
   };

@@ -1,5 +1,7 @@
 // Tudo o que a Pegada Misteriosa diz em português europeu.
 
+import shared from '../../together/words/pt.js';
+
 // Cada animal: o artigo, o nome, uma pista que só serve para ele (minúscula, sem ponto) e uma curiosidade.
 const animals = {
   cow: ['a', 'vaca', 'dá quase todo o leite que bebemos', 'O estômago dela tem quatro partes.'],
@@ -131,8 +133,36 @@ export default {
   look: 'Toca num animal para saberes mais.',
   ready: 'Voltar',
 
+  // Com um amigo. who: um nome à sorte, como PinguimVeloz.
+  friends: {
+    ...shared('Pegada Misteriosa', { pair: true }),
+    about: 'Com um amigo, seguem os dois as mesmas pegadas, cada um com o tempo da sua idade. O teu caderno fica guardado.',
+    how: 'São quatro pegadas, com as mesmas pistas para os dois. Em cada pista, basta um de vocês acertar. Se falharem os dois em duas pistas, o animal foge.',
+    needed: 'Falta um amigo.',
+
+    step: (trail, clue) => `Pegada ${trail}, pista ${clue}`,
+    trail: (n, all) => `Pegada ${n} de ${all}`,
+    stakes: ['Basta um de vocês acertar.', 'Se falharem os dois outra vez, o animal foge.', 'Já fugiu, mas ainda descobrem qual era.'],
+    answered: who => `${who} já respondeu.`,
+    thinking: who => `${who} ainda está a pensar.`,
+    absent: who => `${who} não está cá agora.`,
+    mate: {
+      right: { right: who => `${who} também acertou.`, wrong: who => `${who} não acertou, mas basta um de vocês.` },
+      wrong: { right: who => `${who} acertou, por isso não conta como falha.`, wrong: who => `${who} também não acertou.` },
+    },
+    wait: 'À espera da resposta',
+    clues: n => `${n} ${n === 1 ? 'pista certa' : 'pistas certas'}`,
+    so: (n, all) => all === 1 ? 'Foi a primeira pegada.' : `Até agora apanharam ${n} de ${all}.`,
+    following: 'Seguir a próxima pegada', end: 'Ver como correu',
+    news: { away: who => `${who} saiu`, back: who => `${who} voltou` },
+
+    result: (n, all) => n === all ? 'Apanharam os quatro!' : n === 0 ? 'Fugiram todos!' : `Apanharam ${n} de ${all}!`,
+    close: { all: 'Que bela dupla de detetives!', some: 'As pegadas são sempre outras. Vamos a mais quatro?' },
+    learn: 'Para aprenderes',
+  },
+
   // Para quem ouve o ecrã.
   table: 'Os animais na mesa',
   turned: id => `${capital(name(id))}, já virado`,
-  marks: { gone: 'virado agora', kept: 'fica na mesa' },
+  marks: { gone: 'virado agora', kept: 'fica na mesa', caught: 'apanhado', fled: 'fugiu' },
 };

@@ -1,0 +1,43 @@
+// The way into a game with friends, the same in every game: alone or with friends? The rest is only loaded when somebody goes in.
+
+import { waits } from './save.js';
+
+// F: the words of the game about friends. id: the start of its ids and the name of its buttons, such as "st".
+// place: where it remembers its room. load: loads the game with friends, given what to do when it is over, and returns it.
+// playing: whether this game is on the screen. show: puts up the question, with panel(). going: somebody is going in.
+export function createDoor({ F, id, place, load, playing, show, going }) {
+  let friends = null, notice = null, coming = false; // notice: what happened to the game with friends, said once
+
+  // how: 'open' a room, 'code' to type one, 'resume' the game that was going on, or the number of an invitation.
+  async function enter(how) {
+    if (coming) return;
+    coming = true;
+    going();
+    try { friends ??= await load(why => { if (playing()) ask(why); }); } catch { return playing() && ask('offline'); } finally { coming = false; }
+    if (playing()) friends.open(how);
+  }
+  function ask(why = null) {
+    notice = why;
+    show();
+    notice = null;
+  }
+
+  return {
+    ask,
+    // Whether the game with friends is on the screen.
+    get on() { return !!friends?.on; },
+    // With an invitation, or back to the game that was going on when the page was closed. False if there is none.
+    welcome(code) {
+      if (!code && !waits(place)) return false;
+      enter(code ?? 'resume');
+      return true;
+    },
+    panel: () => `<h2 id="${id}-title" tabindex="-1">${F.ask}</h2>${notice ? `<p class="heed" role="alert">${F.problems[notice]}</p>` : ''}<p>${F.about}</p>
+      <button class="btn" data-${id}="alone">${F.alone}</button><button class="btn quiet" data-${id}="together">${F.together}</button>
+      <button class="link" data-${id}="code">${F.have}</button>`,
+    actions: { together: () => enter('open'), code: () => enter('code') },
+    tap: button => friends.tap(button),
+    pause: () => friends?.pause(),
+    leave: () => friends.leave(),
+  };
+}

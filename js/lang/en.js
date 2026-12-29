@@ -322,6 +322,10 @@ export default {
     changeAgeAsk: band => `<b>Change to “${band}”?</b> Your notebook will be gone for good, and you start a new one.`,
     startOverAsk: '<b>Start over?</b> Your notebook will be gone for good.',
     keep: 'Keep my notebook',
+    friends: 'Play with a friend',
+    friendsHow: 'You both follow the same four footprints, with the same clues at the same time. One of you getting a clue right is enough. If you both miss two clues of the same footprint, the animal runs away.',
+    friendsLeave: 'Leave the game with your friend',
+    friendsHome: 'Your seat is kept. If you take long, the other one goes on without you until you are back.',
   },
 
   // History Express. The rest of its texts is in js/express/words.
@@ -334,6 +338,10 @@ export default {
     changeAgeAsk: band => `<b>Change to “${band}”?</b> Your timeline will be gone for good, and you start a new one.`,
     startOverAsk: '<b>Start over?</b> Your timeline will be gone for good.',
     keep: 'Keep my timeline',
+    friends: 'Play with friends',
+    friendsHow: 'The train is the same for everyone. When it is your turn, you call a wagon and find out where it goes. While you wait, you guess the place of the others’ wagons. Getting it right wins tickets, and whoever has the most at the end wins.',
+    friendsLeave: 'Leave the game with friends',
+    friendsHome: 'Your seat is kept. If your turn comes, the game plays for you until you are back.',
   },
 
   // Times Table Ahoy. The rest of its texts is in js/whales/words.
@@ -346,6 +354,10 @@ export default {
     changeAgeAsk: band => `<b>Change to “${band}”?</b> Your times table will be gone for good, and you start a new one.`,
     startOverAsk: '<b>Start over?</b> Your times table will be gone for good.',
     keep: 'Keep my times table',
+    friends: 'Play with a friend',
+    friendsHow: 'Each of you hides four whales in your own sea and looks for the other’s, both at the same time. You have the same number of sums, so there is no need to hurry. Whoever finds more whales wins and, if you find the same, whoever needs fewer sums.',
+    friendsLeave: 'Leave the game with your friend',
+    friendsHome: 'Your seat is kept while the other one is playing.',
   },
 
   // Word Lighthouse. The rest of its texts, and the hidden words, are in js/lighthouse/words.

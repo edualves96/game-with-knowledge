@@ -105,7 +105,7 @@ function facts(site, id) {
 }
 
 function head(site, id) {
-  const page = site.pages[id], path = pathOf(site, id), url = SITE + path, home = id === 'home';
+  const page = site.pages[id], path = pathOf(site, id), url = SITE + path, home = id === 'home', own = GAMES.includes(id); // each game has a picture of its own for shared links
   const scripts = home ? [...(site.path ? [] : [CHOOSE_LANGUAGE]), recovery(site.trouble)] : [];
   // These pages may talk to no other site but our own database: the browser itself keeps the promise made on the privacy page.
   const policy = `default-src 'none'; script-src ${["'self'", ...scripts.map(sha)].join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'${DATABASE ? ` ${DATABASE.url}${home ? ` ${DATABASE.url.replace(/^http/, 'ws')}` : ''}` : ''}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'`;
@@ -125,7 +125,7 @@ function head(site, id) {
     `<meta property="og:type" content="website"><meta property="og:site_name" content="${site.name}">`,
     `<meta property="og:title" content="${attr(page.title)}"><meta property="og:description" content="${attr(page.description)}">`,
     `<meta property="og:url" content="${url}"><meta property="og:locale" content="${site.locale}">${SITES.filter(s => s !== site).map(s => `<meta property="og:locale:alternate" content="${s.locale}">`).join('')}`,
-    `<meta property="og:image" content="${SITE}art/share-${site.code}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${attr(site.pages.home.picture)}">`,
+    `<meta property="og:image" content="${SITE}art/share-${own ? `${id}-` : ''}${site.code}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${attr(own ? site.games[id].picture : site.pages.home.picture)}">`,
     '<meta name="twitter:card" content="summary_large_image">',
     `<link rel="manifest" href="${to(path, site.manifest)}">`,
     `<link rel="icon" href="${to(path, 'icons/icon-192.png')}" type="image/png">`,

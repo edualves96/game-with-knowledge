@@ -77,7 +77,7 @@ Then open http://localhost:4310. Node is the only requirement; there is nothing 
 
 The map of Postcard Trail, `js/postcards/map.js`, is made by `tools/make-map.js` from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. Its borders are the ones Portugal recognises. Western Sahara, whose future the United Nations still have to settle, is drawn without a name.
 
-The web pages (every `index.html`, `404.html`, `sitemap.xml` and the pictures in `art/`) are written by `npm run release`, so change the files above and not the pages themselves. The two `art/share-*.png`, shown when someone shares a link, are plain images.
+The web pages (every `index.html`, `404.html`, `sitemap.xml` and the pictures in `art/`) are written by `npm run release`, so change the files above and not the pages themselves. The `art/share-*.png`, shown when someone shares a link, are plain images of 1200 × 630: one in each language for each game, and one for all the other pages. If the name or the picture of a game changes, make its two again.
 
 Line N of a Portuguese question file and line N of the English one are the same question, so change both together. Add new questions at the end of a subject: town codes remember the questions a player has seen by their place in the list.
 

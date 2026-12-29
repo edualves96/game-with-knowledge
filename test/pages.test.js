@@ -58,7 +58,16 @@ test('every link, picture and file of a page exists', () => {
     assert.ok(existsSync(new URL(path || 'index.html', root)), `${file}: ${href}`);
     if (hash) assert.ok(added.has(hash) || ids[SITE + path]?.has(hash), `${file}: ${href}`);
   }
-  for (const s of SITES) assert.ok(existsSync(new URL(`art/share-${s.code}.png`, root)));
+});
+
+test('whoever gets a link sees a picture, and each game has its own', () => {
+  const seen = pages.map(({ file, html }) => {
+    const [, address] = html.match(/property="og:image" content="([^"]+)"/), png = readFileSync(new URL(address.slice(SITE.length), root));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], `${file}: ${address}`); // as the page says
+    assert.ok(png.length < 300_000 && /property="og:image:alt" content="[^"]{20,}"/.test(html), file); // some apps leave heavier ones out
+    return address;
+  });
+  assert.equal(new Set(seen).size, SITES.length * 10); // nine games, and one for all the other pages
 });
 
 test('every picture has a description and a size, and every id is used once', () => {

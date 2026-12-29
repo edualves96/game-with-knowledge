@@ -332,6 +332,18 @@ export default {
     keep: 'Keep my timeline',
   },
 
+  // Times Table Ahoy. The rest of its texts is in js/whales/words.
+  whales: {
+    title: 'Times Table Ahoy',
+    waiting: n => n ? `You have got <b>${n} ${n === 1 ? 'sum' : 'sums'}</b> of the times table right.` : 'There are whales waiting for you.',
+    howOldNote: 'This only sets the sums and the time to answer. Changing it later starts a new times table.',
+    menuHow: 'Four whales hide in every sea. Choose a square and do the sum: get it right and you see what is there. The sums you get right stay in your times table.',
+    answered: (right, total) => `<b>${right} of ${total}</b> sums right in this game.`,
+    changeAgeAsk: band => `<b>Change to “${band}”?</b> Your times table will be gone for good, and you start a new one.`,
+    startOverAsk: '<b>Start over?</b> Your times table will be gone for good.',
+    keep: 'Keep my times table',
+  },
+
   // Postcard Trail. The rest of its texts are in js/postcards/words, which only comes with the game.
   postcards: {
     title: 'Postcard Trail',

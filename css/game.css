@@ -159,7 +159,7 @@ dialog[open] { animation: lift .22s cubic-bezier(.2, .8, .3, 1); }
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px;
   padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
 }
-[data-game="football"] #football, [data-game="postcards"] #postcards, [data-game="street"] #street, [data-game="island"] #island, [data-game="footprint"] #footprint, [data-game="express"] #express { display: grid; }
+[data-game="football"] #football, [data-game="postcards"] #postcards, [data-game="street"] #street, [data-game="island"] #island, [data-game="footprint"] #footprint, [data-game="express"] #express, [data-game="whales"] #whales { display: grid; }
 .play-stage { position: absolute; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
 .play-bar { container-type: inline-size; position: relative; width: 100%; max-width: 620px; background: var(--panel); border-radius: 12px; padding: 4px 4px 4px 10px; display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 6px; }
 .play-bar svg { display: block; }

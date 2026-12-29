@@ -30,7 +30,7 @@ document.body.insertAdjacentHTML('beforeend', `
     <button id="goal"></button>
   </main>
 
-  ${[['football', 'fb'], ['postcards', 'pc'], ['street', 'st'], ['island', 'is'], ['footprint', 'fp'], ['express', 'ex']].map(([game, short]) => `<main id="${game}" class="play">
+  ${[['football', 'fb'], ['postcards', 'pc'], ['street', 'st'], ['island', 'is'], ['footprint', 'fp'], ['express', 'ex'], ['whales', 'wh']].map(([game, short]) => `<main id="${game}" class="play">
     <div id="${short}-stage" class="play-stage"></div>
     <header id="${short}-bar" class="play-bar"></header>
     <div id="${short}-free" class="play-free"></div>

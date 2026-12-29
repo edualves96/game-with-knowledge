@@ -335,6 +335,18 @@ export default {
     keep: 'Manter a linha do tempo',
   },
 
+  // Tabuada à Vista. O resto dos textos está em js/whales/words.
+  whales: {
+    title: 'Tabuada à Vista',
+    waiting: n => n ? `Já acertaste em <b>${n} ${n === 1 ? 'conta' : 'contas'}</b> da tabuada.` : 'Há baleias à tua espera.',
+    howOldNote: 'Só serve para escolher as contas e o tempo para responder. Se a mudares mais tarde, começas uma tabuada nova.',
+    menuHow: 'Em cada mar há quatro baleias escondidas. Escolhe um quadrado e faz a conta: se acertares, vês o que lá está. As contas em que acertas ficam na tua tabuada.',
+    answered: (right, total) => `Já acertaste em <b>${right} de ${total}</b> contas neste jogo.`,
+    changeAgeAsk: band => `<b>Mudar para «${band}»?</b> A tua tabuada desaparece para sempre e começas uma nova.`,
+    startOverAsk: '<b>Começar de novo?</b> A tua tabuada desaparece para sempre.',
+    keep: 'Manter a tabuada',
+  },
+
   // Rota dos Postais. O resto dos textos está em js/postcards/words, que só se carrega com o jogo.
   postcards: {
     title: 'Rota dos Postais',

@@ -11,6 +11,7 @@ import { island as wholeIsland } from '../js/island/art.js';
 import { MAPS } from '../js/island/map.js';
 import { ART as ANIMAL, paw } from '../js/footprint/art.js';
 import { ART as EVENT, locomotive } from '../js/express/art.js';
+import { SIGNS, STEP, whale } from '../js/whales/art.js';
 import { IDS } from '../js/engine.js';
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} }); // js/scene.js expects a browser
@@ -108,6 +109,21 @@ function express() {
     + wagon(222, 218, 'eiffel', '#3a9159') + wagon(318, 218, 'moon', '#cf4034'));
 }
 
+// A sea in squares, with the numbers to multiply on two sides, a whale already found and another half seen.
+function whales() {
+  const s = .38, side = STEP * s, left = 60, top = 58, rows = [6, 7, 8, 9], cols = [2, 3, 4, 5, 6, 7, 8, 9, 10], place = (r, c) => [left + c * side, top + r * side], put = (r, c, inner) => `<g transform="translate(${place(r, c).map(n => +n.toFixed(1)).join(' ')}) scale(${s})">${inner}</g>`;
+  const square = (r, c, fill, extra = '') => { const [x, y] = place(r, c); return `<rect x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" width="38" height="38" rx="6" fill="${fill}"${extra}/>`; };
+  const seen = { '0-1': 'wave', '0-4': 'wave', '0-7': 'bubbles', '2-1': 'wave', '2-4': 'bubbles', '3-7': 'wave', '1-2': 'wave' }, asked = '1-6', part = '1-7', swim = ['3-2', '3-3', '3-4'];
+  const head = (n, x, y, on) => `${on ? `<rect x="${x - 17}" y="${y - 14}" width="34" height="27" rx="6" fill="#ffc531"/>` : ''}<text x="${x}" y="${y + 7}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="20" font-weight="800" fill="#1d2b3a">${n}</text>`;
+  return picture('0 0 448 250', '--s:0', `<rect width="448" height="250" fill="#5fb2dd"/><g fill="none" stroke="#8accec" stroke-width="3" stroke-linecap="round"><path d="M8 24q6 -5 12 0t12 0M420 20q6 -5 12 0t12 0M4 236q6 -5 12 0t12 0M428 190q6 -5 12 0"/></g>`
+    + `<rect x="${left - 6}" y="${top - 6}" width="${cols.length * side + 8.6}" height="${rows.length * side + 8.6}" rx="10" fill="#2f86b8"/>`
+    + rows.map((_, r) => cols.map((_, c) => { const id = `${r}-${c}`; return square(r, c, id === asked ? '#ffe6a3' : seen[id] || id === part ? '#79c3e6' : '#d3ecf8', id === asked ? ' stroke="#b35c00" stroke-width="3"' : ''); }).join('')).join('')
+    + cols.map((n, c) => head(n, +(place(0, c)[0] + 19).toFixed(1), 38, c === 6)).join('') + rows.map((n, r) => head(n, 34, +(place(r, 0)[1] + 19).toFixed(1), r === 1)).join('')
+    + Object.entries({ ...seen, [asked]: 'ask' }).map(([id, what]) => put(...id.split('-').map(Number), SIGNS[what].replace('<text ', '<text font-family="system-ui,sans-serif" '))).join('')
+    + `<rect x="${+place(3, 2)[0].toFixed(1)}" y="${+place(3, 2)[1].toFixed(1)}" width="120" height="38" rx="6" fill="#8fd0ec"/>${put(3, 2, whale(0, 3))}`
+    + `<clipPath id="part"><rect x="${+place(1, 7)[0].toFixed(1)}" y="${+place(1, 7)[1].toFixed(1)}" width="38" height="38" rx="6"/></clipPath><g clip-path="url(#part)">${put(1, 7, whale(2, 2, false))}</g>`);
+}
+
 // The top of the home page: the town at one end of the field, and a kickabout at the other.
 // Its ground is the colour of the meadow under it, --meadow in css/site.css.
 // What moves is a few small pieces on top of the picture, which the browser can slide and turn
@@ -146,4 +162,4 @@ function home() {
 // The sea at the bottom of every page, as a tile.
 const waves = () => '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 240 60"><path d="M14 12q9-7 18 0t18 0M130 26q9-7 18 0t18 0M62 46q9-7 18 0t18 0M196 50q7-6 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/></svg>\n';
 
-export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/postcards.svg': postcards(), 'art/street.svg': street(), 'art/island.svg': island(), 'art/footprint.svg': footprint(), 'art/express.svg': express(), 'art/waves.svg': waves() });
+export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/postcards.svg': postcards(), 'art/street.svg': street(), 'art/island.svg': island(), 'art/footprint.svg': footprint(), 'art/express.svg': express(), 'art/whales.svg': whales(), 'art/waves.svg': waves() });

@@ -17,7 +17,7 @@ import { inAddress } from '../js/subjects.js';
 
 export const SITE = 'https://gameofknowledge.pt/'; // the old address knows it too: tools/old-address.js
 export const SITES = [en, pt];
-const GAMES = ['town', 'football', 'postcards', 'street', 'island', 'footprint', 'express']; // each has a page, a card on the home page and a picture in tools/art.js
+const GAMES = ['town', 'football', 'postcards', 'street', 'island', 'footprint', 'express', 'whales']; // each has a page, a card on the home page and a picture in tools/art.js
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 const words = site => LANGUAGES[site.code]; // those of the games

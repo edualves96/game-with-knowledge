@@ -20,7 +20,7 @@ export function createWhales({ openMenu, invited = () => null }) {
   let screen = null;  // ask, home, choose, question, done or table
   let last = null;    // the answer just given
   const door = createDoor({
-    F: W.friends, id: 'wh', place: TABLE, playing: () => playing, show: () => { screen = 'ask'; draw(); }, going: () => clock.stop(),
+    F: W.friends, id: 'wh', place: TABLE, playing: () => playing, show: () => { screen = 'ask'; draw(); }, alone: () => actions.alone(), going: () => clock.stop(),
     load: async back => (await import('./friends.js')).createFriends({ W, stage, solo: () => state, back }),
   });
 

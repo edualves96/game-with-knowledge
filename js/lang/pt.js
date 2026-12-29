@@ -152,6 +152,15 @@ export default {
     town: i => `A tua vila: <b>${ages[i]}</b>.`,
     failed: 'O jogo não abriu. Confirma que tens internet e tenta outra vez.', again: 'Tentar de novo',
   },
+  homework: {
+    title: 'Trabalho de casa', about: 'Quem te enviou este trabalho já escolheu tudo:',
+    age: 'Idade', years: band => band.includes(' ou ') ? band.replace(' ou ', ' anos ou ') : `${band} anos`, subjects: 'Temas',
+    always: { street: 'Contas', whales: 'Tabuada', postcards: 'Geografia', express: 'História', footprint: 'Animais', lighthouse: 'Palavras' },
+    start: 'Começar', kept: 'O que já tinhas neste jogo não muda e fica à tua espera.',
+    locked: 'Estas escolhas são de quem te enviou o trabalho.',
+    leave: 'Sair do trabalho', back: 'Para continuares mais tarde, abre outra vez a mesma ligação.',
+    broken: 'A ligação do trabalho está incompleta. Pede-a outra vez.',
+  },
   arrival: {
     title: 'Temos um novo endereço',
     about: host => `Os jogos estão agora em <b>${host}</b>.`,

@@ -37,7 +37,7 @@ export function createFootball({ which, openMenu, invited = () => null }) {
     if (door) return;
     const [{ createDoor }, { default: words }] = await Promise.all([import('../together/door.js'), T.code === 'pt' ? import('./words/pt.js') : import('./words/en.js')]);
     door ??= createDoor({
-      F: words, id: 'fb', place: TABLE, playing: () => playing, going: () => clock.stop(),
+      F: words, id: 'fb', place: TABLE, playing: () => playing, alone: () => go(), going: () => clock.stop(),
       show: () => { screen = 'ask'; draw('#fb-title'); gather(); },
       load: async back => (await import('./friends.js')).createFriends({
         F: words, pitch, back, solo: () => state,

@@ -149,6 +149,15 @@ export default {
     town: i => `Your town: <b>${ages[i]}</b>.`,
     failed: 'The game did not open. Check your internet connection and try again.', again: 'Try again',
   },
+  homework: {
+    title: 'Homework', about: 'Whoever sent you this homework has already chosen everything:',
+    age: 'Age', years: band => band, subjects: 'Subjects',
+    always: { street: 'Sums', whales: 'Times tables', postcards: 'Geography', express: 'History', footprint: 'Animals', lighthouse: 'Words' },
+    start: 'Start', kept: 'What you already had in this game does not change, and waits for you.',
+    locked: 'These were chosen by whoever sent you the homework.',
+    leave: 'Leave the homework', back: 'To go on later, open the same link again.',
+    broken: 'The homework link is not complete. Ask for it again.',
+  },
   arrival: {
     title: 'We have a new address',
     about: host => `The games are now at <b>${host}</b>.`,

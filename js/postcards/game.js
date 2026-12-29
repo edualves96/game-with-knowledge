@@ -27,7 +27,7 @@ export function createPostcards({ openMenu, invited = () => null }) {
   let last = null;   // the answer just given: { question, choice, result, to, path, day }
   let shown = null;  // the country whose page is open
   const door = createDoor({
-    F: W.friends, id: 'pc', place: TABLE, playing: () => playing, show: () => { screen = 'ask'; draw('#pc-title'); }, going: () => clock.stop(),
+    F: W.friends, id: 'pc', place: TABLE, playing: () => playing, show: () => { screen = 'ask'; draw('#pc-title'); }, alone: () => actions.alone(), going: () => clock.stop(),
     load: async back => (await import('./friends.js')).createFriends({ W, atlas, solo: () => state, known, back }),
   });
 

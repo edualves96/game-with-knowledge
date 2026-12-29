@@ -303,3 +303,9 @@ input.digits { width: 100%; text-align: center; font-size: 1.7rem; font-weight: 
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
   .puff { opacity: .4; }
 }
+
+/* What the teacher chose for a homework */
+.assigned { display: grid; gap: 8px; margin-block: 12px; }
+.assigned div { background: var(--well); border-radius: 12px; padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; }
+.assigned dt { font-size: 1rem; font-weight: 600; color: var(--soft); }
+.assigned dd { font-weight: 800; }

@@ -9,6 +9,7 @@ import { steps } from './sums.js';
 import en from './words/en.js';
 import pt from './words/pt.js';
 import { Clock, begin, clockRow, left, seconds } from '../clock.js';
+import { homework } from '../homework.js';
 import { T } from '../i18n.js';
 import { rightAnswer } from '../player.js';
 import { createDoor } from '../together/door.js';
@@ -26,7 +27,7 @@ export function createStreet({ openMenu, invited = () => null }) {
   let last = null;   // the answer just given: { question, choice, result, spot, before }
   let asked = false; // whether you have just said that you want to play alone
   const door = createDoor({
-    F: W.friends, id: 'st', place: TABLE, playing: () => playing, show: () => { screen = 'ask'; draw('#st-title'); }, going: () => clock.stop(),
+    F: W.friends, id: 'st', place: TABLE, playing: () => playing, show: () => { screen = 'ask'; draw('#st-title'); }, alone: () => actions.alone(), going: () => clock.stop(),
     load: async back => (await import('./friends.js')).createFriends({ W, stage, band: () => state.band, back }),
   });
 
@@ -55,7 +56,7 @@ export function createStreet({ openMenu, invited = () => null }) {
     home() {
       const { days, best, before } = state;
       return `${days ? `${progress()}${owners()}${before ? `<p>${W.before(before)}</p>` : ''}${best ? `<p class="soft">${W.best(best)}</p>` : ''}` : `<p>${W.how(seconds(state.band), S.THROWS)}</p>`}
-        <button class="btn" data-st="go">${days ? W.another(days + 1) : W.start}</button><div class="row">${asked ? '' : `<button class="btn quiet" data-st="together">${W.friends.together}</button>`}${lookButton()}</div>`;
+        <button class="btn" data-st="go">${days ? W.another(days + 1) : W.start}</button><div class="row">${asked || homework ? '' : `<button class="btn quiet" data-st="together">${W.friends.together}</button>`}${lookButton()}</div>`;
     },
 
     ready() {

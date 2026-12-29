@@ -24,7 +24,7 @@ export function createExpress({ openMenu, invited = () => null }) {
   let last = null;    // the answer just given
   let shown = null;   // the event whose page is open
   const door = createDoor({
-    F: W.friends, id: 'ex', place: TABLE, playing: () => playing, show: () => { screen = 'ask'; draw(); }, going: () => clock.stop(),
+    F: W.friends, id: 'ex', place: TABLE, playing: () => playing, show: () => { screen = 'ask'; draw(); }, alone: () => actions.alone(), going: () => clock.stop(),
     load: async back => (await import('./friends.js')).createFriends({ W, stage, solo: () => state, back }),
   });
 

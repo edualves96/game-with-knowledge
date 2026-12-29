@@ -19,7 +19,8 @@ import en from '../site/en.js';
 import pt from '../site/pt.js';
 import { PICKS } from '../site/questions.js';
 import { LANGUAGES } from '../js/i18n.js';
-import { inAddress } from '../js/subjects.js';
+import { HOMEWORK, TIMES, write } from '../js/homework.js';
+import { SLOW } from '../js/lighthouse/save.js';
 
 export const SITE = 'https://gameofknowledge.pt/'; // the old address knows it too: tools/old-address.js
 export const SITES = [en, pt];
@@ -46,12 +47,12 @@ const total = site => (Math.floor(BANK.length / 100) * 100).toLocaleString(site.
 
 /* Scripts small enough to live in the page */
 
-// The plain address opens in the player's language. Links from the other pages of the site, and from the old address, are always obeyed.
+// The plain address opens in the player's language. Links from the other pages of the site, from the old address and to a homework are always obeyed.
 // After a page reloads itself, as it does for a new release, it counts as its own referrer: that is not a link.
 const CHOOSE_LANGUAGE = `(function () {
   var saved = '', page = location.origin + location.pathname, from = document.referrer.split(/[?#]/)[0];
   try { saved = localStorage.getItem('age-of-quests-language') || ''; } catch (e) {}
-  if ((from === page || from.indexOf(page) !== 0) && location.hash.indexOf('#moved=') !== 0 && /^pt/i.test(saved || navigator.language)) {
+  if ((from === page || from.indexOf(page) !== 0) && location.hash.indexOf('#moved=') !== 0 && !/[?&]homework=/.test(location.search) && /^pt/i.test(saved || navigator.language)) {
     window.moved = true; // for js/visit.js: this is not the visit, the next page is
     window.name = 'from ' + document.referrer;
     location.replace('pt/' + location.search + location.hash);
@@ -133,6 +134,7 @@ function head(site, id) {
     // The look of the games is not needed to read the page. js/shell.js turns it on.
     home && ['game', ...GAMES.slice(1)].map(f => `<link rel="stylesheet" href="${to(path, `css/${f}.css`)}" media="print" data-games>`),
     `<script type="module" src="${to(path, home ? 'js/main.js' : 'js/visit.js')}" fetchpriority="low"></script>`,
+    id === 'teachers' && `<script type="module" src="${to(path, 'js/assign.js')}"></script>`,
     `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': facts(site, id) })}</script>`,
   );
 }
@@ -246,22 +248,46 @@ function questions(site, path) {
 const SUMS = [['add', [7, 5]], ['area', [8, 6]], ['triangle', [50, 60]], ['travel', [96, 25]]];
 const example = (site, i, cat) => cat === 'num' ? words(site).numbers[SUMS[i][0]](...SUMS[i][1]) : linesOf(site.code, i + 1, cat)[PICKS[i][cat][1]].q;
 
+// Where a teacher chooses everything and gets a link to send. js/assign.js does the rest: here it is as it starts.
+function homework(site, path) {
+  const page = site.pages.teachers.homework, W = words(site), { always } = W.homework, years = site.pages.teachers.ages.name, usual = BANDS[1];
+  const pick = (type, name, value, text, more = '', data = {}) => `<label><input type="${type}" name="${name}" value="${value}"${Object.entries(data).filter(([, v]) => v !== undefined).map(([key, v]) => v === true ? ` ${key}` : ` data-${key}="${attr(String(v))}"`).join('')}><span><b>${text}</b>${more && ` <small>${more}</small>`}</span></label>`;
+  const task = game => { const [, what, after = page.notebook] = page.games[game]; return `${what} ${after}`; };
+  const link = `${SITE}${site.path}?homework=${write({ game: HOMEWORK[0], band: usual.id, time: usual.seconds })}`;
+  const seconds = n => page.words.seconds.replace('{n}', n);
+  return `<section class="block" id="homework"><h2>${page.title}</h2><p>${page.about}</p>
+      <form class="assign" data-home="${to(path, site.path)}"${Object.entries(page.words).map(([key, text]) => ` data-${key}="${attr(text)}"`).join('')}>
+        <div class="choosing">
+        <fieldset><legend>${page.game}</legend><div class="picks wide-picks">${HOMEWORK.map((game, i) => pick('radio', 'game', game, site.games[game].name, page.games[game][0], { checked: i ? undefined : true, task: task(game), always: always[game], slow: game === 'lighthouse' ? SLOW : undefined })).join('')}</div></fieldset>
+        <fieldset class="subjects"><legend>${page.subjects}</legend><div class="picks">${CATEGORIES.map(cat => pick('checkbox', 'only', cat, W.categories[cat])).join('')}</div><p>${page.none}</p></fieldset>
+        <p class="fixed" hidden></p>
+        <fieldset><legend>${page.age}</legend><div class="picks">${BANDS.map(b => pick('radio', 'band', b.id, W.bands[b.id], '', { checked: b === usual ? true : undefined, usual: b.seconds, name: years(W.bands[b.id]) })).join('')}</div></fieldset>
+        <fieldset><legend>${page.time}</legend><div class="picks">${TIMES.map(n => pick('radio', 'time', n, seconds(n), '', { checked: n === usual.seconds ? true : undefined })).join('')}</div><p class="usual">${page.words.usual.replace('{n}', usual.seconds)}</p></fieldset>
+        </div>
+        <div class="sending"><h3>${page.ready}</h3>
+          <div class="ready"><p class="message">${page.words.title}: ${site.games[HOMEWORK[0]].name}
+${page.words.all} · ${years(W.bands[usual.id])} · ${page.words.each.replace('{n}', usual.seconds)}
+${task(HOMEWORK[0])}</p><a class="address" href="${link}">${link}</a></div>
+          <button type="button" class="btn" data-act="share" hidden>${page.share}</button>
+          <button type="button" class="btn" data-act="copy">${page.copy}</button>
+          <p class="said" role="status"></p>
+          <div class="scan"></div>
+          <div class="also"><a class="btn attempt" href="${link}">${page.attempt}</a><button type="button" class="btn" data-act="link">${page.link}</button><button type="button" class="btn" data-act="print">${page.print}</button></div>
+        </div>
+      </form></section>`;
+}
+
 function teachers(site, path) {
-  const page = site.pages.teachers, { plans, links, ages } = page, names = words(site).categories;
+  const page = site.pages.teachers, { plans, ages } = page, names = words(site).categories;
   const least = [1, 2].map(level => Math.min(...CATEGORIES.filter(c => c !== 'num').map(c => linesOf('en', level, c).length)));
-  // Some games are always about one subject, so their links leave the subjects of the other games alone.
-  const always = { geo: 'postcards', hist: 'express', nature: 'footprint', num: 'street' };
-  const open = (cat, game) => `<a class="btn" href="${to(path, site.path)}${game === always[cat] ? '' : new URL(inAddress(SITE, [cat])).search}#play-${game}">${site.games[game].name}<span class="unseen">, ${names[cat]}</span></a>`;
   return `<main id="content">
   <div class="sky short"><h1>${page.heading}</h1><p>${page.intro}</p></div>
   <div class="meadow"><div class="wide">
+    ${homework(site, path)}
     ${plans.map(([title, steps]) => `<section><h2>${title}</h2>
       <ol class="plan">${steps.map(([name, what]) => `<li><b>${name}</b> <span>${what}</span></li>`).join('')}</ol></section>`).join('\n    ')}
   </div></div>
   <div class="beach"><div class="wide">
-    <section class="block" id="subjects"><h2>${links.title}</h2><p>${links.about}</p>
-      <ul class="lessons">${CATEGORIES.map(cat => `<li><b>${names[cat]}</b>${open(cat, 'football')}${open(cat, 'town')}${always[cat] ? open(cat, always[cat]) : ''}</li>`).join('\n      ')}</ul>
-      <p>${links.more}</p></section>
     <section class="block"><h2>${ages.title}</h2><div class="ages">
       ${BANDS.map(({ id, seconds }, i) => `<section><h3>${ages.name(words(site).bands[id])}</h3><p>${ages.time(seconds)}</p>
         <dl>${CATEGORIES.map(cat => `<div><dt>${names[cat]}</dt><dd>${example(site, i, cat)}</dd></div>`).join('')}</dl></section>`).join('\n      ')}</div></section>

@@ -3,6 +3,7 @@
 // .../?only=hist-geo#play-football opens the game with just those two, so a teacher can share one with a class.
 
 import { CATEGORIES } from './config.js';
+import { homework } from './homework.js';
 
 const CHOICE = 'game-with-knowledge-subjects';
 let chosen = CATEGORIES;
@@ -14,6 +15,7 @@ export const valid = list => {
 };
 
 export function subjects() {
+  if (homework) return homework.only;
   try { chosen = valid((localStorage.getItem(CHOICE) ?? '').split('-')); } catch { /* private mode: until the page is closed */ }
   return chosen;
 }

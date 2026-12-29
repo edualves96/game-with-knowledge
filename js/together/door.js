@@ -1,11 +1,12 @@
 // The way into a game with friends, the same in every game: alone or with friends? The rest is only loaded when somebody goes in.
 
+import { homework } from '../homework.js';
 import { waits } from './save.js';
 
 // F: the words of the game about friends. id: the start of its ids and the name of its buttons, such as "st".
 // place: where it remembers its room. load: loads the game with friends, given what to do when it is over, and returns it.
-// playing: whether this game is on the screen. show: puts up the question, with panel(). going: somebody is going in.
-export function createDoor({ F, id, place, load, playing, show, going }) {
+// playing: whether this game is on the screen. show: puts up the question, with panel(). alone: goes on without friends. going: somebody is going in.
+export function createDoor({ F, id, place, load, playing, show, alone, going }) {
   let friends = null, notice = null, coming = false; // notice: what happened to the game with friends, said once
 
   // how: 'open' a room, 'code' to type one, 'resume' the game that was going on, or the number of an invitation. what: anything more the game wants to know.
@@ -17,6 +18,7 @@ export function createDoor({ F, id, place, load, playing, show, going }) {
     if (playing()) friends.open(how, what);
   }
   function ask(why = null) {
+    if (homework) return alone(); // with friends, the questions come from every subject
     notice = why;
     show();
     notice = null;
@@ -28,7 +30,7 @@ export function createDoor({ F, id, place, load, playing, show, going }) {
     get on() { return !!friends?.on; },
     // With an invitation, or back to the game that was going on when the page was closed. False if there is none.
     welcome(code) {
-      if (!code && !waits(place)) return false;
+      if (homework || (!code && !waits(place))) return false;
       enter(code ?? 'resume');
       return true;
     },

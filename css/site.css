@@ -142,11 +142,6 @@ details p { padding: 0 16px 16px; max-width: 68ch; }
 .plan b { font-size: 1.2rem; line-height: 1.25; letter-spacing: -.01em; }
 .block { padding-bottom: 44px; }
 .block > p { max-width: 68ch; margin-top: 8px; }
-.lessons { list-style: none; padding: 0; margin-block: 16px; display: grid; gap: 10px; }
-.lessons li { background: var(--panel); border-radius: 16px; padding: 12px 14px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; align-items: stretch; }
-.lessons b { grid-column: 1 / -1; font-size: 1.15rem; }
-.lessons .btn:nth-of-type(3) { grid-column: 1 / -1; }
-.lessons .btn { font-size: 1rem; line-height: 1.2; min-height: 48px; padding: 8px 8px 11px; }
 .ages { display: grid; gap: 28px 40px; margin-top: 16px; }
 .ages dl { gap: 8px; margin-top: 10px; }
 .ages dt { font-size: 1rem; }
@@ -158,6 +153,33 @@ details p { padding: 0 16px 16px; max-width: 68ch; }
 .quiz summary { font-weight: 600; line-height: 1.35; min-height: 52px; }
 .quiz p { font-weight: 800; font-size: 1.15rem; padding-top: 6px; }
 .level ~ .btn { margin-top: 18px; max-width: 420px; }
+/* Homework (js/assign.js): what to choose, and what to send */
+.assign { background: var(--panel); border-radius: 20px; padding: clamp(16px, 4vw, 28px); margin-top: 16px; display: grid; gap: 28px; }
+.choosing { display: grid; gap: 24px; align-content: start; min-width: 0; }
+.assign fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.assign legend, .assign h3 { font-weight: 800; font-size: 1.15rem; padding: 0; }
+.assign fieldset p, .fixed { color: var(--soft); margin-top: 8px; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.wide-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.picks label { position: relative; display: grid; }
+.picks input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.picks span { display: grid; align-content: center; min-height: 48px; padding: 8px 14px; border-radius: 12px; background: var(--well); border: 3px solid transparent; line-height: 1.3; }
+.picks b { font-weight: 700; }
+.picks small { font-size: .95rem; color: var(--soft); }
+.picks input:hover + span { filter: brightness(.97); }
+.picks input:checked + span { background: var(--go); border-color: var(--ink); }
+.picks input:checked + span small { color: var(--ink); }
+.picks input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+.sending { background: var(--beach); border-radius: 16px; padding: 18px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.message { white-space: pre-line; }
+.address { display: block; margin-top: 6px; color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+.said { font-weight: 700; }
+.said:empty { display: none; }
+.scan svg { display: block; width: 168px; height: 168px; margin-inline: auto; border-radius: 12px; forced-color-adjust: none; }
+.also { display: grid; gap: 10px; }
+.also .btn { background: var(--panel); box-shadow: inset 0 -4px 0 #d9cba5; min-height: 48px; font-size: 1rem; }
+.paper { display: none; }
+@media (min-width: 900px) { .assign { grid-template-columns: 1fr 340px; } .sending { position: sticky; top: 16px; align-self: start; } }
 @media (min-width: 560px) { .short > .btn { width: 220px; } }
 @media (min-width: 760px) {
   .game { display: grid; grid-template: auto auto auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; padding-inline: max(18px, 50% - 542px); }
@@ -165,7 +187,6 @@ details p { padding: 0 16px 16px; max-width: 68ch; }
   .game > img { grid-area: 1 / 2 / -1 / 3; width: 100%; max-width: none; margin: 0; align-self: center; }
 }
 @media (min-width: 620px) { .plan, .ages { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 760px) { .lessons li { grid-template-columns: 1fr 220px 220px; align-items: center; padding-left: 18px; } .lessons b { grid-column: auto; } .lessons .btn:nth-of-type(3) { grid-column: 2 / -1; } }
 @media (min-width: 900px) { .plan { grid-template-columns: repeat(4, 1fr); } .text { columns: 2; column-gap: 56px; } .quiz { grid-template-columns: 1fr 1fr; } }
 
 .sea { position: relative; overflow: hidden; background: var(--sea); color: #fff; padding: 72px max(18px, env(safe-area-inset-right)) max(34px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); border-top: 6px solid #fff; }
@@ -213,5 +234,5 @@ details p { padding: 0 16px 16px; max-width: 68ch; }
   #site .sky:not(.short) > h1 { font-size: 1.7rem; }
 }
 @media (prefers-reduced-motion: reduce) { .land *, .sea::before { animation: none; } summary svg { transition: none; } }
-@media (forced-colors: active) { .btn, .card, details, .answer, .side, .item { border: 2px solid; } }
-@media print { .land, .cards, .secret, #install, .language { display: none; } }
+@media (forced-colors: active) { .btn, .card, details, .answer, .side, .item { border: 2px solid; } .picks span { border-color: ButtonBorder; } .picks input:checked + span { border: 5px solid Highlight; } }
+@media print { .land, .cards, .secret, #install, .language { display: none; } .on-paper #site { display: none; } .paper { display: grid; gap: 28px; font-size: 14pt; line-height: 1.6; padding: 12mm; } .paper .scan svg { width: 60mm; height: 60mm; margin: 0; } }

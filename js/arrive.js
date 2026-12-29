@@ -3,12 +3,13 @@
 // that part never leaves the browser. Nothing here is replaced without asking.
 
 import { BANDS } from './config.js';
+import { place } from './homework.js';
 import { codeFromTown, townFromCode } from './backup.js';
 import { upgrade } from './engine.js';
 import { CLUBS } from './football/config.js';
 import { PLAYER, join } from './player.js';
 
-export const TOWN = 'age-of-quests', CAREER = 'tactical-knowledge'; // where the games keep their saves
+export const TOWN = place('age-of-quests'), CAREER = place('tactical-knowledge'); // where the games keep their saves
 const RECEIVED = 'game-with-knowledge-moved'; // what already came. The old address sends the same every time it is opened
 
 const GOOD = {

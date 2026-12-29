@@ -3,6 +3,7 @@
 // so closing the game, or going to look somewhere else, does not stop it.
 
 import { BANDS, MORE_TIME } from './config.js';
+import { homework } from './homework.js';
 import { T } from './i18n.js';
 import { signal } from './signal.js';
 
@@ -18,7 +19,7 @@ export function chooseTime(more) {
   try { if (more) localStorage.setItem(CHOICE, 'more'); else localStorage.removeItem(CHOICE); } catch { /* as above */ }
 }
 
-export const seconds = (band, more = moreTime()) => BANDS.find(b => b.id === band).seconds * (more ? MORE_TIME : 1);
+export const seconds = (band, more = moreTime()) => homework ? homework.time : BANDS.find(b => b.id === band).seconds * (more ? MORE_TIME : 1);
 
 // The question is on the screen. Only the first time counts, unless the device clock went backwards.
 export function begin(question, now) {

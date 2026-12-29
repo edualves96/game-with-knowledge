@@ -26,7 +26,7 @@ export function createIsland({ which, openMenu, invited = () => null }) {
   let last = null;    // the answer just given: { question, choice, result }
   let news = null;    // what was just built: { at, what: 'house' or 'path', path }
   const door = createDoor({
-    F: W.friends, id: 'is', place: TABLE, playing: () => playing, show: () => { last = null; screen = 'ask'; draw(); }, going: () => clock.stop(),
+    F: W.friends, id: 'is', place: TABLE, playing: () => playing, show: () => { last = null; screen = 'ask'; draw(); }, alone: () => actions.alone(), going: () => clock.stop(),
     load: async back => (await import('./friends.js')).createFriends({
       W, stage, band: () => state.band, back,
       // Seen with friends is seen, so it does not come up again on your own island.

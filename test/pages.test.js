@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { CATEGORIES, DATABASE } from '../js/config.js';
-import { valid } from '../js/subjects.js';
+import { BANDS, CATEGORIES, DATABASE } from '../js/config.js';
+import { HOMEWORK, TIMES, read as read_ } from '../js/homework.js';
 import { PAGES, SITE, SITES, build, pathOf, picked, sitemap } from '../tools/pages.js';
 
 const root = new URL('../', import.meta.url);
@@ -117,11 +117,18 @@ test('the page of questions has 100 different ones that make sense without the f
   }
 });
 
-test('the page for teachers opens each game with each subject', () => {
-  for (const { html } of pages.filter(p => p.id === 'teachers')) {
-    const links = [...html.matchAll(/href="\.\.\/\?only=([\w-]+)#play-(\w+)"/g)].map(m => [m[2], valid(m[1].split('-'))]);
-    assert.deepEqual(links, CATEGORIES.flatMap(cat => [['football', [cat]], ['town', [cat]]]));
-    for (const game of ['postcards', 'street']) assert.equal(html.split(`href="../#play-${game}"`).length, 2);
+test('the page for teachers offers every game, subject, age and time, and starts with a link that works', () => {
+  for (const { html, path } of pages.filter(p => p.id === 'teachers')) {
+    const values = name => [...html.matchAll(new RegExp(`name="${name}" value="([^"]+)"`, 'g'))].map(m => m[1]);
+    assert.deepEqual([...values('game')].sort(), [...HOMEWORK].sort());
+    assert.deepEqual(values('game').sort(), Object.keys(SITES[0].games).filter(id => id !== 'next' && SITES[0].games[id].name).sort(), 'a new game needs a place in js/homework.js');
+    assert.deepEqual(values('only'), CATEGORIES);
+    assert.deepEqual(values('time').map(Number), TIMES);
+    for (const { id, seconds } of BANDS) assert.ok(TIMES.includes(seconds) && html.includes(`value="${id}"`) && html.includes(`data-usual="${seconds}"`), id);
+    assert.equal(html.split(' checked').length, 4, 'one game, one age and one time');
+    const link = one(html, /<a class="address" href="([^"]+)"/g);
+    assert.ok(read_(link), link);
+    assert.ok(html.includes(`src="${path.startsWith('pt/') ? '../../' : '../'}js/assign.js"`), path);
   }
 });
 

@@ -1,6 +1,8 @@
 // Where Word Lighthouse is kept, and which day it is. Apart from the game, so that the home page can look without loading it.
 
-export const LIGHTHOUSE = 'word-lighthouse';
+import { place } from '../homework.js';
+
+export const LIGHTHOUSE = place('word-lighthouse');
 export const SLOW = 2; // putting a word together takes longer than choosing an answer: this many times the usual time
 
 // A number for each day, which changes at midnight where the player is.

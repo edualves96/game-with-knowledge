@@ -31,6 +31,7 @@ Then open http://localhost:4310. Node is the only requirement; there is nothing 
 | Build time, bonuses, penalties, costs, output, Ages, level limits, soldiers, enemies and what they are worth | `js/config.js` |
 | Time to answer at each age, and how much more there is for whoever asks for it | `seconds` in `BANDS`, and `MORE_TIME`, in `js/config.js` |
 | Name of the installed app (GOK) | `manifest.pt.webmanifest` and `manifest.webmanifest`, and `installed` in `site/pt.js` and `site/en.js` for the iPhone. No colons: Windows does not take them in the name of a shortcut |
+| Homework: the games, ages, subjects and times a teacher can choose, and what the link looks like | `js/homework.js`. The words are in `homework`, in `site/` for teachers and in `js/lang/` for pupils |
 | Name of the site | `app` in `js/lang/pt.js` and `js/lang/en.js`, then `npm run release` |
 | Questions (`question \| right \| wrong \| wrong \| wrong`) | `js/questions/pt/` and `js/questions/en/`, `level1.js` (easiest) to `level4.js` (hardest) |
 | Every word of the web pages: home, FAQ, how to play, About us, Privacy, and what Google shows | `site/pt.js` and `site/en.js`, then `npm run release` |

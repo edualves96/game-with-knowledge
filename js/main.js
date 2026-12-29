@@ -8,6 +8,7 @@ import { Scene, time } from './scene.js';
 import { LANGUAGES, T } from './i18n.js';
 import { exists, wording } from './questions/index.js';
 import { fromAddress, inAddress, someOnly, subjects, tapSubject } from './subjects.js';
+import { ANY_SUBJECT, broken, homework } from './homework.js';
 import { codeFromTown, townFromCode } from './backup.js';
 import { createFootball } from './football/game.js';
 import { TRAIL, loadTrail } from './postcards/save.js';
@@ -372,7 +373,7 @@ function choose(choice) {
 // The same game in another language: its page, which opens straight into the game being played.
 const site = new URL('../', import.meta.url);
 const languageLinks = () => Object.values(LANGUAGES).map(l =>
-  `<a class="btn" lang="${l.html}" hreflang="${l.html}" href="${new URL(l.path, site)}${location.hash}" aria-current="${l === T}">${l.label}</a>`).join('');
+  `<a class="btn" lang="${l.html}" hreflang="${l.html}" href="${new URL(l.path, site)}${homework ? location.search : ''}${location.hash}" aria-current="${l === T}">${l.label}</a>`).join('');
 
 // The page is written by tools/pages.js. Here it learns what you have been playing.
 const page = { title: document.title, sky: $('meta[name="theme-color"]').content, at: 0, left: false };
@@ -457,7 +458,7 @@ function enter(name, title, begin) {
     begin();
     const given = newcomer();
     if (given) toast(T.player.hello(given));
-    if (someOnly() && (GAMES[name]?.anySubject ?? true) && !(name === 'football' && football.career.match)) toast(T.subjects.only(subjects().map(cat => T.categories[cat].toLowerCase())));
+    if (!homework && someOnly() && (GAMES[name]?.anySubject ?? true) && !(name === 'football' && football.career.match)) toast(T.subjects.only(subjects().map(cat => T.categories[cat].toLowerCase())));
   };
   if (!document.startViewTransition || document.hidden) return swap();
   const quick = document.documentElement.classList;
@@ -469,6 +470,7 @@ function enter(name, title, begin) {
 const PLAY = { '#play-town': 'town', '#play-football': 'football', '#play-postcards': 'postcards', '#play-street': 'street', '#play-island': 'island', '#play-footprint': 'footprint', '#play-express': 'express', '#play-whales': 'whales', '#play-lighthouse': 'lighthouse' };
 function route(left) {
   const wanted = PLAY[location.hash];
+  if (homework && wanted !== homework.game) return leaveHomework(location.hash);
   if (!wanted) {
     if (game) return goHome();
     if (sheet.open) sheet.close();
@@ -480,6 +482,7 @@ function route(left) {
   if (wanted === 'town') { if (state) play(); else showStart(); } else if (GAMES[wanted].saved()) playGame(wanted); else showGameStart(wanted);
 }
 function toHome() {
+  if (homework) return leaveHomework();
   if (!PLAY[location.hash]) return game && goHome();
   if (page.left) { page.left = false; return history.back(); } // route() does the rest
   const left = PLAY[location.hash];
@@ -494,6 +497,7 @@ addEventListener('hashchange', e => {
 });
 
 function showStart() {
+  if (homework) return showHomework();
   view = { mode: 'start' };
   show(`<div class="top plain"><h2 id="sheet-title">${T.howOld}</h2>${closeButton()}</div>
     <div class="choices">${BANDS.map(b => `<button class="btn" data-band="${b.id}">${T.bands[b.id]}</button>`).join('')}</div>
@@ -518,6 +522,28 @@ function play() {
   });
 }
 
+/* Homework (js/homework.js): what the teacher chose is shown, and cannot be changed */
+
+const assigned = () => {
+  const H = T.homework, { game: name, band, only, time } = homework;
+  return `<dl class="assigned"><div><dt>${H.age}</dt><dd>${H.years(T.bands[band])}</dd></div>
+    <div><dt>${H.subjects}</dt><dd>${ANY_SUBJECT.includes(name) ? someOnly() ? only.map(cat => T.categories[cat]).join(', ') : T.subjects.all : H.always[name]}</dd></div>
+    <div><dt>${T.time.heading}</dt><dd>${T.time.long(time * (GAMES[name]?.slow ?? 1))}</dd></div></dl>`;
+};
+const homeworkInMenu = () => `<div class="group"><h3>${T.homework.title}</h3>${assigned()}<p class="stakes">${T.homework.locked}</p></div>`;
+function showHomework() {
+  const { game: name } = homework, H = T.homework;
+  GAMES[name]?.get().catch(() => null); // on its way while you read
+  view = { mode: 'start', game: name };
+  show(`<div class="top plain"><h2 id="sheet-title">${H.title}</h2>${closeButton()}</div>
+    <p><b>${(GAMES[name]?.W ?? T).title}</b>. ${H.about}</p>${assigned()}
+    <button class="btn" ${name === 'town' ? 'data-band' : 'data-career'}="${homework.band}">${H.start}</button>
+    <p class="stakes">${H.kept}</p>`);
+}
+// Without the homework in the address, everything is yours again.
+const leaveHomework = (hash = '') => location.replace(location.pathname + hash);
+const wayOut = () => `<div class="group"><button class="btn quiet" data-do="home">${homework ? T.homework.leave : T.home.back}</button>${homework ? `<p class="stakes">${T.homework.back}</p>` : ''}</div>`;
+
 // Both ways of losing a town ask first. confirming: 'wipe', or the id of the age range to change to.
 function showMenu(confirming = null) {
   view = { mode: 'menu' };
@@ -527,15 +553,15 @@ function showMenu(confirming = null) {
     <p>${T.how(RULES.buildMinutes)}</p>
     ${total ? `<p>${T.answered(state.right, total)}</p>` : ''}
     ${yourPoints()}
-    <div class="group"><h3>${T.difficulty}</h3><div class="choices">${BANDS.map(b => `<button class="btn" data-reband="${b.id}" aria-pressed="${b.id === state.band}">${T.bands[b.id]}</button>`).join('')}</div>
+    ${homework ? homeworkInMenu() : `<div class="group"><h3>${T.difficulty}</h3><div class="choices">${BANDS.map(b => `<button class="btn" data-reband="${b.id}" aria-pressed="${b.id === state.band}">${T.bands[b.id]}</button>`).join('')}</div>
       ${T.bands[confirming] ? sure(T.changeAgeAsk(T.bands[confirming]), `data-band="${confirming}"`) : ''}</div>
     ${subjectChoice()}
-    ${answerTime(state.band)}
+    ${answerTime(state.band)}`}
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
-    <div class="group"><h3>${T.backup.heading}</h3><div class="row"><button class="btn quiet" data-do="code">${T.backup.get}</button><button class="btn quiet" data-do="enter">${T.backup.have}</button></div></div>
+    ${homework ? '' : `<div class="group"><h3>${T.backup.heading}</h3><div class="row"><button class="btn quiet" data-do="code">${T.backup.get}</button><button class="btn quiet" data-do="enter">${T.backup.have}</button></div></div>`}
     ${installPrompt ? `<div class="group"><button class="btn quiet" data-do="install">${T.install}</button></div>` : ''}
     ${mistakes()}
-    <div class="group"><button class="btn quiet" data-do="home">${T.home.back}</button></div>
+    ${wayOut()}
     <div class="group">${confirming === 'wipe'
       ? sure(T.startOverAsk, 'data-do="wipe"')
       : `<button class="btn quiet" data-do="confirm">${T.startOver}</button>`}</div>`);
@@ -658,6 +684,7 @@ async function playGame(name, band = null) {
 }
 
 function showGameStart(name) {
+  if (homework) return showHomework();
   GAMES[name].get().catch(() => null); // on its way while you choose
   view = { mode: 'start', game: name };
   show(`<div class="top plain"><h2 id="sheet-title">${T.howOld}</h2>${closeButton()}</div>
@@ -675,16 +702,16 @@ function showGameMenu(confirming = null) {
     <p>${W.menuHow}</p>
     ${right + wrong ? `<p>${W.answered(right, right + wrong)}</p>` : ''}
     ${yourPoints()}
-    ${W.friends ? `<div class="group"><button class="btn quiet" data-do="friends">${W.friends}</button></div>` : ''}
+    ${W.friends && !homework ? `<div class="group"><button class="btn quiet" data-do="friends">${W.friends}</button></div>` : ''}
     ${PEOPLE.includes(game) ? yourLook() : ''}
-    <div class="group"><h3>${T.difficulty}</h3><div class="choices">${BANDS.map(b => `<button class="btn" data-recareer="${b.id}" aria-pressed="${b.id === band}">${T.bands[b.id]}</button>`).join('')}</div>
+    ${homework ? homeworkInMenu() : `<div class="group"><h3>${T.difficulty}</h3><div class="choices">${BANDS.map(b => `<button class="btn" data-recareer="${b.id}" aria-pressed="${b.id === band}">${T.bands[b.id]}</button>`).join('')}</div>
       ${T.bands[confirming] ? sure(W.changeAgeAsk(T.bands[confirming]), `data-career="${confirming}"`) : ''}</div>
     ${anySubject ? subjectChoice() : ''}
-    ${answerTime(band)}
+    ${answerTime(band)}`}
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
     ${installPrompt ? `<div class="group"><button class="btn quiet" data-do="install">${T.install}</button></div>` : ''}
     ${mistakes()}
-    <div class="group"><button class="btn quiet" data-do="home">${T.home.back}</button></div>
+    ${wayOut()}
     <div class="group">${confirming === 'wipe'
       ? sure(W.startOverAsk, 'data-do="game-wipe"')
       : `<button class="btn quiet" data-do="game-confirm">${T.startOver}</button>`}</div>`);
@@ -944,7 +971,9 @@ drawWords();
 state = load();
 drawHome();
 readInvitation();
+if (homework && PLAY[location.hash] !== homework.game) history.replaceState(history.state, '', `#play-${homework.game}`);
 route();
+if (broken) toast(T.homework.broken);
 send(); // points from the last time without internet
 if (arrival) showArrival();
 // These were once panels of the home screen, with addresses such as .../age-of-quests/#privacy

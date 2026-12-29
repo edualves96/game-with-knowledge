@@ -5,6 +5,7 @@
 import { Room, SILENT } from './room.js';
 import { T } from '../i18n.js';
 import { COLOURS } from '../street/art.js';
+import { signal } from '../signal.js';
 import { $, esc } from '../ui.js';
 
 const WAITED = 600_000;            // a waiting room left open for this long looks less often
@@ -138,7 +139,10 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
       names = Object.fromEntries(view.seats.map(s => [s.seat, s.name]));
       luck = view.luck;
       [screen, seated] = [null, []];
-      if (room.notes.luck !== luck) room.keep({ luck });
+      if (room.notes.luck !== luck) {
+        room.keep({ luck });
+        if (me === view.first) signal('friends'); // so that a game counts once, and not once for each player
+      }
       on.deal(view.seats.map(s => s.seat), luck, room.moves.length > 0);
     } else if (luck === null) return room.again(); // back when the others are already waiting for another game
     const again = view.in && returned;

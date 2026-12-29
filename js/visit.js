@@ -1,5 +1,5 @@
-// Counts visits: how many, from which countries and how people got here, without knowing who they are. Each visit adds one
-// to a few totals of the day (database/statistics.sql). It leaves nothing on the device and sends nothing that tells people apart.
+// Counts visits: how many, from which countries and how people got here, and how much each game is played, without knowing who
+// they are. Everything only adds to a few totals of the day (database/statistics-and-reports.sql). It leaves nothing on the device and sends nothing that tells people apart.
 
 import { DATABASE } from './config.js';
 import { call } from './database.js';
@@ -67,4 +67,36 @@ export function gameOpened(game) {
   if (!counting || opened.has(game)) return;
   opened.add(game);
   person.then(() => call('count_game', { game }, true)).catch(() => { /* as above */ });
+}
+
+/* What happens in each game: questions asked and answered right, seconds played, and games with friends that began (js/signal.js).
+   It is added up here, and sent when the page goes out of sight. */
+
+const PAUSE = 120; // seconds without a tap that still count as playing: the longest time there is to answer
+const playing = () => document.body.dataset.game;
+let sums = {}, last = null; // last: when, and in which game, someone last tapped
+
+const add = (what, n = 1) => {
+  const game = playing();
+  if (game) (sums[game] ??= { asked: 0, correct: 0, seconds: 0, friends: 0 })[what] += n;
+};
+function tapped({ isTrusted }) {
+  if (!isTrusted) return;
+  const now = Date.now(), game = playing();
+  if (game && last?.game === game) add('seconds', Math.min(PAUSE, Math.max(0, (now - last.at) / 1000)));
+  last = { game, at: now };
+}
+function tellPlayed() {
+  const news = Object.entries(sums);
+  sums = {};
+  for (const [game, { seconds, ...rest }] of news) {
+    const play = { game, ...rest, seconds: Math.round(seconds) };
+    if (play.asked || play.correct || play.seconds || play.friends) person.then(() => call('count_play', play, true)).catch(() => { /* as above */ });
+  }
+}
+if (counting) {
+  for (const what of ['asked', 'correct', 'friends']) addEventListener(what, () => add(what));
+  for (const name of ['pointerdown', 'keydown']) addEventListener(name, tapped, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { tellPlayed(); last = null; } });
+  addEventListener('pagehide', tellPlayed);
 }

@@ -130,12 +130,12 @@ test('no page shows the marks of an unfinished link', () => {
 });
 
 test('the database and the statistics page know every page and every game', () => {
-  const sql = read('database/statistics-2.sql'), list = sql.match(/page not in \(([^)]+)\)/)[1], games = Object.keys(SITES[0].games).filter(id => SITES[0].games[id].picture);
-  for (const id of games) assert.ok(sql.match(/game not in \(([^)]+)\)/)[1].includes(`'${id}'`), `${id} would not count: add it to database/statistics-2.sql and run that file again`);
+  const sql = read('database/statistics-and-reports.sql'), list = sql.match(/page not in \(([^)]+)\)/)[1], games = Object.keys(SITES[0].games).filter(id => SITES[0].games[id].picture);
+  for (const id of games) assert.ok(sql.match(/game in \(([^)]+)\)/)[1].includes(`'${id}'`), `${id} would not count: add it to database/statistics-and-reports.sql and run that file again`);
   const labels = [...read('statistics/statistics.js').matchAll(/^ {6}(page|game): \{(.*)\}/gm)];
   assert.equal(labels.length, 4);
   for (const [, what, line] of labels) for (const id of what === 'game' ? games : pages.map(p => p.id)) assert.ok(line.includes(` ${id}: '`), `${what} ${id}`);
-  for (const { id } of pages) assert.ok(list.includes(`'${id}'`), `${id} would count as "other": add it to database/statistics-2.sql and run that file again`);
+  for (const { id } of pages) assert.ok(list.includes(`'${id}'`), `${id} would count as "other": add it to database/statistics-and-reports.sql and run that file again`);
 });
 
 test('the texts of both languages have the same shape', () => {

@@ -22,6 +22,15 @@ const WORDS = {
       game: { town: 'Age of Quests', football: 'Tactical Knowledge', postcards: 'Postcard Trail', street: 'Sum Street', island: 'Isle of Answers', footprint: 'Mystery Footprint', express: 'History Express', whales: 'Times Table Ahoy', lighthouse: 'Word Lighthouse' },
     },
     unknown: 'Unknown',
+    games: {
+      title: 'Game by game', about: period => `The big number is how many times each game was opened ${period}. Open one to see it day by day.`, since: day => `Questions and time count since ${day}.`,
+      period: n => `in the last ${n === 365 ? 'year' : `${n} days`}`, minutes: n => `${n} min each time`, right: (percent, n, one) => `${percent}% right in ${n} ${one ? 'question' : 'questions'}`,
+      friends: (n, one) => `${n} ${one ? 'game' : 'games'} with friends`, reports: (n, one) => `${n} ${one ? 'report' : 'reports'} to look at`, perDay: 'Times opened per day', perWeek: 'Times opened per week', times: 'Times opened',
+    },
+    reports: {
+      title: 'Problems people told us about', none: 'Nothing to look at right now. What people write in the menu of a game shows up here.', kinds: { question: 'A question', look: 'A picture', broken: 'It does not work', other: 'Something else' },
+      saw: 'Last question they saw:', solved: 'Solved', ask: 'Erase this one for good?', erase: 'Erase', stay: 'Keep', failed: 'It was not erased. Try again in a few minutes.', more: n => `Show ${n} more`, kept: 'They are erased after 180 days, even if nobody solves them.',
+    },
     about: 'A visit is someone arriving from outside the site who then taps, scrolls or types: robots only open the page. Reloading or going from page to page does not count. The country comes from the time zone of the device, so it can be wrong for someone who is travelling. Visits from this device are not counted while it remembers the code.',
     forget: 'Forget the code on this device',
   },
@@ -44,6 +53,15 @@ const WORDS = {
       game: { town: 'Era das Missões', football: 'Conhecimento Tático', postcards: 'Rota dos Postais', street: 'Rua das Contas', island: 'Ilha dos Saberes', footprint: 'Pegada Misteriosa', express: 'Comboio da História', whales: 'Tabuada à Vista', lighthouse: 'Farol das Palavras' },
     },
     unknown: 'Desconhecido',
+    games: {
+      title: 'Jogo a jogo', about: period => `O número grande é quantas vezes cada jogo foi aberto ${period}. Abre um para o veres dia a dia.`, since: day => `As perguntas e o tempo contam desde ${day}.`,
+      period: n => n === 365 ? 'no último ano' : `nos últimos ${n} dias`, minutes: n => `${n} min de cada vez`, right: (percent, n, one) => `${percent}% certas em ${n} ${one ? 'pergunta' : 'perguntas'}`,
+      friends: (n, one) => `${n} ${one ? 'jogo' : 'jogos'} com amigos`, reports: (n, one) => `${n} ${one ? 'aviso' : 'avisos'} por ver`, perDay: 'Vezes aberto por dia', perWeek: 'Vezes aberto por semana', times: 'Vezes aberto',
+    },
+    reports: {
+      title: 'Avisos de erros', none: 'Não há nada por ver. O que as pessoas escreverem no menu de um jogo aparece aqui.', kinds: { question: 'Uma pergunta', look: 'Uma imagem', broken: 'Não funciona', other: 'Outra coisa' },
+      saw: 'Última pergunta que viu:', solved: 'Resolvido', ask: 'Apagar este aviso para sempre?', erase: 'Apagar', stay: 'Manter', failed: 'Não foi apagado. Tenta de novo daqui a uns minutos.', more: n => `Mostrar mais ${n}`, kept: 'São apagados ao fim de 180 dias, mesmo que ninguém os resolva.',
+    },
     about: 'Uma visita é alguém que chega de fora do site e depois toca, desliza ou escreve: os robôs só abrem a página. Recarregar ou passar de página em página não conta. O país vem do fuso horário do dispositivo, por isso pode estar errado para quem anda em viagem. As visitas deste dispositivo não contam enquanto ele se lembrar do código.',
     forget: 'Esquecer o código neste dispositivo',
   },
@@ -58,6 +76,7 @@ let language = /^pt/i.test(kept(LANGUAGE) || navigator.language) ? 'pt' : 'en';
 let code = kept(OWNER), days = 30;
 let found = null; // the answer of the database, with the number of days it is about
 let problem = ''; // or 'wrong' (the code), or 'failed' (the database)
+let looking = null, shown = 5, erasing = null; // the game opened in the list, how many reports are on the page, and the one about to be erased
 
 const root = document.querySelector('#site');
 const W = () => WORDS[language];
@@ -98,8 +117,8 @@ function countryOf(zone) {
 const nextDay = (day, n = 1) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
 // One column for each day, or for each week when there are too many days to tell apart.
-function columns() {
-  const times = Object.fromEntries(found.daily.map(d => [d.day, d.times])), all = [];
+function columns(rows) {
+  const times = Object.fromEntries(rows.map(d => [d.day, d.times])), all = [];
   for (let day = found.first; day <= found.today; day = nextDay(day)) all.push({ day, times: times[day] ?? 0 });
   if (found.days <= 90) return all;
   const weeks = [];
@@ -140,12 +159,12 @@ function ceiling(n) {
   return [1, 2, 4, 5, 10].map(k => k * unit).find(k => k >= n && k % 2 === 0) ?? 10 * unit;
 }
 
-function chart(data, weekly) {
+function chart(data, weekly, about) {
   const name = d => weekly ? W().week(date(d.day)) : date(d.day, { weekday: 'short', day: 'numeric', month: 'short' });
   const best = data.reduce((a, b) => b.times > a.times ? b : a), top = ceiling(best.times);
   const height = 220, base = height - 26, left = num(top).length * 8 + 10, y = n => 8 + (base - 8) * (1 - n / top);
   const box = el('div', { class: 'chart' }), tip = el('p', { class: 'tip', hidden: true, 'aria-live': 'polite' });
-  const svg = el('svg:svg', { height, role: 'img', tabindex: '0', 'aria-label': `${weekly ? W().perWeek : W().perDay}. ${W().best(num(best.times), name(best))} ${W().chart}` });
+  const svg = el('svg:svg', { height, role: 'img', tabindex: '0', 'aria-label': `${about}. ${W().best(num(best.times), name(best))} ${W().chart}` });
   let width = 0, slot = 0, at = -1;
 
   // Shows the value of one column, or of none.
@@ -197,24 +216,72 @@ function chart(data, weekly) {
   return box;
 }
 
-function table(data, weekly) {
+function table(data, weekly, heading) {
   return el('details', {}, el('summary', {}, W().table), el('table', {},
-    el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, weekly ? W().from : W().day), el('th', { scope: 'col' }, W().visits))),
+    el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, weekly ? W().from : W().day), el('th', { scope: 'col' }, heading))),
     el('tbody', {}, data.toReversed().map(d => el('tr', {}, el('th', { scope: 'row' }, date(d.day, long)), el('td', {}, num(d.times)))))));
 }
 
+// Each game in one line, from the most opened to the least, and its days inside.
+function games(weekly) {
+  const G = W().games, sum = (what, game) => found.totals.find(t => t.what === what && t.value === game)?.times ?? 0;
+  const list = Object.entries(W().values.game).map(([id, name]) => ({ id, name, times: sum('game', id) })).sort((a, b) => b.times - a.times || a.name.localeCompare(b.name));
+  const biggest = Math.max(1, list[0].times);
+  const facts = id => {
+    const asked = sum('asked', id), friends = sum('friends', id), told = found.reports.filter(r => r.game === id).length;
+    const since = found.games.reduce((n, [day, game, times]) => n + (game === id && day >= found.played ? times : 0), 0), minutes = since ? sum('seconds', id) / 60 / since : 0; // the time is counted since a later day
+    return [minutes > 0 && G.minutes(minutes < 1 ? '< 1' : num(Math.round(minutes))), asked > 0 && G.right(Math.min(100, Math.round(sum('correct', id) / asked * 100)), num(asked), asked === 1),
+      friends > 0 && G.friends(num(friends), friends === 1), told > 0 && G.reports(num(told), told === 1)].filter(Boolean).join(' · ');
+  };
+  return el('section', { class: 'panel' }, el('h2', {}, G.title), el('p', { class: 'soft' }, G.about(G.period(found.days)), found.played && ` ${G.since(date(found.played, long))}`),
+    list.map(({ id, name, times }) => {
+      const data = columns(found.games.filter(([, game]) => game === id).map(([day, , n]) => ({ day, times: n }))), about = weekly ? G.perWeek : G.perDay;
+      return el('details', { class: 'one', open: looking === id, toggle: e => { if (e.target.open) looking = id; else if (looking === id) looking = null; } },
+        el('summary', {}, el('span', {}, name), el('b', {}, num(times)), times > 0 && el('i', { style: `--part:${(times / biggest * 100).toFixed(1)}%`, 'aria-hidden': 'true' }), el('small', {}, facts(id))),
+        el('div', { class: 'days' }, times ? [el('h3', {}, about), chart(data, weekly, `${name}. ${about}`), table(data, weekly, G.times)] : el('p', { class: 'soft' }, W().nothing)));
+    }));
+}
+
+// What people wrote about problems, from the newest to the oldest. They are other people's words: only ever text.
+function reports() {
+  const R = W().reports, all = found.reports, when = at => new Date(at).toLocaleString(W().locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return el('section', { class: 'panel', id: 'reports' }, el('h2', { tabindex: '-1' }, all.length ? `${R.title} (${num(all.length)})` : R.title),
+    all.length ? el('ul', { class: 'reports' }, all.slice(0, shown).map(r => el('li', {},
+      el('p', { class: 'which' }, el('b', {}, W().values.game[r.game] ?? r.game), ` · ${R.kinds[r.kind] ?? r.kind}`),
+      el('p', { class: 'wrote', lang: r.language === 'pt' ? 'pt-PT' : 'en' }, r.words),
+      r.question && el('p', { class: 'soft' }, `${R.saw} `, el('q', { lang: r.language === 'pt' ? 'pt-PT' : 'en' }, r.question)),
+      el('p', { class: 'soft' }, [when(r.at), W().values.language[r.language], r.device].filter(Boolean).join(' · ')),
+      erasing?.id === r.id
+        ? el('div', { class: 'sure', role: 'group', 'aria-label': R.ask }, el('p', { role: erasing.failed ? 'alert' : null }, erasing.failed ? R.failed : R.ask),
+          el('button', { class: 'btn quiet', click: () => { erasing = null; draw(`[data-report="${r.id}"]`); } }, R.stay), el('button', { class: 'btn', id: 'erase', click: e => erase(r.id, e.target) }, R.erase))
+        : el('button', { class: 'btn quiet', 'data-report': r.id, click: () => { erasing = { id: r.id }; draw('#erase'); } }, R.solved))))
+      : el('p', { class: 'soft' }, R.none),
+    all.length > shown && el('button', { class: 'btn quiet', click: () => { const next = all[shown].id; shown += 20; draw(`[data-report="${next}"]`); } }, R.more(num(Math.min(20, all.length - shown)))),
+    all.length > 0 && el('p', { class: 'soft' }, R.kept));
+}
+async function erase(id, button) {
+  button.disabled = true;
+  const done = await ask('solve_report', { code, report: id }).catch(() => false);
+  if (!found) return; // the code was forgotten meanwhile
+  if (done) found.reports = found.reports.filter(r => r.id !== id);
+  erasing = done ? null : { id, failed: true };
+  draw(done ? '#reports h2' : '#erase');
+}
+
 function numbers() {
-  const data = columns(), weekly = found.days > 90, sum = data.reduce((n, d) => n + d.times, 0), today = found.daily.find(d => d.day === found.today)?.times ?? 0;
+  const data = columns(found.daily), weekly = found.days > 90, sum = data.reduce((n, d) => n + d.times, 0), today = found.daily.find(d => d.day === found.today)?.times ?? 0;
   return [
     el('dl', { class: 'tiles' }, tile(W().today, num(today)), found.since && tile(W().ever(date(found.since, long)), num(found.ever)),
       tile(W().players, num(found.players)), tile(W().answers, num(found.answers))),
+    found.reports && reports(),
     el('fieldset', { class: 'ranges' }, el('legend', { class: 'unseen' }, W().range), Object.entries(W().ranges).map(([n, text]) =>
       el('label', {}, el('input', { type: 'radio', name: 'days', value: n, checked: +n === found.days, change: () => { days = +n; load(`[value="${n}"]`); } }), el('span', {}, text)))),
     problem && el('p', { class: 'notice', role: 'alert' }, W()[problem]),
     el('section', { class: 'panel' }, el('h2', {}, weekly ? W().perWeek : W().perDay), sum
-      ? [el('p', { class: 'total' }, el('b', {}, num(sum)), ' ', el('span', {}, W().inRange(found.days, sum === 1))), chart(data, weekly), table(data, weekly)]
+      ? [el('p', { class: 'total' }, el('b', {}, num(sum)), ' ', el('span', {}, W().inRange(found.days, sum === 1))), chart(data, weekly, weekly ? W().perWeek : W().perDay), table(data, weekly, W().visits)]
       : el('p', { class: 'soft' }, found.since ? W().nothing : W().none)),
-    el('div', { class: 'lists' }, ['zone', 'source', 'device', 'page', 'language', 'game'].map(what => ranked(what))),
+    found.games && games(weekly),
+    el('div', { class: 'lists' }, ['zone', 'source', 'device', 'page', 'language', ...found.games ? [] : ['game']].map(what => ranked(what))),
     el('p', { class: 'about' }, W().about),
     el('button', { class: 'btn quiet', click: () => { keep(OWNER, null); code = found = null; problem = ''; draw('input'); } }, W().forget),
   ];
@@ -247,8 +314,8 @@ function draw(focus) {
 }
 
 const { url, key } = document.body.dataset;
-async function ask(details) {
-  const response = await fetch(`${url}/rest/v1/rpc/show_statistics`, {
+async function ask(what, details) {
+  const response = await fetch(`${url}/rest/v1/rpc/${what}`, {
     method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify(details),
     referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(8000),
   });
@@ -263,7 +330,7 @@ async function load(focus) {
   if (found) root.querySelector('.beach').classList.add('waiting'); else draw();
   let answer = null;
   try {
-    answer = await ask({ code, days: asked });
+    answer = await ask('show_statistics', { code, days: asked });
     if (!answer) problem = 'wrong';
   } catch { problem = 'failed'; }
   if (turn !== last) return; // another period was chosen meanwhile

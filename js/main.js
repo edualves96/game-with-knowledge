@@ -19,6 +19,7 @@ import { WHALES, loadWhales } from './whales/save.js';
 import { LIGHTHOUSE, SLOW, loadLighthouse, today } from './lighthouse/save.js';
 import { CAREER, TOWN as SAVE, arrive, keep } from './arrive.js';
 import { PLAYER, comeBack, leave, newcomer, player, ranking, rightAnswer, send } from './player.js';
+import * as report from './report.js';
 import { $, answerList, closeButton, esc, icon, num, opening, plus, toast } from './ui.js';
 
 const arrival = arrive(); // before anything reads the saves
@@ -533,6 +534,7 @@ function showMenu(confirming = null) {
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
     <div class="group"><h3>${T.backup.heading}</h3><div class="row"><button class="btn quiet" data-do="code">${T.backup.get}</button><button class="btn quiet" data-do="enter">${T.backup.have}</button></div></div>
     ${installPrompt ? `<div class="group"><button class="btn quiet" data-do="install">${T.install}</button></div>` : ''}
+    ${mistakes()}
     <div class="group"><button class="btn quiet" data-do="home">${T.home.back}</button></div>
     <div class="group">${confirming === 'wipe'
       ? sure(T.startOverAsk, 'data-do="wipe"')
@@ -603,6 +605,30 @@ function askLeave(failed) {
   sheet.querySelector('[data-do="ranking"]').focus({ focusVisible: false });
 }
 
+/* Telling us about a problem, from the menu of any game (js/report.js) */
+
+const mistakes = () => DATABASE ? `<div class="group"><h3>${T.report.heading}</h3><button class="btn quiet" data-do="report">${T.report.open}</button></div>` : '';
+const backToMenu = () => `<button class="btn quiet" data-do="${game === 'town' ? 'menu' : 'game-menu'}">${T.backup.back}</button>`;
+
+function showReport(problem) {
+  view = { mode: 'report' };
+  show(`<div class="top plain"><h2 id="sheet-title" tabindex="-1">${T.report.title}</h2>${closeButton()}</div>${report.reportForm(game, problem)}
+    <div class="row">${backToMenu()}<button class="btn" data-do="report-send">${T.report.send}</button></div>`);
+  sheet.querySelector(problem ? report.FOCUS[problem] : '#sheet-title').focus({ focusVisible: false });
+}
+async function sendReport(button) {
+  const mine = view, missing = report.missing();
+  if (missing) return showReport(missing);
+  button.disabled = true;
+  button.textContent = T.report.sending;
+  const failed = await report.sendReport(game).then(() => false, () => true);
+  if (view !== mine || !sheet.open) return; // closed meanwhile
+  if (failed) return showReport('failed');
+  show(`<div class="top plain"><h2 id="sheet-title" tabindex="-1">${T.report.thanks}</h2>${closeButton()}</div>
+    <p role="status">${T.report.received}</p><button class="btn" data-do="close">${T.report.done}</button>`);
+  $('#sheet-title').focus({ focusVisible: false });
+}
+
 /* The games in their own folders: their first question and their menu. The rest is in the game.js of each folder */
 
 // band: the age range of a new game. Without it, the game goes on from where it was.
@@ -643,6 +669,7 @@ function showGameMenu(confirming = null) {
     ${answerTime(band)}
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
     ${installPrompt ? `<div class="group"><button class="btn quiet" data-do="install">${T.install}</button></div>` : ''}
+    ${mistakes()}
     <div class="group"><button class="btn quiet" data-do="home">${T.home.back}</button></div>
     <div class="group">${confirming === 'wipe'
       ? sure(W.startOverAsk, 'data-do="game-wipe"')
@@ -661,6 +688,7 @@ function showFriendsMenu() {
     ${yourPoints()}
     ${answerTime(saved().band)}
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
+    ${mistakes()}
     <div class="group"><button class="btn quiet" data-do="friends-leave">${W.friendsLeave}</button></div>
     <div class="group"><button class="btn quiet" data-do="home">${T.home.back}</button><p class="stakes">${W.friendsHome}</p></div>`);
 }
@@ -738,10 +766,11 @@ sheet.addEventListener('click', e => {
   if (e.target === sheet) return sheet.close();
   const button = e.target.closest('button');
   if (!button || button.disabled) return;
-  const { ask, choice, band, reband, career, recareer, subject, time: pace, keep: which } = button.dataset;
+  const { ask, choice, band, reband, career, recareer, subject, time: pace, keep: which, kind } = button.dataset;
   if (ask) return askFor(ask);
   if (choice) return choose(+choice);
   if (which) return keepOne(which);
+  if (kind) return report.choose(kind, sheet);
   if (subject) {
     tapSubject(subject);
     for (const one of sheet.querySelectorAll('[data-subject]')) one.setAttribute('aria-pressed', isOn(one.dataset.subject));
@@ -775,6 +804,8 @@ sheet.addEventListener('click', e => {
     'leave-now': async () => { button.disabled = true; try { await leave(); showRanking(); } catch { askLeave(true); } },
     'come-back': () => { comeBack(); showRanking(); },
     'game-menu': () => showGameMenu(),
+    report: () => showReport(),
+    'report-send': () => sendReport(button),
     friends: () => { sheet.close(); withFriends().ask(); },
     'friends-leave': () => { sheet.close(); withFriends().leaveFriends(); },
     'game-confirm': () => showGameMenu('wipe'),
@@ -782,6 +813,7 @@ sheet.addEventListener('click', e => {
     again: () => location.reload(), // a browser may remember that a file did not arrive
   })[button.dataset.do]?.();
 });
+sheet.addEventListener('input', () => report.keep(sheet));
 sheet.addEventListener('close', () => {
   if (sheet.open) return; // already reopened for something else
   clock.stop(); // on the screen: the time of the question goes on

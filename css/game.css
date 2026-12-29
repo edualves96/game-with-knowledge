@@ -151,6 +151,12 @@ dialog[open] { animation: lift .22s cubic-bezier(.2, .8, .3, 1); }
   width: 100%; resize: none; border: 2px solid #cfd8e0; border-radius: 12px; padding: 12px 14px;
   background: var(--well); color: var(--ink); font: 600 1rem/1.5 ui-monospace, Consolas, Menlo, monospace;
 }
+.writing {
+  width: 100%; resize: vertical; min-height: 104px; border: 2px solid #7d8b98; border-radius: 12px; padding: 12px 14px; background: #fff; color: var(--ink); font: inherit; line-height: 1.45;
+}
+.tick { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; background: var(--well); border-radius: 12px; padding: 12px 14px; line-height: 1.45; cursor: pointer; }
+.tick input { width: 24px; height: 24px; margin: 0; accent-color: var(--ink); }
+.tick q { font-weight: 700; quotes: none; overflow-wrap: anywhere; }
 :is(h1, h2):focus-visible { outline: none; box-shadow: none; } /* focused only so screen readers start there */
 .body .title { font-size: clamp(1.9rem, 9vw, 2.5rem); line-height: 1; letter-spacing: -.035em; }
 

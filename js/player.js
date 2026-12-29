@@ -6,6 +6,7 @@ import { DATABASE, POINTS } from './config.js';
 import { call } from './database.js';
 import { T } from './i18n.js';
 import { randomName } from './names.js';
+import { signal } from './signal.js';
 
 export const PLAYER = 'game-with-knowledge-player';
 
@@ -42,6 +43,7 @@ export function join(before) {
 
 // answers: more than one for what is worth several, such as a whole word.
 export function rightAnswer(answers = 1) {
+  signal('correct');
   newcomer();
   change({ points: player().points + answers * POINTS });
   send();

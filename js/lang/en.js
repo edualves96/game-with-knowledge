@@ -344,6 +344,18 @@ export default {
     keep: 'Keep my times table',
   },
 
+  // Word Lighthouse. The rest of its texts, and the hidden words, are in js/lighthouse/words.
+  lighthouse: {
+    title: 'Word Lighthouse',
+    waiting: (n, daily) => daily ? 'Today’s word is <b>waiting for you</b>.' : n ? `You have found <b>${n} ${n === 1 ? 'word' : 'words'}</b>.` : 'There are more words to find.',
+    howOldNote: 'This only sets the words and the time for each try. Changing it later starts from the beginning.',
+    menuHow: 'There is a hidden word, and a clue. Put letters together and light the lamps: full light is the right letter in the right place, and half light is a letter that is in the word, but in another place. Each letter of a word you find is worth 10 points.',
+    answered: (right, total) => `<b>${right} of ${total}</b> words found in this game.`,
+    changeAgeAsk: band => `<b>Change to “${band}”?</b> The words you have found will be gone for good, and you start from the beginning.`,
+    startOverAsk: '<b>Start over?</b> The words you have found will be gone for good.',
+    keep: 'Keep my words',
+  },
+
   // Postcard Trail. The rest of its texts are in js/postcards/words, which only comes with the game.
   postcards: {
     title: 'Postcard Trail',

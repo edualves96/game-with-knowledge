@@ -2,7 +2,7 @@
 
 Calm games where knowledge is the only currency. Nothing to buy, no accounts, no ads. In European Portuguese and English.
 
-There are eight games, all played by answering questions:
+There are nine games, all played by answering questions:
 
 - **Age of Quests** (Era das Missões in Portuguese): build a town through four Ages, train soldiers, and send them hunting or raiding.
 - **Tactical Knowledge** (Conhecimento Tático): take a football player from a village team to the Planet Cup.
@@ -12,6 +12,7 @@ There are eight games, all played by answering questions:
 - **Mystery Footprint** (Pegada Misteriosa): find out which of nine animals left a footprint, turning over the ones that do not match each clue.
 - **History Express** (Comboio da História): put wagons in a train in the order of time, each one with an event, and fill in a timeline.
 - **Times Table Ahoy** (Tabuada à Vista): look for four whales in a sea of squares. Each square is a row times a column, and a right answer looks into it.
+- **Word Lighthouse** (Farol das Palavras): find the hidden word from a clue. The lamps show which letters are right, and there is one word a day, the same for everyone of that age.
 
 **Play it: https://gameofknowledge.pt/**
 
@@ -52,15 +53,17 @@ Then open http://localhost:4310. Node is the only requirement; there is nothing 
 | Every word of History Express: events, dates and facts | `js/express/words/pt.js` and `js/express/words/en.js` |
 | Which times tables each age gets, how many whales there are and how big they are, in Times Table Ahoy | the top of `js/whales/engine.js` |
 | Every word of Times Table Ahoy | `js/whales/words/pt.js` and `js/whales/words/en.js` |
+| The hidden words of Word Lighthouse with their clues, one line each, and everything it says | `js/lighthouse/words/pt.js` and `js/lighthouse/words/en.js` |
+| How many tries there are in Word Lighthouse, and how much time for each | the top of `js/lighthouse/engine.js` and of `js/lighthouse/save.js` |
 | How the web pages are put together, and a new game on the home page | `tools/pages.js`, with the look in `css/site.css` |
 | Subjects of the questions, and the links that open a game with only some of them, such as `/?only=hist-geo#play-football` | `CATEGORIES` in `js/config.js`, and `js/subjects.js` |
 | Generated number puzzles | `js/questions/numbers.js` |
 | Points for a right answer, and which Supabase project has the ranking and the statistics | `POINTS` and `DATABASE` in `js/config.js` |
 | Players' names | `js/names.js`, and the same words in `database/ranking.sql` |
-| Artwork | `js/art.js`, `js/football/art.js` for the football game, `js/postcards/flags.js` and `js/postcards/scenes.js` for the flags and the postcards, `js/street/art.js` for the shops, `js/island/art.js` for the island, `js/footprint/art.js` for the animals, `js/express/art.js` for the events and the train, and `js/whales/art.js` for the whales and the boat. `tools/art.js` turns it into the pictures of the web pages |
+| Artwork | `js/art.js`, `js/football/art.js` for the football game, `js/postcards/flags.js` and `js/postcards/scenes.js` for the flags and the postcards, `js/street/art.js` for the shops, `js/island/art.js` for the island, `js/footprint/art.js` for the animals, `js/express/art.js` for the events and the train, `js/whales/art.js` for the whales and the boat, and `js/lighthouse/art.js` for the lighthouse. `tools/art.js` turns it into the pictures of the web pages |
 | Colours of each Age | top of `css/game.css`. Text and button colours: top of `css/site.css` |
-| Rules | `js/engine.js`, and `engine.js` in `js/football/`, `js/postcards/`, `js/street/`, `js/island/`, `js/footprint/`, `js/express/` and `js/whales/` |
-| Screens | `js/main.js` (Age of Quests, and what the home page remembers about you), `js/football/game.js`, with the moving pitch in `js/football/pitch.js`, `js/postcards/game.js`, with the moving map in `js/postcards/atlas.js`, `js/street/game.js`, with the moving street in `js/street/stage.js` and the game with friends in `js/street/friends.js`, `js/island/game.js`, with the moving island in `js/island/stage.js`, `js/footprint/game.js`, with the cards in `js/footprint/stage.js`, `js/express/game.js`, with the train in `js/express/stage.js`, and `js/whales/game.js`, with the sea in `js/whales/stage.js` |
+| Rules | `js/engine.js`, and `engine.js` in `js/football/`, `js/postcards/`, `js/street/`, `js/island/`, `js/footprint/`, `js/express/`, `js/whales/` and `js/lighthouse/` |
+| Screens | `js/main.js` (Age of Quests, and what the home page remembers about you), `js/football/game.js`, with the moving pitch in `js/football/pitch.js`, `js/postcards/game.js`, with the moving map in `js/postcards/atlas.js`, `js/street/game.js`, with the moving street in `js/street/stage.js` and the game with friends in `js/street/friends.js`, `js/island/game.js`, with the moving island in `js/island/stage.js`, `js/footprint/game.js`, with the cards in `js/footprint/stage.js`, `js/express/game.js`, with the train in `js/express/stage.js`, `js/whales/game.js`, with the sea in `js/whales/stage.js`, and `js/lighthouse/game.js`, with the lamps in `js/lighthouse/stage.js` |
 
 The map of Postcard Trail, `js/postcards/map.js`, is made by `tools/make-map.js` from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. Its borders are the ones Portugal recognises.
 

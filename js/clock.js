@@ -23,9 +23,12 @@ export const seconds = (band, more = moreTime()) => BANDS.find(b => b.id === ban
 export function begin(question, now) {
   if (!(question.since <= now)) question.since = now;
 }
-export const left = (question, band, now) => question.since + seconds(band) * 1000 - now;
+// slow: a question that takes longer than choosing an answer gets this many times the seconds.
+const whole = (question, band) => seconds(band) * (question.slow ?? 1);
+export const left = (question, band, now) => question.since + whole(question, band) * 1000 - now;
 
-export const clockRow = () => '<div class="clock"><div class="meter" aria-hidden="true"><i></i></div><b role="timer"></b><span class="unseen" role="status"></span></div>';
+// The space keeps the height of the row until the seconds are written, for the games that measure what is left of the screen.
+export const clockRow = () => '<div class="clock"><div class="meter" aria-hidden="true"><i></i></div><b role="timer">&nbsp;</b><span class="unseen" role="status"></span></div>';
 
 // Keeps the clock of a question going, inside box (which has a clockRow), and calls onEnd if it gets to zero.
 const WARN = 10; // seconds left when screen readers are told
@@ -33,16 +36,16 @@ export class Clock {
   run(box, question, band, onEnd) {
     this.stop();
     const [bar, count, spoken] = ['i', 'b', 'span'].map(tag => box.querySelector(`.clock ${tag}`));
-    const at = ms => `translateX(${(ms / 1000 / seconds(band) - 1) * 100}%)`;
+    const at = ms => `translateX(${(ms / 1000 / whole(question, band) - 1) * 100}%)`;
     const tick = () => {
       const ms = left(question, band, Date.now());
       if (ms <= 0) {
         holdTaps();
         return onEnd();
       }
-      const next = ms % 1000 || 1000, whole = Math.ceil(ms / 1000);
-      count.textContent = T.time.short(whole);
-      if (whole === WARN) spoken.textContent = T.time.soon(whole);
+      const next = ms % 1000 || 1000, shown = Math.ceil(ms / 1000);
+      count.textContent = T.time.short(shown);
+      if (shown === WARN) spoken.textContent = T.time.soon(shown);
       bar.style.transitionDuration = `${next}ms`;
       bar.style.transform = at(ms - next);
       this.timer = setTimeout(tick, next);

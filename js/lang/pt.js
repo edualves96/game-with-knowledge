@@ -347,6 +347,18 @@ export default {
     keep: 'Manter a tabuada',
   },
 
+  // Farol das Palavras. O resto dos textos, e as palavras escondidas, estão em js/lighthouse/words.
+  lighthouse: {
+    title: 'Farol das Palavras',
+    waiting: (n, daily) => daily ? 'A palavra de hoje está <b>à tua espera</b>.' : n ? `Já descobriste <b>${n} ${n === 1 ? 'palavra' : 'palavras'}</b>.` : 'Há mais palavras por descobrir.',
+    howOldNote: 'Só serve para escolher as palavras e o tempo para cada tentativa. Se a mudares mais tarde, começas do princípio.',
+    menuHow: 'Há uma palavra escondida, e uma pista. Junta letras e acende as lâmpadas: luz cheia é uma letra certa no sítio certo, e meia luz é uma letra que existe, mas noutro sítio. Cada letra de uma palavra descoberta vale 10 pontos.',
+    answered: (right, total) => `Já descobriste <b>${right} de ${total}</b> palavras neste jogo.`,
+    changeAgeAsk: band => `<b>Mudar para «${band}»?</b> As palavras que descobriste desaparecem para sempre e começas do princípio.`,
+    startOverAsk: '<b>Começar de novo?</b> As palavras que descobriste desaparecem para sempre.',
+    keep: 'Manter as palavras',
+  },
+
   // Rota dos Postais. O resto dos textos está em js/postcards/words, que só se carrega com o jogo.
   postcards: {
     title: 'Rota dos Postais',

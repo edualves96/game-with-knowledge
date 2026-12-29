@@ -1,0 +1,65 @@
+/* Word Lighthouse. Where everything goes on the screen is in game.css. */
+
+#lh-stage { background: #22304b; }
+.lh-night { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* The lamps: --step is from one to the next, from js/lighthouse/stage.js */
+.lh-lamps { position: absolute; }
+.lh-lamps[hidden] { display: none; }
+.lh-lamps div { display: flex; height: var(--step); align-items: center; }
+.lh-lamps b { flex: none; width: calc(var(--step) * .86); height: calc(var(--step) * .86); margin-inline: calc(var(--step) * .07); border-radius: 50%; border: 2px solid #8ea3c1; display: grid; place-items: center; background: #32455f; color: #fff; font-size: calc(var(--step) * .44); font-weight: 800; line-height: 1; }
+.lh-lamps .lh-full { background: #ffc531; border-color: #ffe9ad; color: var(--ink); box-shadow: 0 0 0 calc(var(--step) * .05) rgba(255, 226, 138, .38); }
+.lh-lamps .lh-half { background: linear-gradient(#32455f 50%, #ffc531 50%); -webkit-text-stroke: calc(var(--step) * .1) var(--ink); paint-order: stroke fill; }
+.lh-lamps .lh-blank { background: #22304b; }
+.lh-lamps .lh-typed { background: #53688a; }
+.lh-lamps .lh-now { border: 3px solid #fff; }
+.lh-bump { animation: lh-bump .18s; }
+.lh-new b { animation: lh-light .42s calc(var(--i) * .1s) backwards; }
+.lh-flash { animation: lh-flash 1.3s; }
+.lh-sweep { animation: lh-sweep 9s ease-in-out infinite; }
+
+/* The clue, the letters and the button. The note keeps its height, so that the lamps stay where they are. */
+.play-panel .lh-guess { gap: 10px; }
+.lh-guess h2 { font-size: 1.3rem; line-height: 1.2; }
+.lh-guess h2 small { display: block; font-size: .85rem; color: var(--soft); letter-spacing: 0; }
+#lh-note { min-height: 2.8em; font-size: .95rem; line-height: 1.4; }
+#lh-note:focus-visible { outline: none; box-shadow: none; }
+.lh-letters { display: grid; grid-template-columns: repeat(var(--row), 1fr); gap: 7px 5px; } /* three rows, in any language */
+.lh-letters button { min-width: 0; height: 44px; padding: 0; border-radius: 22px; background: var(--well); color: var(--ink); font-size: 1.1rem; font-weight: 800; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+.lh-letters button:hover { background: #dbe3eb; }
+.lh-letters .lh-full { background: #ffc531; }
+.lh-letters .lh-half { background: linear-gradient(var(--well) 50%, #ffc531 50%); }
+.lh-letters .lh-off { background: #fff; color: #66727e; box-shadow: inset 0 0 0 2px #dfe5eb; font-weight: 600; }
+.lh-letters .lh-erase { grid-column: -2; }
+
+.lh-done .title { overflow-wrap: anywhere; }
+.lh-book { display: grid; gap: 6px; margin: 0; }
+.lh-book div { background: var(--well); border-radius: 10px; padding: 8px 12px; }
+.lh-book dt { font-weight: 800; }
+.lh-book dd { margin: 0; font-size: .95rem; }
+
+@media (max-height: 700px) {
+  .play-panel .lh-guess { gap: 7px; padding-top: 12px; }
+  .lh-guess h2 { font-size: 1.12rem; }
+  .lh-guess h2 small { display: inline; }
+  .lh-guess h2 small::after { content: ":"; }
+  #lh-note { font-size: .88rem; line-height: 1.3; min-height: 2.6em; }
+  .lh-letters { gap: 6px 4px; }
+  .lh-letters button { height: 40px; }
+  .lh-guess .btn { min-height: 46px; padding-block: 8px; }
+  .lh-done .progress { display: none; }
+  .play-panel .lh-done { gap: 9px; }
+  .lh-done .title { font-size: 1.5rem; }
+}
+
+@keyframes lh-bump { 50% { transform: scale(1.14); } }
+@keyframes lh-light { from { transform: scale(.7); background: #32455f; box-shadow: none; } }
+@keyframes lh-flash { 0% { opacity: 0; } 35% { opacity: 1.9; } }
+@keyframes lh-sweep { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(9deg); } }
+@media (forced-colors: active) {
+  .lh-lamps b, .lh-letters button { border: 1px solid; }
+  .lh-lamps .lh-full, .lh-letters .lh-full { border: 4px solid Highlight; }
+  .lh-lamps .lh-half, .lh-letters .lh-half { border: 4px double Highlight; }
+  .lh-lamps .lh-half { -webkit-text-stroke: 0; }
+  .lh-letters .lh-off { border: 1px dashed GrayText; }
+}

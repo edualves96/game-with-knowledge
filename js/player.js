@@ -40,9 +40,10 @@ export function join(before) {
   change({ ...before, points: now.points + before.points });
 }
 
-export function rightAnswer() {
+// answers: more than one for what is worth several, such as a whole word.
+export function rightAnswer(answers = 1) {
   newcomer();
-  change({ points: player().points + POINTS });
+  change({ points: player().points + answers * POINTS });
   send();
 }
 

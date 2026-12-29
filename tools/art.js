@@ -12,6 +12,7 @@ import { MAPS } from '../js/island/map.js';
 import { ART as ANIMAL, paw } from '../js/footprint/art.js';
 import { ART as EVENT, locomotive } from '../js/express/art.js';
 import { SIGNS, STEP, whale } from '../js/whales/art.js';
+import { LAMP, beam, lighthouse as tower, moon } from '../js/lighthouse/art.js';
 import { IDS } from '../js/engine.js';
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} }); // js/scene.js expects a browser
@@ -124,6 +125,19 @@ function whales() {
     + `<clipPath id="part"><rect x="${+place(1, 7)[0].toFixed(1)}" y="${+place(1, 7)[1].toFixed(1)}" width="38" height="38" rx="6"/></clipPath><g clip-path="url(#part)">${put(1, 7, whale(2, 2, false))}</g>`);
 }
 
+// A lighthouse at night, with a word being looked for in its light. LEMUR and LUMEN are words in both languages.
+function lighthouse() {
+  const s = .49, x = 76, base = 212, light = base - LAMP * s, stars = [[148, 26], [208, 14], [286, 30], [352, 16], [420, 40], [30, 30], [20, 104], [128, 180], [236, 206], [330, 196]];
+  const lamp = (ch, mark, col, row) => {
+    const at = `cx="${166 + col * 60}" cy="${86 + row * 66}"`, text = ch && `<text x="${166 + col * 60}" y="${95 + row * 66}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="26" font-weight="800"`;
+    return `${mark === 'full' ? `<circle ${at} r="28" fill="#ffe28a" opacity=".4"/>` : ''}<circle ${at} r="24" fill="${mark === 'full' ? '#ffc531' : mark === 'blank' ? '#22304b' : '#32455f'}" stroke="${mark === 'full' ? '#ffe9ad' : '#8ea3c1'}" stroke-width="2.5"/>`
+      + (mark === 'half' ? `<path d="M${143 + col * 60} ${86 + row * 66}a23 23 0 0 0 46 0Z" fill="#ffc531"/>${text} fill="none" stroke="#1d2b3a" stroke-width="6" stroke-linejoin="round">${ch}</text>` : '') + (ch ? `${text} fill="${mark === 'full' ? '#1d2b3a' : '#fff'}">${ch}</text>` : '');
+  };
+  return picture('0 0 448 250', '--s:0', `<rect width="448" height="250" fill="#22304b"/><g fill="#fff" opacity=".8">${stars.map(([a, b], i) => `<circle cx="${a}" cy="${b}" r="${1.4 + (i % 3) * .5}"/>`).join('')}</g><path d="${beam(x, light, 448, 150)}" fill="#ffe28a" opacity=".24"/>`
+    + `<path d="M0 218q112 -14 224 0t224 0V250H0Z" fill="#1f5a7d"/><g fill="none" stroke="#3f7ea3" stroke-width="3" stroke-linecap="round"><path d="M196 238q6 -5 12 0t12 0M300 232q6 -5 12 0t12 0M392 241q6 -5 12 0t12 0"/></g><g transform="translate(${x} ${base}) scale(${s})">${tower}</g><g transform="translate(424 192) scale(.7)">${moon}</g>`
+    + ['full', 'half', 'full', 'half', 'off'].map((mark, i) => lamp('LEMUR'[i], mark, i, 0)).join('') + [...'LUM  '].map((ch, i) => lamp(ch.trim(), i % 2 ? ch.trim() ? 'typed' : 'blank' : ch.trim() ? 'full' : 'blank', i, 1)).join(''));
+}
+
 // The top of the home page: the town at one end of the field, and a kickabout at the other.
 // Its ground is the colour of the meadow under it, --meadow in css/site.css.
 // What moves is a few small pieces on top of the picture, which the browser can slide and turn
@@ -162,4 +176,4 @@ function home() {
 // The sea at the bottom of every page, as a tile.
 const waves = () => '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 240 60"><path d="M14 12q9-7 18 0t18 0M130 26q9-7 18 0t18 0M62 46q9-7 18 0t18 0M196 50q7-6 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/></svg>\n';
 
-export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/postcards.svg': postcards(), 'art/street.svg': street(), 'art/island.svg': island(), 'art/footprint.svg': footprint(), 'art/express.svg': express(), 'art/whales.svg': whales(), 'art/waves.svg': waves() });
+export const pictures = () => ({ 'art/home.svg': home(), 'art/town.svg': town(), 'art/football.svg': football(), 'art/postcards.svg': postcards(), 'art/street.svg': street(), 'art/island.svg': island(), 'art/footprint.svg': footprint(), 'art/express.svg': express(), 'art/whales.svg': whales(), 'art/lighthouse.svg': lighthouse(), 'art/waves.svg': waves() });

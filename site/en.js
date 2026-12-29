@@ -14,7 +14,11 @@ import { CARDS, STEPS } from '../js/footprint/engine.js';
 import { ALL } from '../js/express/events.js';
 import { FIRST, PLACED } from '../js/express/engine.js';
 import { SIDE, total as sums } from '../js/whales/engine.js';
+import { SLOW, TRIES, read } from '../js/lighthouse/engine.js';
+import hidden from '../js/lighthouse/words/en.js';
 import words from '../js/lang/en.js';
+
+const HIDDEN = Object.values(hidden.lists).reduce((n, list) => n + read(list).length, 0); // the words of Word Lighthouse
 
 const link = (url, text) => `<a href="${url}">${text}</a>`;
 const ages = BANDS.map(b => words.bands[b.id]);
@@ -72,6 +76,11 @@ export default {
       facts: 'Seas of about 3 minutes.',
       picture: 'A sea divided into squares, with numbers above and beside it. There is a blue whale, part of another whale, bubbles, and a yellow square with a question mark.',
     },
+    lighthouse: {
+      name: words.lighthouse.title, about: 'Find the hidden word from a clue. The lamps tell you which letters are right.',
+      facts: 'A new word every day, and more to practise.',
+      picture: 'A lighthouse with red and white stripes, at night. In its light there are two rows of lamps with letters: some lit, some half lit and some off.',
+    },
     next: { name: 'Next game', about: 'Still a secret.' },
   },
 
@@ -103,7 +112,7 @@ export default {
       title: 'Free General Knowledge Games Online | Game With Knowledge',
       description: 'Free educational games for ages 6 and up. Build a town, make it in football, travel across Europe or fill a street with shops, all with what you know.',
       heading: 'General knowledge games where what you know takes you further',
-      intro: 'Build a town, make it in football, deliver postcards across Europe, buy shops, fill an island with houses, follow animal footprints, put history in order or look for whales with the times tables. Free educational games with no ads, for ages 6 and up.',
+      intro: 'Build a town, make it in football, deliver postcards across Europe, buy shops, fill an island with houses, follow animal footprints, put history in order, look for whales with the times tables or find the word of the day. Free educational games with no ads, for ages 6 and up.',
       picture: 'A town on a green hill, with peg-doll villagers playing football beside it.',
       faq: 'Frequently asked questions',
       questions: [
@@ -112,11 +121,11 @@ export default {
         ['What are the questions like?', 'They go from very easy to really hard. Here are [100 of them, with the answers|questions].'],
         ['Can I change how hard the questions are?', 'Yes, in the menu of each game, by choosing another age. That starts the game from the beginning.'],
         ['How long do I have to answer?', `It depends on the age you chose: ${times}. If you need more time to read, the menu of each game gives you double. When the time runs out, it counts as a wrong answer. The time keeps running if you close the game in the middle of a question, so stop between two.`],
-        ['Can I choose the subjects of the questions?', `Yes, in the menu of Age of Quests, ${words.football.title} and ${words.island.title}: only history, for example, or history and science. It is the same for all three and you can change it whenever you like. ${words.postcards.title} is always about geography, ${words.street.title} is all sums, ${words.footprint.title} is all animals, ${words.express.title} is all history and ${words.whales.title} is all times tables. For homework, there are [links that already open with one subject|teachers].`],
-        ['Do the games share questions?', `Age of Quests, ${words.football.title} and ${words.island.title} use the same ones, but each first gives you those you have not seen in the others. The ones in ${words.postcards.title} are different: they come from the map. The sums in ${words.street.title} are made on the spot, ${words.footprint.title} has clues instead of questions, ${words.express.title} has wagons to put in order, and ${words.whales.title} has the times table.`],
+        ['Can I choose the subjects of the questions?', `Yes, in the menu of Age of Quests, ${words.football.title} and ${words.island.title}: only history, for example, or history and science. It is the same for all three and you can change it whenever you like. ${words.postcards.title} is always about geography, ${words.street.title} is all sums, ${words.footprint.title} is all animals, ${words.express.title} is all history, ${words.whales.title} is all times tables and ${words.lighthouse.title} is all words. For homework, there are [links that already open with one subject|teachers].`],
+        ['Do the games share questions?', `Age of Quests, ${words.football.title} and ${words.island.title} use the same ones, but each first gives you those you have not seen in the others. The ones in ${words.postcards.title} are different: they come from the map. The sums in ${words.street.title} are made on the spot, ${words.footprint.title} has clues instead of questions, ${words.express.title} has wagons to put in order, ${words.whales.title} has the times table, and ${words.lighthouse.title} has hidden words.`],
         ['Can I play with friends?', `In [${words.street.title}|street], yes: up to ${MOST} of you, each on your own device. The other games are for one person.`],
         ['Can I play on another device?', 'Your town, yes. In the menu of Age of Quests, “Get my code” turns it into a code. On the other device, choose “I have a code” and paste it. Your name and your points, and for now the other games, stay on the device where you started.'],
-        ['What are the points for?', `For the ranking, which is the same for all the games. Every right answer is worth ${POINTS} points, whatever your age. They buy nothing and nobody can buy them.`],
+        ['What are the points for?', `For the ranking, which is the same for all the games. Every right answer is worth ${POINTS} points, whatever your age, and in ${words.lighthouse.title} each letter of a word you find counts as an answer. They buy nothing and nobody can buy them.`],
         ['Can I choose my name?', 'No. The games pick it at random, so nobody writes their real name or something rude. It never changes, unless you clear your browser data. If someone else already has it, yours gets a number.'],
         ['Can what I did in the games disappear?', 'Yes, if you clear your browser data or play in a private window, because it is only saved in this browser. Some browsers also clear sites you have not opened in a while. To keep your town safe, save a copy of its code.'],
         ['Does it work without internet?', 'Yes, once you have opened it with a connection. Only the ranking and the games with friends need one.'],
@@ -267,18 +276,35 @@ export default {
       ],
     },
 
+    lighthouse: {
+      slug: 'word-game/', label: words.lighthouse.title,
+      title: 'Free Word Game Online with Clues: Word Lighthouse',
+      description: 'Find the hidden word with a clue and the light of the lamps. A new word every day, chosen for your age. Free, for ages 6 and up.',
+      heading: 'Word Lighthouse: a word game with clues',
+      intro: 'There is a word hidden in the dark, and you have a clue. Put letters together, light the lamps and see which ones are right.',
+      sections: [
+        ['How do you play?', `You read the clue and put letters together until the lamps are full. When you light them, full light shows a right letter in the right place, and half light a letter that is in the word, but in another place. Right letters stay lit for your next try. You have ${TRIES} tries.`],
+        ['Which words are there?', `There are ${HIDDEN} words, each with its own clue. For ages 6 to 9 they are short, such as “frog”, and the first letter is already lit. For adults they are rarer, such as “fleeting”. The spelling is British.`],
+        ['Is there a word every day?', 'Yes, and it is the same for everyone your age, so you can compare how many tries you needed. After that one, you can play the words of other days, as many as you like.'],
+        ['How much time do I have?', `Putting letters together takes longer than choosing an answer, so each try has twice the time of the other questions: from ${eighteen * SLOW} seconds for adults to ${six * SLOW} for ages 6 to 9.`],
+        ['What if I do not find it?', 'The game shows you the word with its clue, and it comes back another day. You lose nothing.'],
+        ['How many points is it worth?', 'Ten for each letter of the word, when you find it.'],
+        ['Can I play with friends?', `Not at the same time yet. For that, there is [${words.street.title}|street].`],
+      ],
+    },
+
     learn: {
       slug: 'educational-games/', label: 'Educational games',
       title: 'Free Educational Games Online for Kids and Adults',
       description: 'Free online educational games for ages 6 to 9, 10 to 13, 14 to 17 and adults. Practise geography, history, science, sums and more. No ads, no accounts.',
       heading: 'Free educational games for kids and adults',
-      intro: 'Eight games that turn what you know into a town, a football career, a trip across Europe, a street of shops, an island full of houses, a notebook of animals, a timeline or a sea with whales. Choose an age, and the questions change to match.',
+      intro: 'Nine games that turn what you know into a town, a football career, a trip across Europe, a street of shops, an island full of houses, a notebook of animals, a timeline, a sea with whales or a lit lighthouse. Choose an age, and the questions change to match.',
       sections: [
         ['Educational games for ages 6 to 9', 'Short questions in simple words, about animals, the body, colours and countries, and small sums. For example: “How many legs does a spider have?”'],
         ['Educational games for ages 10 to 13', 'Capitals, planets, explorers, instruments and sums that need a little more thought. For example: “Which planet is closest to the Sun?”'],
         ['Educational games for ages 14 to 17', 'Closer to what you study at school, from chemistry to revolutions and great painters. For example: “In which year did the French Revolution begin?”'],
         ['Educational games for adults', 'For anyone who likes a challenge. For example: “Which hormone lowers blood sugar?” You can try [100 questions of every level|questions], with the answers.'],
-        ['What do you practise?', 'Geography, history, above all in [History Express|express], science, art and music, sport, nature, above all in [Mystery Footprint|footprint], and mental maths, above all in [Sum Street|street] and [Times Table Ahoy|whales]. You also practise reading carefully and planning ahead: what to build next, or which subject to choose for a pass or for the next house.'],
+        ['What do you practise?', 'Geography, history, above all in [History Express|express], science, art and music, sport, nature, above all in [Mystery Footprint|footprint], and mental maths, above all in [Sum Street|street] and [Times Table Ahoy|whales]. In [Word Lighthouse|lighthouse] you practise vocabulary and spelling. You also practise reading carefully and planning ahead: what to build next, or which subject to choose for a pass or for the next house.'],
         ['What happens after a wrong answer?', 'The game shows the right one and only moves on when you want it to. It is a good moment to talk about it, with no clock running.'],
         ['Is there a time limit?', `Yes: ${times}. It is enough to read and think, but not to go and look the answer up on the internet. Anyone who needs more time to read can have double: choose it in the menu of each game.`],
         ['For homework', 'The games open in the browser of a computer, tablet or phone, and there is nothing to sign up for. A football match, a trip in Postcard Trail or a day in Sum Street takes about 4 minutes, a sea in Times Table Ahoy about 3, a footprint in Mystery Footprint or a train in History Express about 2, and an island in Isle of Answers 5 to 10, so they fit well into homework. Once opened, the games also work without internet. There is [a page for teachers|teachers], with ideas for homework and group work.'],
@@ -308,7 +334,7 @@ export default {
       ],
       links: {
         title: 'Play with a single subject',
-        about: `These links open the game with the subject already chosen. For the geography of Europe there is also ${words.postcards.title}, where each trip has ${DAYS} questions about countries, capitals and flags. For nature there is ${words.footprint.title}, with clues about ${ANIMALS.length} animals, for history there is ${words.express.title}, with ${ALL.length} events to put in order, and for numbers there is ${words.street.title}, where each day has up to ${THROWS} sums made for the age of the pupil, and ${words.whales.title}, just for the times tables. To copy a link, right-click on it or, on a touch screen, press and hold.`,
+        about: `These links open the game with the subject already chosen. For the geography of Europe there is also ${words.postcards.title}, where each trip has ${DAYS} questions about countries, capitals and flags. For nature there is ${words.footprint.title}, with clues about ${ANIMALS.length} animals, for history there is ${words.express.title}, with ${ALL.length} events to put in order, and for numbers there is ${words.street.title}, where each day has up to ${THROWS} sums made for the age of the pupil, and ${words.whales.title}, just for the times tables. For vocabulary and spelling there is ${words.lighthouse.title}, with one word a day, the same for all pupils of the same age. To copy a link, right-click on it or, on a touch screen, press and hold.`,
         more: `To put subjects together, choose them in the menu of a game. The address left in the browser opens the games with those subjects, and that is the one to share. The choice stays on the device: “${words.subjects.all}”, in the menu, brings the others back.`,
       },
       ages: { title: 'What each age practises', name: band => `Ages ${band}`, time: n => `${n} seconds for each answer. For example:` },
@@ -360,7 +386,7 @@ export default {
       heading: 'Privacy policy',
       intro: '<b>In short: we do not know who you are.</b> There are no accounts, no ads and no cookies. For the ranking, your device sends a random name and your points. If you play with friends, it also sends your moves, which we delete in less than a day. And we count visits, without knowing who made them.',
       sections: [
-        ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, your shops from Sum Street, your houses from Isle of Answers, your notebook from Mystery Footprint, your timeline from History Express, your table from Times Table Ahoy, your seat in the last game with friends, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
+        ['What stays on your device', 'Your town, your football career, your passport from Postcard Trail, your shops from Sum Street, your houses from Isle of Answers, your notebook from Mystery Footprint, your timeline from History Express, your table from Times Table Ahoy, your words from Word Lighthouse, your seat in the last game with friends, the age groups you chose, the subjects, whether you asked for more time to answer, the last language you used, and a copy of the games so they work offline. All of it is saved in your browser. The only things sent to us are the ones explained below.'],
         ['What goes to the ranking', 'When you start a game you get a random name, such as CrazyNapkin. From your first right answer on, the ranking keeps that name, your points, when you joined, when you last scored, and a random key that proves the points are yours. Everyone can see the name and the points. The ranking never gets your age group or your answers.'],
         ['Leaving the ranking', 'Open the ranking and choose “Leave the ranking”. Your name, points and key are deleted from it, and you can go on playing without it.'],
         ['When you play with friends', 'In Sum Street you can play with whoever has the invitation, which only carries a number. So that you all see the same, we keep the random name of each player, the moves (throwing the die, buying or walking on, getting a sum right or wrong, leaving and coming back), when each player joined and was last there, and a random key that proves which seat is yours. Only the people in that game see the names and the moves. Your age group, the sums you get and the answer you choose are never sent, and nobody can write messages. We delete all of it in less than a day.'],

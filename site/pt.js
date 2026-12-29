@@ -14,7 +14,11 @@ import { CARDS, STEPS } from '../js/footprint/engine.js';
 import { ALL } from '../js/express/events.js';
 import { FIRST, PLACED } from '../js/express/engine.js';
 import { SIDE, total as sums } from '../js/whales/engine.js';
+import { SLOW, TRIES, read } from '../js/lighthouse/engine.js';
+import hidden from '../js/lighthouse/words/pt.js';
 import words from '../js/lang/pt.js';
+
+const HIDDEN = Object.values(hidden.lists).reduce((n, list) => n + read(list).length, 0); // the words of Word Lighthouse
 
 const link = (url, text) => `<a href="${url}">${text}</a>`;
 const ages = BANDS.map(b => words.bands[b.id]);
@@ -72,6 +76,11 @@ export default {
       facts: 'Mares de cerca de 3 minutos.',
       picture: 'Um mar dividido em quadrados, com números em cima e ao lado. Vê-se uma baleia-azul, parte de outra baleia, bolhas e um quadrado amarelo com um ponto de interrogação.',
     },
+    lighthouse: {
+      name: words.lighthouse.title, about: 'Descobre a palavra escondida com uma pista. As lâmpadas dizem-te que letras estão certas.',
+      facts: 'Uma palavra nova por dia, e mais para treinar.',
+      picture: 'Um farol às riscas vermelhas e brancas, de noite. Na luz dele há duas filas de lâmpadas com letras: umas acesas, outras a meia luz e outras apagadas.',
+    },
     next: { name: 'Próximo jogo', about: 'Ainda é segredo.' },
   },
 
@@ -103,7 +112,7 @@ export default {
       title: 'Jogos de cultura geral grátis | Joga com o Conhecimento',
       description: 'Jogos educativos online e grátis, a partir dos 6 anos. Constrói uma vila, faz carreira no futebol, viaja pela Europa ou enche uma rua de lojas com o que sabes.',
       heading: 'Jogos de cultura geral em\u00a0que o\u00a0que\u00a0sabes te leva mais longe',
-      intro: 'Constrói uma vila, faz carreira no futebol, entrega postais pela Europa, compra lojas, enche uma ilha de casas, segue pegadas de animais, põe a história por ordem ou procura baleias com a tabuada. Jogos educativos grátis e sem anúncios, a partir dos 6 anos.',
+      intro: 'Constrói uma vila, faz carreira no futebol, entrega postais pela Europa, compra lojas, enche uma ilha de casas, segue pegadas de animais, põe a história por ordem, procura baleias com a tabuada ou descobre a palavra do dia. Jogos educativos grátis e sem anúncios, a partir dos 6 anos.',
       picture: 'Uma vila numa colina verde, com bonecos de madeira a jogar à bola ao lado.',
       faq: 'Perguntas frequentes',
       questions: [
@@ -112,11 +121,11 @@ export default {
         ['Como são as perguntas?', 'Vão das muito fáceis às mesmo difíceis. Vê aqui [100 delas, com as respostas|questions].'],
         ['Posso mudar a dificuldade das perguntas?', 'Sim, no menu de cada jogo, ao escolher outra idade. Nesse caso, esse jogo começa do princípio.'],
         ['Quanto tempo tenho para responder?', `Depende da idade que escolheste: ${times}. Se precisares de mais tempo para ler, o menu de cada jogo dá-te o dobro. Se o tempo acabar, conta como uma resposta errada. O tempo continua a contar se fechares o jogo a meio de uma pergunta, por isso para entre duas.`],
-        ['Posso escolher os temas das perguntas?', `Sim, no menu da ${words.title}, do ${words.football.title} e da ${words.island.title}: só história, por exemplo, ou história e ciência. Vale para os três e podes mudar quando quiseres. A ${words.postcards.title} é sempre sobre geografia, a ${words.street.title} é só de contas, a ${words.footprint.title} é só de animais o ${words.express.title} é só de história e a ${words.whales.title} é só da tabuada. Para um trabalho de casa, há [ligações que já abrem com um tema|teachers].`],
-        ['As perguntas são as mesmas em todos os jogos?', `A ${words.title}, o ${words.football.title} e a ${words.island.title} usam as mesmas, mas cada um dá-te primeiro as que ainda não viste nos outros. As da ${words.postcards.title} são outras: vêm do mapa. As contas da ${words.street.title} são feitas na altura, a ${words.footprint.title} tem pistas em vez de perguntas, o ${words.express.title} tem vagões para pôr por ordem, e a ${words.whales.title} tem a tabuada.`],
+        ['Posso escolher os temas das perguntas?', `Sim, no menu da ${words.title}, do ${words.football.title} e da ${words.island.title}: só história, por exemplo, ou história e ciência. Vale para os três e podes mudar quando quiseres. A ${words.postcards.title} é sempre sobre geografia, a ${words.street.title} é só de contas, a ${words.footprint.title} é só de animais, o ${words.express.title} é só de história, a ${words.whales.title} é só da tabuada e o ${words.lighthouse.title} é só de palavras. Para um trabalho de casa, há [ligações que já abrem com um tema|teachers].`],
+        ['As perguntas são as mesmas em todos os jogos?', `A ${words.title}, o ${words.football.title} e a ${words.island.title} usam as mesmas, mas cada um dá-te primeiro as que ainda não viste nos outros. As da ${words.postcards.title} são outras: vêm do mapa. As contas da ${words.street.title} são feitas na altura, a ${words.footprint.title} tem pistas em vez de perguntas, o ${words.express.title} tem vagões para pôr por ordem, a ${words.whales.title} tem a tabuada, e o ${words.lighthouse.title} tem palavras escondidas.`],
         ['Posso jogar com amigos?', `Na [${words.street.title}|street], sim: podem ser até ${MOST}, cada um no seu dispositivo. Os outros jogos são para uma pessoa.`],
         ['Posso jogar noutro dispositivo?', `A tua vila, sim. No menu da ${words.title}, «Ver o meu código» transforma-a num código. No outro dispositivo, escolhe «Tenho um código» e cola-o. O teu nome, os teus pontos e, para já, os outros jogos ficam no dispositivo onde começaste.`],
-        ['Para que servem os pontos?', `Para a classificação, que é a mesma em todos os jogos. Cada resposta certa vale ${POINTS} pontos, seja qual for a tua idade. Não compram nada e ninguém os pode comprar.`],
+        ['Para que servem os pontos?', `Para a classificação, que é a mesma em todos os jogos. Cada resposta certa vale ${POINTS} pontos, seja qual for a tua idade, e no ${words.lighthouse.title} cada letra da palavra descoberta conta como uma resposta. Não compram nada e ninguém os pode comprar.`],
         ['Posso escolher o meu nome?', 'Não. Os jogos escolhem-no à sorte, para ninguém escrever o nome verdadeiro nem palavras feias. Nunca muda, a não ser que apagues os dados do navegador. Se já houver alguém com o mesmo, o teu leva um número.'],
         ['O que já fiz nos jogos pode desaparecer?', 'Pode, se apagares os dados do navegador ou jogares numa janela privada, porque só está guardado neste navegador. Alguns navegadores também apagam os dados de sites que não abres há algum tempo. Para não perderes a vila, guarda uma cópia do código dela.'],
         ['Funciona sem internet?', 'Sim, depois de o abrires uma vez com ligação. Só a classificação e os jogos com amigos precisam dela.'],
@@ -267,18 +276,35 @@ export default {
       ],
     },
 
+    lighthouse: {
+      slug: 'jogo-de-palavras/', label: words.lighthouse.title,
+      title: 'Jogo de palavras online grátis: Farol das Palavras',
+      description: 'Descobre a palavra escondida com uma pista e com a luz das lâmpadas. Uma palavra nova por dia, em português de Portugal. Grátis e a partir dos 6 anos.',
+      heading: 'Farol das Palavras: um jogo de palavras com pistas',
+      intro: 'Há uma palavra escondida no escuro, e tens uma pista. Junta letras, acende as lâmpadas do farol e vê quais estão certas.',
+      sections: [
+        ['Como se joga?', `Lês a pista e juntas letras até encher as lâmpadas. Quando as acendes, a luz cheia mostra uma letra certa no sítio certo, e a meia luz uma letra que existe na palavra, mas noutro sítio. As letras certas ficam acesas na tentativa seguinte. Tens ${TRIES} tentativas.`],
+        ['Que palavras são?', `São ${HIDDEN} palavras em português de Portugal, cada uma com a sua pista. Dos 6 aos 9 anos são curtas, como «barco», e a primeira letra já está acesa. Para adultos são mais raras, como «efémero». Os acentos e a cedilha não contam.`],
+        ['Há uma palavra por dia?', 'Sim, e é a mesma para todos os que têm a tua idade, por isso podem comparar em quantas tentativas lá chegaram. Depois dessa, podes jogar com as palavras de outros dias, quantas quiseres.'],
+        ['Quanto tempo tenho?', `Juntar letras leva mais tempo do que escolher uma resposta, por isso cada tentativa tem o dobro do tempo das outras perguntas: de ${eighteen * SLOW} segundos para adultos a ${six * SLOW} dos 6 aos 9 anos.`],
+        ['E se não descobrir?', 'O jogo mostra-te a palavra com a pista, e ela volta noutro dia. Não perdes nada.'],
+        ['Quantos pontos dá?', 'Dez por cada letra da palavra, quando a descobres.'],
+        ['Dá para jogar com amigos?', `Ainda não ao mesmo tempo. Para isso, há a [${words.street.title}|street].`],
+      ],
+    },
+
     learn: {
       slug: 'jogos-educativos/', label: 'Jogos educativos',
       title: 'Jogos educativos online grátis, dos 6 anos aos adultos',
       description: 'Jogos educativos online e grátis para crianças dos 6 aos 9 e dos 10 aos 13 anos, jovens e adultos. Geografia, história, ciência e contas. Sem anúncios.',
       heading: 'Jogos educativos grátis para crianças e adultos',
-      intro: 'Oito jogos que transformam o que sabes numa vila, numa carreira no futebol, numa viagem pela Europa, numa rua de lojas, numa ilha cheia de casas, num caderno de animais, numa linha do tempo ou num mar com baleias. Escolhes a idade, e as perguntas mudam contigo.',
+      intro: 'Nove jogos que transformam o que sabes numa vila, numa carreira no futebol, numa viagem pela Europa, numa rua de lojas, numa ilha cheia de casas, num caderno de animais, numa linha do tempo, num mar com baleias ou num farol aceso. Escolhes a idade, e as perguntas mudam contigo.',
       sections: [
         ['Jogos educativos dos 6 aos 9 anos', 'Perguntas curtas e com palavras simples, sobre animais, o corpo, as cores e os países, e contas pequenas. Por exemplo: «Quantas patas tem uma aranha?»'],
         ['Jogos educativos dos 10 aos 13 anos', 'Capitais, planetas, exploradores, instrumentos e contas que pedem um pouco mais de cabeça. Por exemplo: «Que planeta está mais perto do Sol?»'],
         ['Jogos educativos dos 14 aos 17 anos', 'Mais perto do que se estuda na escola, da química às revoluções e aos grandes pintores. Por exemplo: «Em que ano começou a Revolução Francesa?»'],
         ['Jogos educativos para adultos', 'Para quem gosta de um desafio. Por exemplo: «Que hormona baixa o açúcar no sangue?» Podes experimentar [100 perguntas de todos os níveis|questions], com as respostas.'],
-        ['O que se treina?', 'Geografia, história, sobretudo no [Comboio da História|express], ciência, arte e música, desporto, natureza, sobretudo na [Pegada Misteriosa|footprint], e cálculo mental, sobretudo na [Rua das Contas|street] e na [Tabuada à Vista|whales]. Também se treina a leitura atenta e o planeamento: o que construir a seguir, ou que tema escolher para um passe ou para a próxima casa.'],
+        ['O que se treina?', 'Geografia, história, sobretudo no [Comboio da História|express], ciência, arte e música, desporto, natureza, sobretudo na [Pegada Misteriosa|footprint], e cálculo mental, sobretudo na [Rua das Contas|street] e na [Tabuada à Vista|whales]. No [Farol das Palavras|lighthouse] treinas o vocabulário e a ortografia. Também se treina a leitura atenta e o planeamento: o que construir a seguir, ou que tema escolher para um passe ou para a próxima casa.'],
         ['O que acontece depois de uma resposta errada?', 'O jogo mostra a certa e só avança quando quiseres. É uma boa altura para falarem sobre ela, sem relógio a contar.'],
         ['Há um limite de tempo?', `Sim: ${times}. Chega para ler e pensar, mas não para ir procurar a resposta à internet. Quem precisar de mais tempo para ler pode ter o dobro: escolhe-se no menu de cada jogo.`],
         ['Para trabalhos de casa', 'Os jogos abrem no navegador do computador, do tablet ou do telemóvel, e não é preciso registo. Uma partida de futebol, uma viagem da Rota dos Postais ou um dia da Rua das Contas dura cerca de 4 minutos, um mar da Tabuada à Vista cerca de 3, uma pegada da Pegada Misteriosa ou um comboio do Comboio da História cerca de 2, e uma ilha da Ilha dos Saberes entre 5 e 10, por isso cabem bem num trabalho de casa. Depois de abertos uma vez, os jogos também funcionam sem internet. Há [uma página para professores|teachers], com ideias para trabalhos de casa e de grupo.'],
@@ -308,7 +334,7 @@ export default {
       ],
       links: {
         title: 'Jogar só com um tema',
-        about: `Estas ligações abrem o jogo já com o tema escolhido. Para a geografia da Europa há ainda a ${words.postcards.title}, em que cada viagem tem ${DAYS} perguntas sobre países, capitais e bandeiras. Para a natureza há a ${words.footprint.title}, com pistas sobre ${ANIMALS.length} animais, para a história há o ${words.express.title}, com ${ALL.length} acontecimentos para pôr por ordem, e para os números há a ${words.street.title}, em que cada dia tem até ${THROWS} contas próprias para a idade, e a ${words.whales.title}, só para a tabuada. Para copiar uma ligação, carregue nela com o botão direito do rato ou, num ecrã tátil, deixe lá o dedo.`,
+        about: `Estas ligações abrem o jogo já com o tema escolhido. Para a geografia da Europa há ainda a ${words.postcards.title}, em que cada viagem tem ${DAYS} perguntas sobre países, capitais e bandeiras. Para a natureza há a ${words.footprint.title}, com pistas sobre ${ANIMALS.length} animais, para a história há o ${words.express.title}, com ${ALL.length} acontecimentos para pôr por ordem, e para os números há a ${words.street.title}, em que cada dia tem até ${THROWS} contas próprias para a idade, e a ${words.whales.title}, só para a tabuada. Para o vocabulário e a ortografia há o ${words.lighthouse.title}, com uma palavra por dia, igual para todos os alunos da mesma idade. Para copiar uma ligação, carregue nela com o botão direito do rato ou, num ecrã tátil, deixe lá o dedo.`,
         more: `Para juntar temas, escolha-os no menu de um jogo. O endereço que fica no navegador abre os jogos com esses temas, e é esse que pode partilhar. A escolha fica no dispositivo: «${words.subjects.all}», no menu, volta a juntá-los.`,
       },
       ages: { title: 'O que se treina em cada idade', name: band => band.includes(' ou ') ? band.replace(' ou ', ' anos ou ') : `${band} anos`, time: n => `${n} segundos para cada resposta. Por exemplo:` },
@@ -360,7 +386,7 @@ export default {
       heading: 'Política de privacidade',
       intro: '<b>Em poucas palavras: não sabemos quem és.</b> Não há registo, anúncios nem cookies. Para a classificação, o teu dispositivo envia um nome à sorte e os teus pontos. Se jogares com amigos, envia também as tuas jogadas, que apagamos em menos de um dia. E contamos as visitas, sem saber quem as fez.',
       sections: [
-        ['O que fica no teu dispositivo', 'A tua vila, a tua carreira de futebol, o teu passaporte da Rota dos Postais, as tuas lojas da Rua das Contas, as tuas casas da Ilha dos Saberes, o teu caderno da Pegada Misteriosa, a tua linha do tempo do Comboio da História, a tua tabuada da Tabuada à Vista, o teu lugar no último jogo com amigos, as faixas etárias que escolheste, os temas, se pediste mais tempo para responder, o último idioma que usaste e uma cópia dos jogos para funcionarem sem internet. Fica tudo guardado no teu navegador. Só nos é enviado o que explicamos a seguir.'],
+        ['O que fica no teu dispositivo', 'A tua vila, a tua carreira de futebol, o teu passaporte da Rota dos Postais, as tuas lojas da Rua das Contas, as tuas casas da Ilha dos Saberes, o teu caderno da Pegada Misteriosa, a tua linha do tempo do Comboio da História, a tua tabuada da Tabuada à Vista, as tuas palavras do Farol das Palavras, o teu lugar no último jogo com amigos, as faixas etárias que escolheste, os temas, se pediste mais tempo para responder, o último idioma que usaste e uma cópia dos jogos para funcionarem sem internet. Fica tudo guardado no teu navegador. Só nos é enviado o que explicamos a seguir.'],
         ['O que vai para a classificação', 'Quando começas um jogo, recebes um nome à sorte, como GuardanapoMaluco. A partir da primeira resposta certa, a classificação guarda esse nome, os teus pontos, quando entraste, quando pontuaste pela última vez e uma chave aleatória que prova que os pontos são teus. Toda a gente pode ver o nome e os pontos. A classificação nunca recebe a tua faixa etária nem as tuas respostas.'],
         ['Sair da classificação', 'Abre a classificação e escolhe «Sair da classificação». O teu nome, os pontos e a chave são apagados de lá, e podes continuar a jogar sem ela.'],
         ['Quando jogas com amigos', 'Na Rua das Contas podes jogar com quem tiver o convite, que só leva um número. Para todos verem o mesmo, guardamos o nome à sorte de cada um, as jogadas (lançar o dado, comprar ou seguir caminho, acertar ou errar uma conta, sair e voltar), quando cada um entrou e quando lá esteve pela última vez, e uma chave aleatória que prova qual é o teu lugar. Só quem está nesse jogo vê os nomes e as jogadas. A tua faixa etária, as contas que te saem e a resposta que escolhes nunca são enviadas, e ninguém pode escrever mensagens. Apagamos tudo em menos de um dia.'],

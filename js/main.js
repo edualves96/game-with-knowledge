@@ -15,6 +15,7 @@ import { ISLAND, loadIsland } from './island/save.js';
 import { FOOTPRINT, loadFootprint } from './footprint/save.js';
 import { EXPRESS, loadExpress } from './express/save.js';
 import { WHALES, loadWhales } from './whales/save.js';
+import { LIGHTHOUSE, SLOW, loadLighthouse, today } from './lighthouse/save.js';
 import { CAREER, TOWN as SAVE, arrive, keep } from './arrive.js';
 import { PLAYER, comeBack, leave, newcomer, player, ranking, rightAnswer, send } from './player.js';
 import { $, answerList, closeButton, esc, icon, num, opening, plus } from './ui.js';
@@ -26,7 +27,7 @@ const sheet = $('#sheet');
 const clock = new Clock();
 const scene = new Scene($('#town'), id => game === 'town' && openBuilding(id));
 const football = createFootball({ which: () => ({ met: met('football'), only: subjects() }), openMenu: () => showGameMenu() });
-let postcards = null, street = null, island = null, footprint = null, express = null, whales = null; // loaded when they are first opened, so that the home page stays light
+let postcards = null, street = null, island = null, footprint = null, express = null, whales = null, lighthouse = null; // loaded when they are first opened, so that the home page stays light
 const openPostcards = async () => {
   const { createPostcards } = await import('./postcards/game.js');
   return postcards ??= createPostcards({ openMenu: () => showGameMenu() });
@@ -51,6 +52,10 @@ const openWhales = async () => {
   const { createWhales } = await import('./whales/game.js');
   return whales ??= createWhales({ openMenu: () => showGameMenu() });
 };
+const openLighthouse = async () => {
+  const { createLighthouse } = await import('./lighthouse/game.js');
+  return lighthouse ??= createLighthouse({ openMenu: () => showGameMenu() });
+};
 // The questions already seen in the other games that use the same ones.
 const met = game => Object.entries({ town: state, football: football.career, island: GAMES.island.saved() }).flatMap(([name, saved]) => name === game ? [] : saved?.seen ?? []);
 
@@ -72,6 +77,7 @@ const GAMES = {
   footprint: { W: T.footprint, anySubject: false, saved: () => footprint ? footprint.game : loadFootprint(), get: openFootprint },
   express: { W: T.express, anySubject: false, saved: () => express ? express.game : loadExpress(), get: openExpress },
   whales: { W: T.whales, anySubject: false, saved: () => whales ? whales.game : loadWhales(), get: openWhales },
+  lighthouse: { W: T.lighthouse, anySubject: false, slow: SLOW, saved: () => lighthouse ? lighthouse.game : loadLighthouse(), get: openLighthouse },
 };
 
 let state = null;         // the town
@@ -399,6 +405,8 @@ function drawHome() {
   card('express', line, () => T.express.waiting(line.found.length));
   const sums = GAMES.whales.saved();
   card('whales', sums, () => T.whales.waiting(sums.known.length));
+  const lamps = GAMES.lighthouse.saved();
+  card('lighthouse', lamps, () => T.lighthouse.waiting(lamps.found[T.code]?.length ?? 0, lamps.done[T.code] !== today()));
   drawYou();
 }
 function drawYou() {
@@ -421,6 +429,7 @@ function goHome() {
   footprint?.leave();
   express?.leave();
   whales?.leave();
+  lighthouse?.leave();
   delete document.body.dataset.game;
   document.title = page.title;
   $('meta[name="theme-color"]').content = page.sky;
@@ -452,7 +461,7 @@ function enter(name, title, begin) {
 }
 
 // Each game has an address, so the back button of a phone leaves the game and not the site.
-const PLAY = { '#play-town': 'town', '#play-football': 'football', '#play-postcards': 'postcards', '#play-street': 'street', '#play-island': 'island', '#play-footprint': 'footprint', '#play-express': 'express', '#play-whales': 'whales' };
+const PLAY = { '#play-town': 'town', '#play-football': 'football', '#play-postcards': 'postcards', '#play-street': 'street', '#play-island': 'island', '#play-footprint': 'footprint', '#play-express': 'express', '#play-whales': 'whales', '#play-lighthouse': 'lighthouse' };
 function route(left) {
   const wanted = PLAY[location.hash];
   if (!wanted) {
@@ -531,7 +540,7 @@ const isOn = cat => cat === 'all' ? !someOnly() : someOnly() && subjects().inclu
 const subjectChoice = () => `<div class="group"><h3>${T.subjects.heading}</h3><div class="choices">${['all', ...CATEGORIES].map(cat =>
   `<button class="btn" data-subject="${cat}" aria-pressed="${isOn(cat)}">${cat === 'all' ? T.subjects.all : T.categories[cat]}</button>`).join('')}</div><p class="stakes">${T.subjects.note}</p></div>`;
 const answerTime = band => `<div class="group"><h3>${T.time.heading}</h3><div class="choices">${[false, true].map(more =>
-  `<button class="btn" data-time="${more ? 'more' : 'normal'}" aria-pressed="${more === moreTime()}">${T.time.long(seconds(band, more))}</button>`).join('')}</div><p class="stakes">${T.time.note}</p></div>`;
+  `<button class="btn" data-time="${more ? 'more' : 'normal'}" aria-pressed="${more === moreTime()}">${T.time.long(seconds(band, more) * (GAMES[game]?.slow ?? 1))}</button>`).join('')}</div><p class="stakes">${T.time.note}</p></div>`;
 
 /* Coming from the old address (js/arrive.js) */
 
@@ -826,10 +835,10 @@ document.addEventListener('visibilitychange', beat);
 // Open in two tabs? Follow whichever one was played last.
 addEventListener('storage', e => {
   if (e.key === PLAYER) { if (!game) drawYou(); return; }
-  const name = { [football.key]: 'football', [TRAIL]: 'postcards', [STREET]: 'street', [ISLAND]: 'island', [FOOTPRINT]: 'footprint', [EXPRESS]: 'express', [WHALES]: 'whales' }[e.key];
+  const name = { [football.key]: 'football', [TRAIL]: 'postcards', [STREET]: 'street', [ISLAND]: 'island', [FOOTPRINT]: 'footprint', [EXPRESS]: 'express', [WHALES]: 'whales', [LIGHTHOUSE]: 'lighthouse' }[e.key];
   if (name) {
     if (sheet.open && game === name) sheet.close();
-    const there = ({ football, postcards, street, island, footprint, express, whales })[name]?.reload();
+    const there = ({ football, postcards, street, island, footprint, express, whales, lighthouse })[name]?.reload();
     if (game === name && !there) toHome();
     else if (!game) drawHome();
     return;

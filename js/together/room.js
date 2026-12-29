@@ -16,10 +16,11 @@ export class Room {
   // place: where it is remembered on this device. on: { news(answer), gone(), trouble(yes) }.
   // rules: the number of the rules, or a list when the game has more than one kind of trip. A new room is of the first kind, and with an
   // invitation the room says which one it is.
+  // look: gives the number of how this player's person looks (js/figure.js), or null.
   // pace: how the game is going, asked before each look: { every: milliseconds or nothing, here: false if nobody touches anything for long }.
-  constructor({ game, rules, places, place, on, pace = () => ({ here: true }) }) {
-    Object.assign(this, { game, known: [rules].flat(), rules: [rules].flat()[0], places, place, on, pace, view: null, moves: [], notes: {}, turn: Promise.resolve(), live: 0 });
-    document.addEventListener('visibilitychange', this.back = () => this.look());
+  constructor({ game, rules, places, place, on, look = () => null, pace = () => ({ here: true }) }) {
+    Object.assign(this, { look, game, known: [rules].flat(), rules: [rules].flat()[0], places, place, on, pace, view: null, moves: [], notes: {}, turn: Promise.resolve(), live: 0 });
+    document.addEventListener('visibilitychange', this.back = () => this.see());
     addEventListener('pageshow', this.shown = e => { if (e.persisted && this.key) this.enter(); });
     addEventListener('pagehide', this.hide = () => this.pause());
   }
@@ -79,7 +80,15 @@ export class Room {
     this.arrived = true;
     this.line = new Line(answer.line, word => this.heard(word));
     this.take(answer);
+    this.wear();
     return null;
+  }
+  // Without it the others see the clothes of the game, and nothing else is lost.
+  async wear() {
+    const { key } = this, look = this.look();
+    if (!key || look === null) return;
+    try { await call('wear_look', { player: key, look }); } catch { return; }
+    if (key === this.key) this.line?.say('news');
   }
   // Back on the same page, after the browser had put it aside.
   async enter() { if (await this.join(this.code) === 'offline') this.later(TRY_AGAIN); }
@@ -91,8 +100,8 @@ export class Room {
       this.arrived = false;
       this.line.say('news');
     }
-    if (word !== 'left') return this.look();
-    setTimeout(() => this.look(), LEFT);
+    if (word !== 'left') return this.see();
+    setTimeout(() => this.see(), LEFT);
   }
 
   // The whole list of moves is only asked for once: after that, only the ones that are missing.
@@ -143,14 +152,14 @@ export class Room {
       return false;
     });
   }
-  look() {
+  see() {
     if (this.looking || !this.line || document.hidden) return;
     this.looking = true;
     this.ask(() => { this.looking = false; return ['see_room', { round: this.view.round, since: this.moves.length, here: this.pace().here }]; });
   }
   later(ms = Math.min(this.pace().every ?? QUIET, this.line?.on ? QUIET : NO_LINE)) {
     clearTimeout(this.live);
-    if (this.line) this.live = setTimeout(() => this.look(), ms);
+    if (this.line) this.live = setTimeout(() => this.see(), ms);
   }
 
   /* What this player does */

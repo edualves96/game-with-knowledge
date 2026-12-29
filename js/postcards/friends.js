@@ -79,10 +79,10 @@ export function createFriends({ W, atlas, solo, known, back }) {
 
   /* What the map shows on each screen */
 
-  const figure = seat => ({ id: seat, colour: COLOURS[seat], at: placeOf(g, seat) });
+  const figure = seat => ({ id: seat, at: placeOf(g, seat) });
   const fellows = () => others().map(figure);
   const views = {
-    waiting: () => ({ fit: AROUND_HOME[map()], others: table.room.view.seats.map(({ seat }) => ({ id: seat, colour: COLOURS[seat], at: MAPS[map()].home })) }),
+    waiting: () => ({ fit: AROUND_HOME[map()], others: table.room.view.seats.map(({ seat }) => ({ id: seat, at: MAPS[map()].home })) }),
     choose: () => ({ ...sees.ways({ at: at(), to: to(), options: room.notes.way.options, path: path() }, named), others: fellows() }),
     question: () => sees.question(room.notes.ask.question, at(), path()),
     verdict: () => sees.verdict(last.question, last.result, last.to, last.path),
@@ -101,7 +101,7 @@ export function createFriends({ W, atlas, solo, known, back }) {
       : gameBar('pc', T.postcards.title, screen === 'waiting' ? W.maps[map()] : screen === 'end' ? F.over : '');
   }
   function look() {
-    if (views[screen]) atlas.show({ been: g ? Object.values(game().path).flat() : [], here: g ? at() : null, coat: COLOURS[me], ...views[screen]() });
+    if (views[screen]) atlas.show({ been: g ? Object.values(game().path).flat() : [], here: g ? at() : null, me, ...views[screen]() });
     else if (!g) atlas.show({ been: [], here: null, fit: AROUND_HOME[map()] });
   }
   function draw(focus = '#pc-title', inside = panels[screen]()) {

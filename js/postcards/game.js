@@ -14,7 +14,7 @@ import { Clock, begin, left, seconds } from '../clock.js';
 import { T } from '../i18n.js';
 import { rightAnswer } from '../player.js';
 import { createDoor } from '../together/door.js';
-import { $, menuButton, opening, plus } from '../ui.js';
+import { $, lookButton, menuButton, opening, plus } from '../ui.js';
 
 const W = { en, pt }[T.code], { names, answers, lost, ways, question: asking, postcard, lessons, views: sees } = createParts(W);
 const SEA = '#8ecbe8';
@@ -69,7 +69,7 @@ export function createPostcards({ openMenu, invited = () => null }) {
       return `${worlds('map', state.map)}${trips ? `${progress()}${best ? `<p class="soft">${W.best(best)}</p>` : ''}` : `<p>${W.how(seconds(state.band), P.DAYS, state.map)}</p>`}
         ${trips && to ? `<p>${W.carrying(to)}</p>` : ''}
         <button class="btn" data-pc="go">${trips ? W.another : W.start}</button>
-        <div class="row"><button class="btn quiet" data-pc="passport">${W.passport}</button></div>`;
+        <div class="row"><button class="btn quiet" data-pc="passport">${W.passport}</button>${lookButton()}</div>`;
     },
 
     passport() {

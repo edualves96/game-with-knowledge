@@ -11,6 +11,8 @@ export const icon = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`
 export const closeButton = () => `<button class="square" data-do="close" aria-label="${T.close}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>`;
 
 // The menu of a game. id: the start of its ids and the name of its buttons, such as "ex".
+// Opens js/dressing.js from anywhere (see js/main.js).
+export const lookButton = () => `<button class="btn quiet" data-look>${T.look.open}</button>`;
 export const menuButton = id => `<button class="square" data-${id}="menu" aria-label="${T.menu}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>`;
 // The bar on top of a game: its name, how it is going, and the menu.
 export const gameBar = (id, name, about = '') => `<div class="club"><h1>${name}</h1>${about ? `<span class="soft">${about}</span>` : ''}</div>

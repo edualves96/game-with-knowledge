@@ -119,7 +119,9 @@ Seven games can be played with friends, each person on their own device:
 - Postcard Trail, two to four people. Whoever opens the room chooses Europe or Africa. They set off from the same country with the same postcards and travel at the same time, each on a way of their own. Whoever delivers the most wins.
 - Tactical Knowledge, two people with a team each. Whoever has the ball chooses a side, the other chooses the side to close, and both answer at the same time. One of them wins, sometimes on penalties.
 
-To set it up, paste all of `database/together.sql` in the SQL Editor of the same Supabase project and run it once, after `database/ranking.sql`. Then do the same with `database/together-2.sql`, which opens rooms for more games than Sum Street.
+To set it up, paste all of `database/together.sql` in the SQL Editor of the same Supabase project and run it once, after `database/ranking.sql`. Then do the same with `database/together-2.sql`, which opens rooms for more games than Sum Street. And with `database/together-3.sql`, which lets friends see how each one looks: without it they see the clothes of the game.
+
+The person that walks on the board is the same in all the games (`js/figure.js`), and each player dresses theirs (`js/dressing.js`), for free. How it looks is one number, with a digit for each part.
 
 The database knows no game rules. It keeps an ordered list of moves, which are small numbers, and draws a random number for each one. Every device follows the same list with the same rules (`together.js` in the folder of each game), so they all see the same game, and a move that is not possible changes nothing. Whether an answer was right is decided on the player's own device, so this is for friends and not for prizes. Another game can use the same tables and the same waiting room: it only needs rules and screens of its own.
 

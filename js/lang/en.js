@@ -177,6 +177,20 @@ export default {
     leaveAsk: '<b>Leave the ranking?</b> Your name and your points are deleted from it. They stay on this device, and you can come back.',
     out: 'You are not in the ranking.', comeBack: 'Enter the ranking',
   },
+  look: {
+    heading: 'Your character', open: 'Change character', random: 'Surprise me', done: 'Done',
+    about: 'It is the same in every game with a character, and your friends see it like this too.',
+    coatNote: 'When there are more people in the game, the coat has the colour of your seat.',
+    parts: { skin: 'Skin', hair: 'Hair', tint: 'Hair colour', hat: 'Hat', dye: 'Hat colour', coat: 'Coat', extra: 'One more thing' },
+    names: {
+      skin: [1, 2, 3, 4, 5].map(n => `Skin tone ${n}`),
+      hair: ['No hair', 'Short', 'Curly', 'Afro', 'Long', 'Ponytail', 'Pigtails', 'Braids'],
+      tint: ['Black', 'Dark brown', 'Brown', 'Blond', 'Red', 'Grey', 'Pink', 'Blue'],
+      hat: ['No hat', 'Cap', 'Woolly hat', 'Straw hat', 'Headscarf', 'Wizard hat', 'Crown', 'Cat ears'],
+      dye: ['Red', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink', 'White', 'Grey'],
+      extra: ['Nothing', 'Glasses', 'Sunglasses', 'Moustache', 'Scarf', 'Bow tie', 'Cape', 'Star'],
+    },
+  },
   report: {
     heading: 'Found a mistake?', open: 'Tell us about it', title: 'Tell us about a mistake',
     about: 'Only the people who make the games read what you write. We read everything, but we cannot answer.',

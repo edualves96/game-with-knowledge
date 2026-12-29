@@ -3,13 +3,15 @@
 // and the talking between devices in room.js.
 
 import { Room, SILENT } from './room.js';
+import { gather as dress, myLook } from '../figure.js';
 import { T } from '../i18n.js';
 import { COLOURS } from '../street/art.js';
 import { signal } from '../signal.js';
-import { $, esc } from '../ui.js';
+import { $, esc, lookButton } from '../ui.js';
 
 const WAITED = 600_000;            // a waiting room left open for this long looks less often
 const ROOM = 5000;                 // milliseconds between looks there, in case someone's device cannot tell the others that they came
+const CLOTHES = 700;               // after the last change of clothes, before the others are told
 const TAKE = 1200, OTHERS = 2500;  // before playing for someone who left, and how long the next player waits in case the first one does not
 const site = new URL('../../', import.meta.url);
 
@@ -29,6 +31,8 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
   let active = false, room = null, screen = null; // screen: one of this file, or nothing while the game is on
   let names = {}, me = null, luck = null;
   let seated = [], host = null, returned = false, trouble = false, touched = 0, retry = null;
+  let mirror = 0;
+  const look = game === 'football' ? () => null : myLook; // there each one has a hero of their own
   let minder = 0, minding = null; // about to play for someone: when, and the move
 
   /* Who is who */
@@ -64,6 +68,7 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
     const there = seats.find(s => s.seat === i);
     return there ? `<li>${chip(i)}<b>${esc(there.name)}</b><span class="soft">${i === mine ? F.you : F.in}</span></li>` : `<li class="empty"><i aria-hidden="true"></i><span>${F.free}</span></li>`;
   }).join('')}</ul><p class="unseen" role="status"></p>
+        ${game === 'football' ? '' : lookButton()}
         <p class="soft small">${F.how} ${F.safe}</p>
         ${seats.length < 2 ? `<p>${F.needed}</p>` : mine === first ? '' : `<p>${F.host(esc(names[first]))}</p>`}
         <div class="foot two">${seats.length > 1 && mine === first ? `<button class="btn" data-room="start">${F.start(seats.length)}</button>` : ''}<button class="btn quiet" data-room="leave">${F.leave}</button></div>`;
@@ -99,7 +104,7 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
     clearTimeout(minder);
     [luck, names, seated, trouble, minding] = [null, {}, [], false, null];
     on.clear();
-    room = new Room({ game, rules: use, places, place, pace, on: { news: heard, gone, trouble: yes => { if (trouble !== yes) { trouble = yes; warn(); } } } });
+    room = new Room({ game, rules: use, places, place, pace, look, on: { news: heard, gone, trouble: yes => { if (trouble !== yes) { trouble = yes; warn(); } } } });
   }
   function byInvitation(code) {
     sit();
@@ -110,6 +115,7 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
     active = false;
     clearTimeout(minder);
     minding = null;
+    dress(null);
     on.stop();
     room?.end();
     room = null;
@@ -129,6 +135,7 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
   function heard(view) {
     if (!active) return;
     me = view.seat;
+    dress(view.seats, me);
     if (view.in && view.luck === null) {
       luck = null;
       on.clear();
@@ -204,6 +211,7 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
   };
 
   $(root).addEventListener('submit', e => { e.preventDefault(); if (active) actions.enter(); });
+  addEventListener('look', () => { clearTimeout(mirror); mirror = setTimeout(() => room?.wear(), CLOTHES); });
   for (const sign of ['pointerdown', 'keydown']) $(root).addEventListener(sign, () => { touched = Date.now(); }, { passive: true });
 
   const api = {

@@ -1,13 +1,15 @@
 // The drawings of Sum Street: shops, plots, people, the die, and the street itself. Everything stands on (0, 0).
 
+import { COLOURS, figure, pawn } from '../figure.js';
+
 const INK = '#23303d';
 const c = (x, y, r, fill, more = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"${more && ` ${more}`}/>`;
 export const at = (x, y, inner, scale = 1) => `<g transform="translate(${+x.toFixed(1)} ${+y.toFixed(1)})${scale === 1 ? '' : ` scale(${+scale.toFixed(3)})`}">${inner}</g>`;
 const ring = (n, r, art) => Array.from({ length: n }, (_, i) => { const a = i * 2 * Math.PI / n; return art(+(r * Math.sin(a)).toFixed(1), +(-r * Math.cos(a)).toFixed(1)); }).join('');
 
 // Whose shop it is: yours, Ana's, Rui's, or nobody's yet. With friends, the colour is the one of the seat, and there can be four.
-export const COLOURS = ['#ff8f5c', '#4f9fd8', '#a77bd0', '#1f7f72'], NOBODY = '#c9d2da';
-const COATS = [['#c7533a', '#fff'], [COLOURS[1], '#1d5a7d'], [COLOURS[2], '#5b3f86'], [COLOURS[3], '#0e4b43']];
+export { COLOURS };
+export const NOBODY = '#c9d2da';
 
 // What each shop sells, inside a circle of 10.
 const ICONS = {
@@ -47,9 +49,8 @@ export const pile = `<ellipse cx="0" cy="1" rx="17" ry="3.500" fill="rgba(20,40,
 export const scaffold = '<path d="M-27 1V-56M-12 -30V-36M27 1V-56M12 -30V-36M-29 -30H29M-29 -15H29" fill="none" stroke="#a96a2a" stroke-width="2.200" stroke-linecap="round"/>';
 
 // who: the number of the colour. 0, with an apron, is you when you play alone. The builder has a yellow helmet.
-const body = (coat, hat, extra = '') => `<ellipse cy="1" rx="13" ry="4" fill="rgba(20,40,60,.25)"/><path d="M-9 0L-7 -20Q0 -25 7 -20L9 0Z" fill="${coat}"/>${extra}${c(0, -27, 8, '#e6b98a')}${c(-2.8, -26.5, 1.2, INK)}${c(2.8, -26.5, 1.2, INK)}<path d="M-2.500 -22.800q2.500 2 5 0" fill="none" stroke="${INK}" stroke-width="1.200" stroke-linecap="round"/><path d="M-10 -31Q0 -34 10 -31L8 -33Q7 -40 0 -40T-8 -33Z" fill="${hat}"/>`;
-export const person = who => body(...COATS[who], who ? '' : '<path d="M-5 -17H5L6 -3H-6Z" fill="#fff"/>');
-export const builder = body('#e07a2f', '#ffc531', '<path d="M-8 -12H8L8.400 -8H-8.400Z" fill="#fff"/>');
+export const person = (who, place = 'street') => pawn(who, place);
+export const builder = figure({ coat: '#e07a2f', hat: '#ffc531', vest: true });
 
 export const tree = (s = 1, fill = '#3f8d4d') => `<g transform="scale(${s})"><ellipse cy="1" rx="11" ry="3.500" fill="rgba(20,40,60,.18)"/><rect x="-2" y="-9" width="4" height="10" fill="#7d5133"/>${c(0, -18, 11, fill)}${c(-4, -21, 4, 'rgba(255,255,255,.16)')}</g>`;
 export const coin = `${c(0, 0, 9, '#ffc531', 'stroke="#d3950d" stroke-width="2"')}${c(0, 0, 4.5, 'none', 'stroke="#d3950d" stroke-width="1.500"')}`;

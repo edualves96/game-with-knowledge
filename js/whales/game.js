@@ -9,7 +9,7 @@ import { Clock, begin, clockRow, left, seconds } from '../clock.js';
 import { T } from '../i18n.js';
 import { rightAnswer } from '../player.js';
 import { createDoor } from '../together/door.js';
-import { $, gameBar, num, opening, plus } from '../ui.js';
+import { $, gameBar, lookButton, num, opening, plus } from '../ui.js';
 
 const W = { en, pt }[T.code];
 
@@ -52,7 +52,7 @@ export function createWhales({ openMenu, invited = () => null }) {
     ask: door.panel,
 
     home: () => `${state.seas ? progress() : `<p>${W.how(seconds(state.band))}</p>`}
-      <button class="btn" data-wh="start">${state.seas ? W.another : W.start}</button>${state.seas ? table() : ''}`,
+      <button class="btn" data-wh="start">${state.seas ? W.another : W.start}</button>${lookButton()}${state.seas ? table() : ''}`,
 
     choose: () => last ? `${verdict()}<p>${seen()}</p><p class="onward">${W.onward}</p>` : `${title(W.where)}<p>${W.hint}</p><p class="soft">${W.signs}</p>`,
 

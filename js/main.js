@@ -20,7 +20,7 @@ import { LIGHTHOUSE, SLOW, loadLighthouse, today } from './lighthouse/save.js';
 import { CAREER, TOWN as SAVE, arrive, keep } from './arrive.js';
 import { PLAYER, comeBack, leave, newcomer, player, ranking, rightAnswer, send } from './player.js';
 import * as report from './report.js';
-import { $, answerList, closeButton, esc, icon, num, opening, plus, toast } from './ui.js';
+import { $, answerList, closeButton, esc, icon, lookButton, num, opening, plus, toast } from './ui.js';
 
 const arrival = arrive(); // before anything reads the saves
 fromAddress(location.href);
@@ -629,6 +629,19 @@ async function sendReport(button) {
   $('#sheet-title').focus({ focusVisible: false });
 }
 
+/* How your person looks (js/dressing.js), in the games that have one. The others only have people while friends wait for each other */
+
+const PEOPLE = ['postcards', 'street', 'island', 'whales'];
+const yourLook = () => `<div class="group"><h3>${T.look.heading}</h3>${lookButton()}</div>`;
+let dresser = null;
+async function showLook() {
+  dresser ??= await import('./dressing.js');
+  view = { mode: 'look' };
+  show(`<div class="top plain"><h2 id="sheet-title" tabindex="-1">${T.look.heading}</h2>${closeButton()}</div>${dresser.dressing()}<button class="btn" data-do="close">${T.look.done}</button>`);
+  $('#sheet-title').focus({ focusVisible: false });
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-look]')) showLook(); });
+
 /* The games in their own folders: their first question and their menu. The rest is in the game.js of each folder */
 
 // band: the age range of a new game. Without it, the game goes on from where it was.
@@ -663,6 +676,7 @@ function showGameMenu(confirming = null) {
     ${right + wrong ? `<p>${W.answered(right, right + wrong)}</p>` : ''}
     ${yourPoints()}
     ${W.friends ? `<div class="group"><button class="btn quiet" data-do="friends">${W.friends}</button></div>` : ''}
+    ${PEOPLE.includes(game) ? yourLook() : ''}
     <div class="group"><h3>${T.difficulty}</h3><div class="choices">${BANDS.map(b => `<button class="btn" data-recareer="${b.id}" aria-pressed="${b.id === band}">${T.bands[b.id]}</button>`).join('')}</div>
       ${T.bands[confirming] ? sure(W.changeAgeAsk(T.bands[confirming]), `data-career="${confirming}"`) : ''}</div>
     ${anySubject ? subjectChoice() : ''}
@@ -686,6 +700,7 @@ function showFriendsMenu() {
   show(`<div class="top plain"><h2 id="sheet-title">${W.title}</h2>${closeButton()}</div>
     <p>${W.friendsHow}</p>
     ${yourPoints()}
+    ${game === 'football' ? '' : yourLook()}
     ${answerTime(saved().band)}
     <div class="group"><h3>${T.language}</h3><div class="choices">${languageLinks()}</div></div>
     ${mistakes()}
@@ -766,11 +781,12 @@ sheet.addEventListener('click', e => {
   if (e.target === sheet) return sheet.close();
   const button = e.target.closest('button');
   if (!button || button.disabled) return;
-  const { ask, choice, band, reband, career, recareer, subject, time: pace, keep: which, kind } = button.dataset;
+  const { ask, choice, band, reband, career, recareer, subject, time: pace, keep: which, kind, wear } = button.dataset;
   if (ask) return askFor(ask);
   if (choice) return choose(+choice);
   if (which) return keepOne(which);
   if (kind) return report.choose(kind, sheet);
+  if (wear) return dresser.wear(wear, sheet);
   if (subject) {
     tapSubject(subject);
     for (const one of sheet.querySelectorAll('[data-subject]')) one.setAttribute('aria-pressed', isOn(one.dataset.subject));

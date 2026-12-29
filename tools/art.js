@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { grove, peg, tree } from '../js/art.js';
 import { building } from '../js/buildings.js';
 import { BOOTS, KEEPERS, KITS, ball, cap, ground, hero, rivalKit } from '../js/football/art.js';
-import { mailbox, postie } from '../js/postcards/atlas.js';
+import { figure } from '../js/figure.js';
+import { mailbox } from '../js/postcards/atlas.js';
 import { COLOUR, PALETTE } from '../js/postcards/facts.js';
 import { CENTRES, LAND, SHAPES } from '../js/postcards/map.js';
 import { at as put, board, die, layout, person } from '../js/street/art.js';
@@ -22,7 +23,7 @@ const { LAYOUTS, backdrop, road } = await import('../js/scene.js');
 const css = readFileSync(new URL('../css/game.css', import.meta.url), 'utf8');
 const age = n => css.match(new RegExp(`\\[data-age="${n}"\\] \\{([^}]*)\\}`))[1].replace(/\s+/g, ' ').trim();
 // The pictures stand still: one that moves is drawn again and again, which is hard work for a cheap phone.
-const picture = (box, vars, art) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" preserveAspectRatio="xMidYMax slice"><style>svg{${vars}}.puff{opacity:.4}</style>${art.replace(/ class="(?!puff)[^"]*"/g, '')}</svg>\n`;
+const picture = (box, vars, art) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" preserveAspectRatio="xMidYMax slice"><style>svg{${vars}}.puff{opacity:.4}</style>${art.replace(/ (?:class="(?!puff)|data-pawn=")[^"]*"/g, '')}</svg>\n`;
 
 const at = (x, y, inner) => `<g transform="translate(${x} ${y})">${inner}</g>`;
 
@@ -61,7 +62,7 @@ function postcards() {
     + spots.slice(0, 3).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#23303d"/>`).join('');
   const big = (id, art, scale) => at(...CENTRES[id], `<g transform="scale(${scale})">${art}</g>`);
   return picture(box.join(' '), '--s:0', `<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" fill="#8ecbe8"/><path d="${seen(LAND)}" fill="#dfe3d6"/>
-<g stroke="#fff" stroke-width="3" stroke-linejoin="round">${land}</g>${route}${big('gr', mailbox, 4.6)}${big('it', postie.replace(/<path[^>]*class="boat"\/>/, ''), 5)}`);
+<g stroke="#fff" stroke-width="3" stroke-linejoin="round">${land}</g>${route}${big('gr', mailbox, 4.6)}${big('it', figure({ post: true }).replace(/<path[^>]*class="boat"\/>/, ''), 5)}`);
 }
 
 // A street with plots still for sale, and everybody out for a walk.

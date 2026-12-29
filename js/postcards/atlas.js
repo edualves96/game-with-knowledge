@@ -1,5 +1,6 @@
 // The map on the screen: the countries, who is travelling, and a camera that shows what matters and nothing else.
 
+import { pawn } from '../figure.js';
 import { COLOUR, LAND, PALETTE } from './facts.js';
 import { CENTRES, LAND as AROUND, MAP, SHAPES } from './map.js';
 import { boxOf } from './shapes.js';
@@ -7,12 +8,7 @@ import { boxOf } from './shapes.js';
 const CONFETTI = ['#ffc531', '#d9382f', '#3f9be8', '#3fae6b', '#d6336c', '#ffffff'];
 const c = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
 
-// Both stand on (0, 0).
-export const postie = `<ellipse cy="1" rx="13" ry="4" fill="rgba(20,40,60,.25)" class="shadow"/><path d="M-19 -2H19L13 8H-13Z" fill="#8a5a34" class="boat"/>
-  <path d="M-9 0L-7 -20Q0 -25 7 -20L9 0Z" fill="#c7533a"/>${c(0, -27, 8, '#e6b98a')}${c(-2.8, -26.5, 1.2, '#23303d')}${c(2.8, -26.5, 1.2, '#23303d')}
-  <path d="M-2.5 -22.800q2.5 2 5 0" fill="none" stroke="#23303d" stroke-width="1.2" stroke-linecap="round"/><path d="M-10 -31Q0 -34 10 -31L8 -33Q7 -40 0 -40T-8 -33Z" fill="#2f6fb5"/>
-  <path d="M-6 -20L8 -8" stroke="#6b4528" stroke-width="2"/><rect x="4" y="-12" width="13" height="10" rx="2" fill="#8a5a34"/><path d="M5 -11l5.5 4 5.5-4" fill="none" stroke="#f3e6c6" stroke-width="1.4"/>`;
-export const postieIn = coat => coat ? postie.replace('#c7533a', coat) : postie; // with a coat of another colour
+// It stands on (0, 0), like the people.
 export const mailbox = `<ellipse cy="1" rx="9" ry="3" fill="rgba(20,40,60,.25)"/><rect x="-2" y="-18" width="4" height="19" fill="#7d5133"/>
   <path d="M-13 -17V-28A7 7 0 0 1 -6 -35H7A7 7 0 0 1 14 -28V-17Z" fill="#d8382f"/><path d="M-13 -17V-28A6.5 7 0 0 1 0 -28V-17Z" fill="#a92a25"/><path d="M7 -27V-41H15V-36H9.500V-27Z" fill="#ffc531"/>`;
 
@@ -23,8 +19,9 @@ export class Atlas {
     this.free = free;
     stage.innerHTML = `<svg id="world" viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">
         <path class="around" d="${AROUND}"/><g class="countries">${Object.keys(SHAPES).map(id => `<path data-id="${id}" d="${SHAPES[id]}"/>`).join('')}</g>
-        <g class="lit"></g><g class="route"></g><g class="others"></g><g class="signs"></g><g class="box"><g>${mailbox}</g></g><g class="postie"><g>${postie}</g></g></svg>
+        <g class="lit"></g><g class="route"></g><g class="others"></g><g class="signs"></g><g class="box"><g>${mailbox}</g></g><g class="postie"><g>${pawn(0, 'map')}</g></g></svg>
       <div class="confetti" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => `<i style="left:${(i * 37) % 100}%;--c:${CONFETTI[i % CONFETTI.length]};animation-delay:${-(i * 0.73) % 5}s;animation-duration:${3.6 + (i % 5) * 0.5}s"></i>`).join('')}</div>`;
+    this.who = 0; // whose figure the postie is
     this.world = stage.querySelector('#world');
     this.part = name => this.world.querySelector(`.${name}`);
     this.countries = Object.fromEntries([...this.world.querySelectorAll('.countries path')].map(el => [el.dataset.id, el]));
@@ -38,11 +35,11 @@ export class Atlas {
   // view: { been: countries in colour, fit: what must be in sight, here: where the postie is, or null to leave them out, names: countries with their name,
   //   lit: countries in yellow, good: the one with a green edge, pins: { country: letter }, picks: whether lit ones can be tapped,
   //   box: where the mailbox is, path: the way so far, party: whether to celebrate }
-  // With friends, also { coat: the colour of the postie, others: [{ id, colour, at }], and routes: [{ path, colour }] instead of path }.
+  // With friends, also { me: your seat, others: [{ id, at }], and routes: [{ path, colour }] instead of path }.
   show(view) {
     const before = this.view;
     this.view = { names: [], lit: [], pins: {}, others: [], routes: [{ path: view.path ?? [] }], ...view };
-    if (before?.coat !== view.coat) this.part('postie').firstElementChild.innerHTML = postieIn(view.coat);
+    if ((view.me ?? 0) !== this.who) this.part('postie').firstElementChild.innerHTML = pawn(this.who = view.me ?? 0, 'map');
     const been = new Set(view.been);
     for (const [id, el] of Object.entries(this.countries)) el.style.fill = been.has(id) ? PALETTE[COLOUR[id]] : '';
     this.stage.classList.toggle('champion', !!view.party);
@@ -98,10 +95,10 @@ export class Atlas {
   fellows() {
     const group = this.part('others'), { others, here } = this.view, taken = here ? [here] : [];
     for (const el of [...group.children]) if (!others.some(({ id }) => `${id}` === el.dataset.who)) el.remove();
-    for (const { id, colour, at } of others) {
+    for (const { id, at } of others) {
       let el = group.querySelector(`[data-who="${id}"]`);
       if (!el) {
-        group.insertAdjacentHTML('beforeend', `<g class="fellow" data-who="${id}">${postieIn(colour)}</g>`);
+        group.insertAdjacentHTML('beforeend', `<g class="fellow" data-who="${id}">${pawn(id, 'map')}</g>`);
         el = group.lastElementChild;
       }
       const beside = [0, -24, 24, -48][taken.filter(place => place === at).length];

@@ -50,6 +50,6 @@ export function hidden(which, { at: first, down, size }, seen, whole, id) {
 }
 
 // A small boat, with somebody looking through a spyglass. It floats at 0. who: the seat of a friend, or the one of the first screen.
-export const boat = (who = 1) => `<g class="rocking"><path d="M14 -10V-92" stroke="#7d5133" stroke-width="5" stroke-linecap="round"/><path d="M19 -88C48 -72 54 -48 50 -26H19Z" fill="#fff6df"/><path d="M19 -70C33 -66 44 -58 48 -48" stroke="#e5553f" stroke-width="7" fill="none"/>
-  <g transform="translate(-22 -11) scale(1.35)">${person(who)}</g><path d="M-26 -38L-58 -47" stroke="#d3950d" stroke-width="7" stroke-linecap="round"/><path d="M-26 -38L-42 -42.500" stroke="#8a5a34" stroke-width="7" stroke-linecap="round"/>
+export const boat = (who = 0) => `<g class="rocking"><path d="M14 -10V-92" stroke="#7d5133" stroke-width="5" stroke-linecap="round"/><path d="M19 -88C48 -72 54 -48 50 -26H19Z" fill="#fff6df"/><path d="M19 -70C33 -66 44 -58 48 -48" stroke="#e5553f" stroke-width="7" fill="none"/>
+  <g transform="translate(-22 -11) scale(1.35)">${person(who, 'boat')}</g><path d="M-26 -38L-58 -47" stroke="#d3950d" stroke-width="7" stroke-linecap="round"/><path d="M-26 -38L-42 -42.500" stroke="#8a5a34" stroke-width="7" stroke-linecap="round"/>
   <path d="M-58 -16H60C56 4 44 12 26 12H-32C-46 12 -56 2 -58 -16Z" fill="#d9483b"/><path d="M-57 -8H58" stroke="#fff" stroke-width="4"/></g>`;

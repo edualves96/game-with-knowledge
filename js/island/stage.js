@@ -54,7 +54,7 @@ export class Stage {
   // Puts everybody in their place. When there is more than one person on a land, you are in front and the others around.
   settle(lands) {
     const { places = { 0: this.view.state.at }, me = 0 } = this.view, all = Object.keys(places).map(Number).sort((a, b) => (a === me) - (b === me) || a - b);
-    if (String(all) !== this.all) this.people.innerHTML = all.map(who => `<g class="islander" data-who="${who}"><g>${person(who)}</g></g>`).join('');
+    if (String(all) !== this.all) this.people.innerHTML = all.map(who => `<g class="islander" data-who="${who}"><g>${person(who, 'land')}</g></g>`).join('');
     this.all = String(all);
     this.where = places;
     for (const el of this.people.children) {

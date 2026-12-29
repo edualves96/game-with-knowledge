@@ -180,6 +180,20 @@ export default {
     leaveAsk: '<b>Queres sair da classificação?</b> O teu nome e os teus pontos são apagados de lá. Continuam neste dispositivo e podes voltar a entrar.',
     out: 'Não estás na classificação.', comeBack: 'Entrar na classificação',
   },
+  look: {
+    heading: 'O teu boneco', open: 'Mudar o boneco', random: 'À sorte', done: 'Pronto',
+    about: 'É o mesmo em todos os jogos com boneco, e os teus amigos também o veem assim.',
+    coatNote: 'Quando há mais gente no jogo, o casaco tem a cor do teu lugar.',
+    parts: { skin: 'Pele', hair: 'Cabelo', tint: 'Cor do cabelo', hat: 'Chapéu', dye: 'Cor do chapéu', coat: 'Casaco', extra: 'Mais uma coisa' },
+    names: {
+      skin: [1, 2, 3, 4, 5].map(n => `Tom de pele ${n}`),
+      hair: ['Sem cabelo', 'Curto', 'Encaracolado', 'Afro', 'Comprido', 'Rabo de cavalo', 'Totós', 'Tranças'],
+      tint: ['Preto', 'Castanho-escuro', 'Castanho', 'Louro', 'Ruivo', 'Grisalho', 'Cor-de-rosa', 'Azul'],
+      hat: ['Sem chapéu', 'Boné', 'Gorro', 'Chapéu de palha', 'Lenço', 'Chapéu de feiticeiro', 'Coroa', 'Orelhas de gato'],
+      dye: ['Vermelho', 'Amarelo', 'Verde', 'Azul', 'Roxo', 'Cor-de-rosa', 'Branco', 'Cinzento'],
+      extra: ['Nada', 'Óculos', 'Óculos de sol', 'Bigode', 'Cachecol', 'Laço', 'Capa', 'Estrela'],
+    },
+  },
   report: {
     heading: 'Encontraste um erro?', open: 'Avisar de um erro', title: 'Avisar de um erro',
     about: 'Só quem faz os jogos lê o que escreveres. Lemos tudo, mas não conseguimos responder.',

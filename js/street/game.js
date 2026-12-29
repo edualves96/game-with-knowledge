@@ -12,7 +12,7 @@ import { Clock, begin, clockRow, left, seconds } from '../clock.js';
 import { T } from '../i18n.js';
 import { rightAnswer } from '../player.js';
 import { createDoor } from '../together/door.js';
-import { $, opening, plus } from '../ui.js';
+import { $, lookButton, opening, plus } from '../ui.js';
 
 const W = { en, pt }[T.code];
 const SKY = { street: '#95ca6b', shop: '#c6e8f4', evening: '#ffd9ae' };
@@ -55,7 +55,7 @@ export function createStreet({ openMenu, invited = () => null }) {
     home() {
       const { days, best, before } = state;
       return `${days ? `${progress()}${owners()}${before ? `<p>${W.before(before)}</p>` : ''}${best ? `<p class="soft">${W.best(best)}</p>` : ''}` : `<p>${W.how(seconds(state.band), S.THROWS)}</p>`}
-        <button class="btn" data-st="go">${days ? W.another(days + 1) : W.start}</button>${asked ? '' : `<button class="btn quiet" data-st="together">${W.friends.together}</button>`}`;
+        <button class="btn" data-st="go">${days ? W.another(days + 1) : W.start}</button><div class="row">${asked ? '' : `<button class="btn quiet" data-st="together">${W.friends.together}</button>`}${lookButton()}</div>`;
     },
 
     ready() {

@@ -134,6 +134,8 @@ dialog[open] { animation: lift .22s cubic-bezier(.2, .8, .3, 1); }
 .verdict.good { background: var(--right-bg); color: #12613a; }
 .verdict.bad { background: var(--wrong-bg); color: #8f2626; }
 .verdict.even { background: var(--well); }
+.grown { display: grid; grid-template-columns: 92px 1fr; gap: 10px; }
+.grown .verdict { align-content: center; }
 .plus { white-space: nowrap; }
 
 .ranking { list-style: none; padding: 0; display: grid; gap: 6px; }
@@ -234,6 +236,8 @@ input.digits { width: 100%; text-align: center; font-size: 1.7rem; font-weight: 
 /* Motion */
 .spin { animation: spin 9s linear infinite; }
 .spin.slow { animation-duration: 14s; }
+.spin.fast { animation-duration: 2.4s; }
+.stroll { animation: stroll 9s ease-in-out infinite; } /* --far: how far they go before they turn back */
 .sway { animation: sway 4s ease-in-out infinite; }
 .bob { animation: bob 3.4s ease-in-out infinite; }
 .flag { animation: flap 1.6s ease-in-out infinite; }
@@ -246,6 +250,7 @@ input.digits { width: 100%; text-align: center; font-size: 1.7rem; font-weight: 
 .cloud { animation: drift 100s ease-in-out infinite alternate; }
 .pop { animation: pop 2.2s ease-out forwards; }
 #town .land { animation: land .7s cubic-bezier(.3, 1.6, .5, 1); }
+#town .land .added, .grown .added { transform-box: fill-box; transform-origin: 50% 100%; animation: sprout .8s .25s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.4s; }
 .quick::view-transition-old(root), .quick::view-transition-new(root) { animation-duration: .3s; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -260,6 +265,8 @@ input.digits { width: 100%; text-align: center; font-size: 1.7rem; font-weight: 
 @keyframes wave { 50% { transform: translateX(9px); opacity: .3; } }
 @keyframes drift { to { transform: translateX(160px); } }
 @keyframes pop { 0% { transform: translateY(8px); opacity: 0; } 15%, 65% { opacity: 1; } 100% { transform: translateY(-28px); opacity: 0; } }
+@keyframes stroll { 0%, 8%, 96%, 100% { transform: none; } 44%, 60% { transform: translateX(var(--far)); } }
+@keyframes sprout { 0% { transform: scale(0); } }
 @keyframes land { 0% { transform: translateY(-14px) scaleY(1.06); } 45% { transform: scaleY(.94); } }
 @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
 @keyframes lift { from { transform: translateY(24px); } }

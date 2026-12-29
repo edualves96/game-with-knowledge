@@ -1,7 +1,8 @@
 import './shell.js';
 import { AGES, BANDS, BUILDINGS, CATEGORIES, DATABASE, ENEMIES, FINAL_BUILDING, POINTS, RULES } from './config.js';
 import * as E from './engine.js';
-import { building, emptyPlot, grove } from './art.js';
+import { emptyPlot, grove } from './art.js';
+import { building } from './buildings.js';
 import { Clock, begin, chooseTime, clockRow, left, moreTime, seconds } from './clock.js';
 import { Scene, time } from './scene.js';
 import { LANGUAGES, T } from './i18n.js';
@@ -197,10 +198,12 @@ function openBuilding(id) {
   drawPanel();
 }
 
+const portrait = art => `<svg class="portrait" viewBox="0 0 140 128" aria-hidden="true"><g transform="translate(70 108)">${art}</g></svg>`;
+
 function heading(id, under) {
   const { lvl, work } = state.b[id], locked = BUILDINGS[id].age > state.age;
   const art = locked ? grove() : lvl || work ? building(id, Math.max(1, lvl), state.age) : emptyPlot();
-  return `<div class="top"><svg class="portrait" viewBox="0 0 140 128" aria-hidden="true"><g transform="translate(70 108)">${art}</g></svg>
+  return `<div class="top">${portrait(art)}
     <div><h2 id="sheet-title">${T.name(id)}</h2>${under}</div>${closeButton()}</div>`;
 }
 
@@ -313,13 +316,17 @@ function followUp({ id, action, result }) {
   return [action, !result.right ? T.tryAnother : action === 'train' ? T.soldiers.trainMore : T.evolveAgain];
 }
 
+const better = ({ action, result }) => action === 'evolve' && !!result?.right;
+
 function questionPanel() {
   const { id, question, choice, result } = view;
   const fight = view.action.startsWith('raid') && T.soldiers.round(result?.round ?? (state.raid?.round ?? 0) + 1, RULES.raidRounds);
   let foot = `<p class="stakes">${stakes(id, view.action)}</p>`;
   if (result) {
     const [tone, text] = verdict(view), next = followUp(view);
-    foot = `<p class="verdict ${tone}" role="status">${opening(choice, result)}${text}${plus(result)}</p><div class="row"><button class="btn quiet" data-do="close">${T.back}</button>${next ? `<button class="btn" data-ask="${next[0]}">${next[1]}</button>` : ''}</div>`;
+    const said = `<p class="verdict ${tone}" role="status">${opening(choice, result)}${text}${plus(result)}</p>`;
+    // A higher level: the building as it is now, with what is new in it.
+    foot = `${better(view) ? `<div class="grown">${portrait(building(id, state.b[id].lvl, state.age))}${said}</div>` : said}<div class="row"><button class="btn quiet" data-do="close">${T.back}</button>${next ? `<button class="btn" data-ask="${next[0]}">${next[1]}</button>` : ''}</div>`;
   }
   return `<div class="top plain"><span class="subject" data-cat="${question.cat}">${T.categories[question.cat]} <span class="soft">${fight || T.name(id)}</span></span>${closeButton()}</div>
     ${result ? '' : clockRow()}<h2 id="sheet-title">${esc(wording(question, T).q)}</h2>${answerList(question, choice, result)}${foot}`;
@@ -354,7 +361,6 @@ function choose(choice) {
   save();
   if (view.result.right) rightAnswer();
   drawAll();
-  if (view.result.right && view.action === 'evolve') scene.celebrate(view.id);
   drawPanel();
   sheet.querySelector('.row .btn:last-child').focus({ focusVisible: false });
   announce(view.result.finished);
@@ -780,9 +786,10 @@ sheet.addEventListener('close', () => {
   if (sheet.open) return; // already reopened for something else
   clock.stop(); // on the screen: the time of the question goes on
   if (!game) { toHome(); return useNewRelease(); }
-  const id = view?.id;
+  const id = view?.id, up = view && better(view);
   view = null;
   if (id) scene.focus(id);
+  if (up) scene.celebrate(id);
 });
 $('#menu').addEventListener('click', () => showMenu());
 $('#ranking')?.addEventListener('click', showRanking);

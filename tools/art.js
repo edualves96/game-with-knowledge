@@ -1,7 +1,8 @@
 // The pictures of the web pages, drawn with the games' own artwork. Written to art/ by: npm run release
 
 import { readFileSync } from 'node:fs';
-import { building, grove, peg, tree } from '../js/art.js';
+import { grove, peg, tree } from '../js/art.js';
+import { building } from '../js/buildings.js';
 import { BOOTS, KEEPERS, KITS, ball, cap, ground, hero, rivalKit } from '../js/football/art.js';
 import { mailbox, postie } from '../js/postcards/atlas.js';
 import { COLOUR, PALETTE } from '../js/postcards/facts.js';

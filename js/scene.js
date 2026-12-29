@@ -3,7 +3,8 @@
 import { BUILDINGS } from './config.js';
 import { IDS, FULL_TIME, maxLevel, progress } from './engine.js';
 import { T } from './i18n.js';
-import { building, emptyPlot, grove, peg, scaffold, soldier, tree } from './art.js';
+import { emptyPlot, grove, peg, scaffold, soldier, tree } from './art.js';
+import { building } from './buildings.js';
 
 // x, y: where a building stands. lane: the side street that leads to it from the hall.
 // exit: where the soldiers leave the map on their way to a hunt or a raid.

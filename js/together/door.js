@@ -8,13 +8,13 @@ import { waits } from './save.js';
 export function createDoor({ F, id, place, load, playing, show, going }) {
   let friends = null, notice = null, coming = false; // notice: what happened to the game with friends, said once
 
-  // how: 'open' a room, 'code' to type one, 'resume' the game that was going on, or the number of an invitation.
-  async function enter(how) {
+  // how: 'open' a room, 'code' to type one, 'resume' the game that was going on, or the number of an invitation. what: anything more the game wants to know.
+  async function enter(how, what) {
     if (coming) return;
     coming = true;
     going();
     try { friends ??= await load(why => { if (playing()) ask(why); }); } catch { return playing() && ask('offline'); } finally { coming = false; }
-    if (playing()) friends.open(how);
+    if (playing()) friends.open(how, what);
   }
   function ask(why = null) {
     notice = why;
@@ -35,7 +35,7 @@ export function createDoor({ F, id, place, load, playing, show, going }) {
     panel: () => `<h2 id="${id}-title" tabindex="-1">${F.ask}</h2>${notice ? `<p class="heed" role="alert">${F.problems[notice]}</p>` : ''}<p>${F.about}</p>
       <button class="btn" data-${id}="alone">${F.alone}</button><button class="btn quiet" data-${id}="together">${F.together}</button>
       <button class="link" data-${id}="code">${F.have}</button>`,
-    actions: { together: () => enter('open'), code: () => enter('code') },
+    actions: { together: what => enter('open', what), code: () => enter('code') },
     tap: button => friends.tap(button),
     pause: () => friends?.pause(),
     leave: () => friends.leave(),

@@ -2,7 +2,7 @@
 // the country you chose, a wrong one only costs the day. Nothing already earned is ever lost.
 // Questions are kept as ids, never as text, so a saved one can be shown in any language.
 
-import { ALMOST, ASK_LANGUAGE, COUNTRIES, FAMOUS_RIVERS, FLAG_FAMILIES, HOME, LAND, LANGUAGES, LEVELS, LEVEL_OF_BAND, RIVERS, SAME_NAME, SEA, TWINS } from './facts.js';
+import { ALMOST, ASK_LANGUAGE, COUNTRIES, FAMOUS_RIVERS, FLAG_FAMILIES, LAND, LANGUAGES, LEVEL_OF_BAND, MAPS, RIVERS, SAME_NAME, SEA, TINY, TWINS } from './facts.js';
 import { CENTRES } from './map.js';
 
 export const DAYS = 12;
@@ -44,25 +44,31 @@ export function distances(from, open) {
 
 /* The passport */
 
+export const world = s => MAPS[s.map]; // the part of the world of the trips of now
+
 const has = (s, id, mark) => !!s.marks[id]?.includes(mark);
-export const earned = (s, ids = COUNTRIES) => ids.reduce((n, id) => n + (s.marks[id]?.length ?? 0), 0);
-export const possible = (ids = COUNTRIES) => ids.reduce((n, id) => n + marksFor(id).length, 0);
+export const earned = (s, ids = world(s).countries) => ids.reduce((n, id) => n + (s.marks[id]?.length ?? 0), 0);
+export const possible = ids => ids.reduce((n, id) => n + marksFor(id).length, 0);
 export const knows = (s, id) => marksFor(id).every(m => has(s, id, m));
 
 // 1 to 3: which groups of countries take part.
 export function level(s) {
+  const { levels } = world(s);
   let l = LEVEL_OF_BAND[s.band];
-  while (l < LEVELS.length && LEVELS.slice(0, l).every(ids => earned(s, ids) >= NEXT_LEVEL * possible(ids))) l++;
+  while (l < levels.length && levels.slice(0, l).every(ids => earned(s, ids) >= NEXT_LEVEL * possible(ids))) l++;
   return l;
 }
-export const openTo = s => LEVELS.slice(0, level(s)).flat();
+export const openTo = s => world(s).levels.slice(0, level(s)).flat();
 
 /* A game */
 
-export const newGame = band => ({
-  v: 1, band, right: 0, wrong: 0, trips: 0, best: 0, whole: false,
-  at: HOME, to: null,
-  been: [HOME],    // countries, in the order of the first visit
+// What each map has for itself. The passport is one for the whole world.
+const untouched = map => ({ at: MAPS[map].home, to: null, trips: 0, best: 0, whole: false });
+
+export const newGame = (band, map = 'eu') => ({
+  v: 1, band, map, right: 0, wrong: 0, ...untouched(map),
+  apart: {},       // how the trips on the other maps were left: { eu: { at, to, trips, best, whole } }
+  been: [MAPS[map].home], // countries, in the order of the first visit
   marks: {},       // the stamps of the passport: { fr: ['place', 'flag'] }
   again: {},       // mixed up, and in which trip: { 'fr.capital': 2 }
   cards: [],       // countries where a postcard was delivered
@@ -71,6 +77,17 @@ export const newGame = band => ({
 });
 
 export const phase = s => s.report ? 'report' : s.trip ? 'trip' : 'passport';
+
+// Goes to another part of the world, between two trips. There everything is as it was left.
+export function moveTo(s, map) {
+  if (!MAPS[map] || map === s.map || phase(s) !== 'passport') return false;
+  const own = s.apart[map] ?? untouched(map);
+  s.apart[s.map] = Object.fromEntries(Object.keys(own).map(key => [key, s[key]]));
+  delete s.apart[map];
+  Object.assign(s, own, { map });
+  if (!s.been.includes(s.at)) s.been.push(s.at);
+  return true;
+}
 
 // What there is still to learn about a country. Something mixed up only counts from the next trip on.
 const waiting = (s, id) => MARKS.filter(m => s.again[`${id}.${m}`] < s.trips);
@@ -83,7 +100,7 @@ function address(s, rng) {
   const all = open.filter(id => steps[id] >= 2 && steps[id] <= far);
   const worth = id => (s.cards.includes(id) ? 0 : 4) + need(s, id) + 2 * rng();
   // The first one is close, to see how it works.
-  const list = s.cards.length ? all : all.filter(id => steps[id] === 2);
+  const within = s.cards.length ? all : all.filter(id => steps[id] === 2), fresh = within.filter(id => need(s, id) || !s.cards.includes(id)), list = fresh.length ? fresh : within;
   const some = shuffle(list.length ? list : open.filter(id => id !== s.at), rng).slice(0, 8);
   return some.sort((a, b) => worth(b) - worth(a))[0];
 }
@@ -128,14 +145,14 @@ export function choose(s, id, how = 'name', rng = Math.random) {
 
 // Some more countries to go with one: from those that take part, never the ones in not.
 function company(s, id, not, rng, { of = 6, big = true } = {}) {
-  const open = openTo(s).filter(x => x !== id && !not.includes(x) && !(big && LEVELS[2].includes(x)));
+  const open = openTo(s).filter(x => x !== id && !not.includes(x) && !(big && TINY.includes(x)));
   return shuffle(closest(id, open).slice(0, of), rng);
 }
 
 const make = {
   // Which of the four on the map is it? They must not be on top of each other.
   find(s, id, rng) {
-    const list = [id], open = company(s, id, [s.at], rng, { of: 14, big: !LEVELS[2].includes(id) });
+    const list = [id], open = company(s, id, [s.at], rng, { of: 14, big: !TINY.includes(id) });
     for (let gap = 0.24; list.length < 4; gap /= 1.5) {
       for (const x of open) {
         if (list.length === 4 || list.includes(x)) continue;
@@ -165,15 +182,15 @@ const make = {
   },
   language(s, id, rng) {
     const right = ASK_LANGUAGE[id] && pick(ASK_LANGUAGE[id], rng);
-    const others = [...new Set(closest(id, COUNTRIES).slice(1, 16).map(x => LANGUAGES[x][0]))].filter(l => !LANGUAGES[id].includes(l));
-    return right && [right, ...shuffle(others, rng).slice(0, 3)];
+    const others = [...new Set(closest(id, world(s).countries).map(x => LANGUAGES[x][0]))].filter(l => !LANGUAGES[id].includes(l));
+    return right && [right, ...shuffle(others.slice(0, 8), rng).slice(0, 3)];
   },
   river(s, id, rng) {
     if (!RIVERS[id] || !has(s, id, 'capital') || (s.band === 'b3' && !FAMOUS_RIVERS.includes(id))) return null;
-    const others = [...new Set(FAMOUS_RIVERS.concat('es', 'nl', 'ie').map(x => RIVERS[x][0]))].filter(r => !RIVERS[id].includes(r));
+    const others = world(s).rivers.filter(r => !RIVERS[id].includes(r));
     return [RIVERS[id][0], ...shuffle(others, rng).slice(0, 3)];
   },
-  shape: (s, id, rng) => id === 'ru' || LEVELS[2].includes(id) ? null : [id, ...company(s, id, ['ru'], rng, { of: 12 }).slice(0, 3)],
+  shape: (s, id, rng) => id === 'ru' || TINY.includes(id) ? null : [id, ...company(s, id, ['ru'], rng, { of: 12 }).slice(0, 3)],
 };
 const EXTRAS = ['border', 'language', 'river', 'shape'];
 
@@ -241,7 +258,7 @@ export function answer(s, choice, rng = Math.random) {
     result.over = true;
     const { path, done, news, missed } = trip, record = done.length > s.best;
     s.best = Math.max(s.best, done.length);
-    const whole = !s.whole && earned(s) === possible();
+    const whole = !s.whole && earned(s) === possible(world(s).countries);
     s.whole ||= whole;
     s.report = { path, done, news, missed, record: record && s.trips > 1, whole };
     s.trip = null;

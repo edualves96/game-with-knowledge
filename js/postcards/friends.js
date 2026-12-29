@@ -2,11 +2,11 @@
 // (js/postcards/game.js). The rules are in together.js. The waiting room, and all that is the same in other games, is in
 // js/together/table.js. Nobody has turns here: everybody travels at the same time, with the same postcards.
 
-import { DAYS, makeQuestion, markOf, ways as waysFrom } from './engine.js';
-import { HOME } from './facts.js';
+import { DAYS, makeQuestion, markOf, moveTo, ways as waysFrom } from './engine.js';
+import { MAPS } from './facts.js';
 import { createParts } from './parts.js';
 import { TABLE } from './save.js';
-import { DO, MOST, OPEN, RULES, at as placeOf, begin as deal, finished, follow, ranking, to as addressOf } from './together.js';
+import { DO, MOST, OPEN, RULES, at as placeOf, begin as deal, finished, follow, mapOf, ranking, to as addressOf } from './together.js';
 import { Clock, begin, holdTaps, left } from '../clock.js';
 import { T } from '../i18n.js';
 import { rightAnswer } from '../player.js';
@@ -17,7 +17,7 @@ import { $, gameBar, opening, plus, toast } from '../ui.js';
 
 const EVERY = 8000;   // milliseconds between looks, in case someone's device cannot tell the others that something happened
 const IDLE = 60_000;  // milliseconds without touching anything until you no longer count as being here
-const AROUND_HOME = ['pt', 'es', 'fr', 'gb']; // what the map shows while they wait for each other
+const AROUND_HOME = { eu: ['pt', 'es', 'fr', 'gb'], af: ['ma', 'dz', 'ml', 'tn'] }; // what the map shows while they wait for each other
 const LETTER = '<svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" rx="2.500" fill="currentColor"/><path d="M2 2.500l8 6 8-6" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // solo: gives your own game, for the age range and for what you still have to learn, which nobody else is told. known: whether you know where
@@ -32,9 +32,10 @@ export function createFriends({ W, atlas, solo, known, back }) {
   let room = null, me = null;   // see js/together/room.js, and your seat
 
   const game = () => soon ?? g, at = () => placeOf(game(), me), to = () => addressOf(game(), me), path = () => game().path[me], days = () => game().days[me];
+  const map = () => mapOf(table.room?.rules) ?? 'eu'; // where the trip is, as whoever opened the room wanted
   const others = () => g.seats.filter(seat => seat !== me), here = () => !['choose', 'verdict'].includes(screen) || table.idle < IDLE;
   const named = id => known(id) || id === to() || !!room.notes.learnt?.includes(`${id}.place`);
-  // Your own game as if it were here, with what you have already got right on this trip.
+  // Your own game as if it were here, on the same map, with what you have already got right on this trip.
   function mine() {
     const s = structuredClone(solo()), { learnt = [], asked = null } = room.notes;
     for (const key of learnt) {
@@ -42,6 +43,8 @@ export function createFriends({ W, atlas, solo, known, back }) {
       if (!s.marks[id]?.includes(mark)) (s.marks[id] ??= []).push(mark);
       delete s.again[key];
     }
+    s.trip = s.report = null;
+    moveTo(s, g.map);
     return { ...s, at: at(), to: to(), last: asked };
   }
 
@@ -79,7 +82,7 @@ export function createFriends({ W, atlas, solo, known, back }) {
   const figure = seat => ({ id: seat, colour: COLOURS[seat], at: placeOf(g, seat) });
   const fellows = () => others().map(figure);
   const views = {
-    waiting: () => ({ fit: AROUND_HOME, others: table.room.view.seats.map(({ seat }) => ({ id: seat, colour: COLOURS[seat], at: HOME })) }),
+    waiting: () => ({ fit: AROUND_HOME[map()], others: table.room.view.seats.map(({ seat }) => ({ id: seat, colour: COLOURS[seat], at: MAPS[map()].home })) }),
     choose: () => ({ ...sees.ways({ at: at(), to: to(), options: room.notes.way.options, path: path() }, named), others: fellows() }),
     question: () => sees.question(room.notes.ask.question, at(), path()),
     verdict: () => sees.verdict(last.question, last.result, last.to, last.path),
@@ -95,11 +98,11 @@ export function createFriends({ W, atlas, solo, known, back }) {
   function drawBar() {
     const trip = ['choose', 'question', 'verdict'].includes(screen);
     bar.innerHTML = trip ? gameBar('pc', W.address(screen === 'verdict' ? last.to : to()), W.day(screen === 'verdict' ? last.day : days() + 1, DAYS))
-      : gameBar('pc', T.postcards.title, screen === 'waiting' ? F.waiting : screen === 'end' ? F.over : '');
+      : gameBar('pc', T.postcards.title, screen === 'waiting' ? W.maps[map()] : screen === 'end' ? F.over : '');
   }
   function look() {
     if (views[screen]) atlas.show({ been: g ? Object.values(game().path).flat() : [], here: g ? at() : null, coat: COLOURS[me], ...views[screen]() });
-    else if (!g) atlas.show({ been: [], here: null, fit: AROUND_HOME });
+    else if (!g) atlas.show({ been: [], here: null, fit: AROUND_HOME[map()] });
   }
   function draw(focus = '#pc-title', inside = panels[screen]()) {
     clock.stop();
@@ -124,13 +127,13 @@ export function createFriends({ W, atlas, solo, known, back }) {
   /* News from the room */
 
   const table = createTable({
-    F, id: 'pc', root: '#postcards', game: 'postcards', rules: RULES, places: MOST, place: TABLE, back,
+    F, id: 'pc', root: '#postcards', game: 'postcards', rules: Object.values(RULES), places: MOST, place: TABLE, back,
     on: {
       draw(what, inside, focus) { screen = what; draw(focus, inside); },
       clear() { [g, soon, sending, last] = [null, null, 0, null]; },
       deal(seats, luck) {
         ({ room, me } = table);
-        [g, done, soon, sending, last, screen] = [deal(seats, luck), 0, null, 0, null, null];
+        [g, done, soon, sending, last, screen] = [deal(seats, luck, map()), 0, null, 0, null, null];
       },
       news(returned) {
         const news = [];
@@ -165,7 +168,7 @@ export function createFriends({ W, atlas, solo, known, back }) {
     if (finished(game(), me)) { screen = 'rest'; return draw(); }
     const n = days();
     if (room.notes.ask?.n !== n) {
-      if (room.notes.way?.n !== n) room.keep({ ...room.notes, ask: null, way: { n, options: waysFrom(mine(), OPEN) } });
+      if (room.notes.way?.n !== n) room.keep({ ...room.notes, ask: null, way: { n, options: waysFrom(mine(), OPEN[g.map]) } });
       screen = 'choose';
       return draw();
     }
@@ -212,7 +215,7 @@ export function createFriends({ W, atlas, solo, known, back }) {
     const { ask: { n, question }, learnt = [], missed = [] } = room.notes, { kind, of } = question, from = at(), goal = to();
     if (left(question, band(), Date.now()) <= 0) choice = null;
     const right = choice === question.right, mark = markOf(kind), key = `${of}.${mark ?? kind}`, add = (list, yes) => yes && mark && !list.includes(key) ? [...list, key] : list;
-    const sent = { n, what: right ? DO.arrive + OPEN.indexOf(of) : DO.stay };
+    const sent = { n, what: right ? DO.arrive + OPEN[g.map].indexOf(of) : DO.stay };
     room.keep({ ...room.notes, sent, ask: null, asked: key, learnt: add(learnt, right), missed: add(missed, !right) });
     if (right) rightAnswer();
     const told = send(sent);
@@ -232,7 +235,8 @@ export function createFriends({ W, atlas, solo, known, back }) {
 
   return {
     get on() { return table.on; },
-    open: how => table.open(how),
+    // where: the part of the world for a new room. With an invitation, the room says it.
+    open: (how, where = 'eu') => table.open(how, [RULES[where], ...Object.values(RULES)]),
     pause: () => table.pause(),
     leave: () => table.leave(),
     tap(button) {

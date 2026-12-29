@@ -6,7 +6,7 @@ import { BANDS, LINKS, POINTS, RULES } from '../js/config.js';
 import { MATCH, STARS, STARS_NEEDED } from '../js/football/config.js';
 import { HALF, KICKS } from '../js/football/together.js';
 import { DAYS } from '../js/postcards/engine.js';
-import { COUNTRIES, LEVELS } from '../js/postcards/facts.js';
+import { MAPS } from '../js/postcards/facts.js';
 import { MOST as POSTIES } from '../js/postcards/together.js';
 import { THROWS, plots } from '../js/street/engine.js';
 import { MOST as ISLANDERS, QUESTIONS as SHARED } from '../js/island/together.js';
@@ -53,7 +53,7 @@ export default {
       picture: 'A football pitch seen from above, where the players are bottle caps with faces.',
     },
     postcards: {
-      name: words.postcards.title, about: 'Deliver postcards across Europe. Every right answer takes you to the next country.',
+      name: words.postcards.title, about: 'Deliver postcards across Europe and Africa. Every right answer takes you to the next country.',
       facts: 'Trips of about 4 minutes. On your own or with friends.',
       picture: 'A map of Europe with a wooden postie, the way travelled so far and a red mailbox.',
     },
@@ -116,9 +116,9 @@ export default {
     home: {
       slug: '',
       title: 'Free General Knowledge Games Online | Game With Knowledge',
-      description: 'Free educational games for ages 6 and up. Build a town, make it in football, travel across Europe or fill a street with shops, all with what you know.',
+      description: 'Free educational games for ages 6 and up. Build a town, make it in football, travel across Europe and Africa or fill a street with shops.',
       heading: 'General knowledge games where what you know takes you further',
-      intro: 'Build a town, make it in football, deliver postcards across Europe, buy shops, fill an island with houses, follow animal footprints, put history in order, look for whales with the times tables or find the word of the day. Free educational games with no ads, for ages 6 and up.',
+      intro: 'Build a town, make it in football, deliver postcards across Europe and Africa, buy shops, fill an island with houses, follow animal footprints, put history in order, look for whales with the times tables or find the word of the day. Free educational games with no ads, for ages 6 and up.',
       picture: 'A town on a green hill, with peg-doll villagers playing football beside it.',
       faq: 'Frequently asked questions',
       questions: [
@@ -178,19 +178,19 @@ export default {
 
     postcards: {
       slug: 'geography-game/', label: words.postcards.title,
-      title: 'Free Geography Game: Countries, Capitals, Flags of Europe',
-      description: 'A free online geography game: deliver postcards across Europe and learn where the countries are, their capitals and their flags. No ads, for ages 6 and up.',
-      heading: 'Postcard Trail: a geography game to get to know Europe',
+      title: 'Free Geography Game: Capitals and Flags, Europe and Africa',
+      description: 'A free online geography game: deliver postcards across Europe and Africa and learn the countries, their capitals and their flags. For ages 6 and up.',
+      heading: 'Postcard Trail: a geography game to get to know Europe and Africa',
       intro: 'You have a bag of postcards to deliver. Every right answer takes you to the next country, and on the way you learn where it is, its capital and its flag.',
       sections: [
         ['How do I play?', `A trip lasts ${DAYS} days, with one question a day. At each stop, choose the neighbouring country you want to go to and answer a question about it. Get it right and you go there. Get it wrong, or run out of time, and you see the right answer, a day goes by and you try again. The aim is to deliver as many postcards as you can.`],
         ['What are the questions about?', 'Where a country is on the map, what it is called, its capital and its flag. From age 14 there are also borders, languages, the rivers of the capitals and the shapes of the countries.'],
-        ['Which countries are on the map?', `There are ${COUNTRIES.length}, from Iceland to Turkey. Ages 6 to 9 begin with ${LEVELS[0].length} and ages 10 to 13 with ${LEVELS[0].length + LEVELS[1].length}. The others appear once you know the first ones well. From age 14 they are all there from the start.`],
+        ['Which countries are on the map?', `All ${MAPS.af.countries.length} countries of Africa and ${MAPS.eu.countries.length} of Europe, from Iceland to Turkey. You choose one of the two maps and can change between trips, without losing anything. Ages 6 to 9 begin with the best known ones: ${MAPS.eu.levels[0].length} in Europe and ${MAPS.af.levels[0].length} in Africa. The others appear once you know the first ones well. From age 14 they are all there from the start.`],
         ['What is the passport for?', 'For seeing what you already know. Each country has three stamps: where it is, its capital and its flag. What you still mix up comes back on later trips, until you know it. Stamps are never lost.'],
         ['What happens when I deliver a postcard?', 'You get a postcard from that country, with a drawing and a true fact. It stays in your passport.'],
-        ['Can I play with friends?', `Yes, up to ${POSTIES} people, each on their own device. Choose “With friends” and send the invitation, which is a link or a six-digit code. You all set off from the same country, with the same postcards, and travel at the same time, each on your own way and with questions for your own age. Everyone has ${DAYS} days, so there is no need to hurry. Whoever delivers the most postcards wins and, if it is the same number, whoever gets more answers right. The map shows where everyone is. Your passport stays as it was.`],
-        ['How long does it take?', 'A trip takes about 4 minutes, and you can stop between two questions. To fill the passport, expect 30 to 60 trips, depending on what you already know.'],
-        ['Will there be more maps?', 'We want to add Africa first, and then the rest of the world.'],
+        ['Can I play with friends?', `Yes, up to ${POSTIES} people, each on their own device. Choose “With friends”, then Europe or Africa, and send the invitation, which is a link or a six-digit code. You all set off from the same country, with the same postcards, and travel at the same time, each on your own way and with questions for your own age. Everyone has ${DAYS} days, so there is no need to hurry. Whoever delivers the most postcards wins and, if it is the same number, whoever gets more answers right. The map shows where everyone is. Your passport stays as it was.`],
+        ['How long does it take?', 'A trip takes about 4 minutes, and you can stop between two questions. To get all the stamps of one map, expect 30 to 60 trips, depending on what you already know.'],
+        ['Will there be more maps?', 'Yes. We want to add the rest of the world, one continent at a time.'],
       ],
     },
 
@@ -306,7 +306,7 @@ export default {
       title: 'Free Educational Games Online for Kids and Adults',
       description: 'Free online educational games for ages 6 to 9, 10 to 13, 14 to 17 and adults. Practise geography, history, science, sums and more. No ads, no accounts.',
       heading: 'Free educational games for kids and adults',
-      intro: 'Nine games that turn what you know into a town, a football career, a trip across Europe, a street of shops, an island full of houses, a notebook of animals, a timeline, a sea with whales or a lit lighthouse. Choose an age, and the questions change to match.',
+      intro: 'Nine games that turn what you know into a town, a football career, a trip across Europe and Africa, a street of shops, an island full of houses, a notebook of animals, a timeline, a sea with whales or a lit lighthouse. Choose an age, and the questions change to match.',
       sections: [
         ['Educational games for ages 6 to 9', 'Short questions in simple words, about animals, the body, colours and countries, and small sums. For example: “How many legs does a spider have?”'],
         ['Educational games for ages 10 to 13', 'Capitals, planets, explorers, instruments and sums that need a little more thought. For example: “Which planet is closest to the Sun?”'],
@@ -342,7 +342,7 @@ export default {
       ],
       links: {
         title: 'Play with a single subject',
-        about: `These links open the game with the subject already chosen. For the geography of Europe there is also ${words.postcards.title}, where each trip has ${DAYS} questions about countries, capitals and flags. For nature there is ${words.footprint.title}, with clues about ${ANIMALS.length} animals, for history there is ${words.express.title}, with ${ALL.length} events to put in order, and for numbers there is ${words.street.title}, where each day has up to ${THROWS} sums made for the age of the pupil, and ${words.whales.title}, just for the times tables. For vocabulary and spelling there is ${words.lighthouse.title}, with one word a day, the same for all pupils of the same age. To copy a link, right-click on it or, on a touch screen, press and hold.`,
+        about: `These links open the game with the subject already chosen. For the geography of Europe and Africa there is also ${words.postcards.title}, where each trip has ${DAYS} questions about countries, capitals and flags. For nature there is ${words.footprint.title}, with clues about ${ANIMALS.length} animals, for history there is ${words.express.title}, with ${ALL.length} events to put in order, and for numbers there is ${words.street.title}, where each day has up to ${THROWS} sums made for the age of the pupil, and ${words.whales.title}, just for the times tables. For vocabulary and spelling there is ${words.lighthouse.title}, with one word a day, the same for all pupils of the same age. To copy a link, right-click on it or, on a touch screen, press and hold.`,
         more: `To put subjects together, choose them in the menu of a game. The address left in the browser opens the games with those subjects, and that is the one to share. The choice stays on the device: “${words.subjects.all}”, in the menu, brings the others back.`,
       },
       ages: { title: 'What each age practises', name: band => `Ages ${band}`, time: n => `${n} seconds for each answer. For example:` },

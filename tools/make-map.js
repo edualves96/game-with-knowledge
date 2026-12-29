@@ -7,11 +7,14 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const FRAME = { west: -32, east: 52, south: 26.5, north: 72.2 }; // where the countries of the game are, in degrees
-const AROUND = { west: -50, east: 126, south: 8, north: 78 };     // how far the land around them goes, for wide screens
+const FRAME = { west: -32, east: 52, south: 26.5, north: 72.2 };  // where the countries of Europe are, in degrees
+const AFRICA = { west: -26, east: 64, south: -36, north: 37.6 };  // and those of Africa
+const AROUND = { west: -50, east: 126, south: -48, north: 78 };   // how far the land around them goes, for wide screens
 const UNITS = 40;    // of the map for each degree
 const ROUGH = 1.3;   // how far a simplified border may be from the real one, in units
-const FAR = 9;       // the same for what is outside the frame
+const LARGE = 3;     // the same in Africa, where most countries are larger and seen from further away
+const SMALL = 'bi dj er gm gq gw lr ls rw sl sz tg'.split(' '); // but not these
+const FAR = 9;       // the same for what is outside both
 const SPECK = 26;    // islands smaller than this are left out, in square units
 
 // The countries of the game, by their number in the file (ISO 3166-1), and Kosovo by its name.
@@ -19,10 +22,19 @@ const COUNTRIES = {
   al: 8, ad: 20, at: 40, by: 112, be: 56, ba: 70, bg: 100, hr: 191, cy: 196, cz: 203, dk: 208, ee: 233, fi: 246, fr: 250, de: 276, gr: 300,
   hu: 348, is: 352, ie: 372, it: 380, xk: 'Kosovo', lv: 428, li: 438, lt: 440, lu: 442, mt: 470, md: 498, mc: 492, me: 499, nl: 528, mk: 807,
   no: 578, pl: 616, pt: 620, ro: 642, ru: 643, sm: 674, rs: 688, sk: 703, si: 705, es: 724, se: 752, ch: 756, tr: 792, ua: 804, gb: 826, va: 336,
+
+  ao: 24, bf: 854, bi: 108, bj: 204, bw: 72, cd: 180, cf: 140, cg: 178, ci: 384, cm: 120, cv: 132, dj: 262, dz: 12, eg: 818, er: 232, et: 231, ga: 266, gh: 288,
+  gm: 270, gn: 324, gq: 226, gw: 624, ke: 404, km: 174, lr: 430, ls: 426, ly: 434, ma: 504, mg: 450, ml: 466, mr: 478, mu: 480, mw: 454, mz: 508, na: 516, ne: 562,
+  ng: 566, rw: 646, sc: 690, sd: 729, sl: 694, sn: 686, so: 706, ss: 728, st: 678, sz: 748, td: 148, tg: 768, tn: 788, tz: 834, ug: 800, za: 710, zm: 894, zw: 716,
 };
+const AFRICAN = Object.keys(COUNTRIES).slice(Object.keys(COUNTRIES).indexOf('ao'));
+const ISLANDS = ['pt', 'cv', 'st', 'km', 'sc', 'mu', 'gq']; // even their small islands count
 // Borders as Portugal recognises them: the file shows who controls each place, which is not the same.
-const PART_OF = { 'N. Cyprus': 'cy', 'Åland': 'fi', 'Faeroe Is.': 'dk' };
+// Western Sahara, whose future the United Nations still have to settle, belongs to nobody here. The file divides it in two, so it is joined
+// to Morocco first, and then everything south of the parallel goes to the land around.
+const PART_OF = { 'N. Cyprus': 'cy', 'Åland': 'fi', 'Faeroe Is.': 'dk', Somaliland: 'so', 'W. Sahara': 'ma' };
 const CRIMEA = [34.2, 45.2]; // the piece of Russia with this point in it belongs to Ukraine
+const SAHARA = 27 + 2 / 3;   // the parallel where Morocco ends
 
 const file = process.argv[2];
 if (!file) throw new Error('Say where countries-50m.json is');
@@ -32,7 +44,7 @@ const rad = Math.PI / 180;
 const X = lon => (lon - FRAME.west) * UNITS, up = lat => Math.log(Math.tan(Math.PI / 4 + lat * rad / 2)) / rad * UNITS;
 const Y = lat => up(FRAME.north) - up(lat);
 const edges = f => ({ left: Math.round(X(f.west)), top: Math.round(Y(f.north)), right: Math.round(X(f.east)), bottom: Math.round(Y(f.south)) });
-const frame = edges(FRAME), around = edges(AROUND);
+const around = edges(AROUND);
 const within = ({ west, east, south, north }) => ([lon, lat]) => lon > west && lon < east && lat > south && lat < north;
 
 // Leaves out the points that make little difference (Douglas and Peucker).
@@ -51,7 +63,10 @@ const real = atlas.arcs.map(arc => {
   return arc.map(([dx, dy]) => { x += dx; y += dy; const lon = x * scale[0] + translate[0]; return [lon < -100 ? lon + 360 : lon, y * scale[1] + translate[1]]; }); // the far east of Russia goes on past 180
 });
 const flat = real.map(arc => arc.map(([lon, lat]) => [X(lon), Y(Math.max(-80, Math.min(84, lat)))]));
-const arcs = flat.map((arc, i) => simpler(arc, real[i].some(within(FRAME)) ? ROUGH : FAR));
+const arcsOf = g => (g.arcs ?? []).flat(2).map(i => i < 0 ? ~i : i);
+const fine = new Set(atlas.objects.countries.geometries.filter(g => SMALL.some(id => COUNTRIES[id] === +g.id)).flatMap(arcsOf));
+const arcs = flat.map((arc, i) => simpler(arc, real[i].some(within(FRAME)) || fine.has(i) ? ROUGH : real[i].some(within(AFRICA)) ? LARGE : FAR));
+const frameOf = id => id === 'ma' ? { ...AFRICA, south: SAHARA } : AFRICAN.includes(id) ? AFRICA : FRAME;
 
 const line = (list, i) => i < 0 ? [...list[~i]].reverse() : list[i];
 const ringOf = (list, ids) => ids.flatMap((i, n) => n ? line(list, i).slice(1) : line(list, i));
@@ -98,22 +113,22 @@ for (const g of atlas.objects.countries.geometries) {
   if (!g.arcs) continue;
   const id = PART_OF[g.properties.name] ?? who[g.properties.name] ?? (g.id && who[+g.id]);
   for (const polygon of g.type === 'Polygon' ? [g.arcs] : g.arcs) {
-    if (!ringOf(real, polygon[0]).some(within(id === 'ru' ? { ...AROUND, east: 200 } : shapes[id] ? FRAME : AROUND))) continue;
+    if (!ringOf(real, polygon[0]).some(within(id === 'ru' ? { ...AROUND, east: 200 } : id === 'ma' ? AFRICA : shapes[id] ? frameOf(id) : AROUND))) continue;
     if (id === 'ru' && inside(ringOf(real, polygon[0]), CRIMEA)) shapes.ua.push(polygon);
     else (shapes[id] ?? land).push(polygon);
   }
 }
 
-const outline = (polygons, id) => {
-  const cutOut = ring => cut(ring, id === 'ru' ? { ...around, top: -9e9, right: 9e9 } : around); // Russia is whole, for its picture in the passport
-  const rings = joined(polygons).map(ids => ({ ids, ring: cutOut(ringOf(arcs, ids)), near: ids.some(i => real[i < 0 ? ~i : i].some(within(FRAME))) })).filter(r => r.ring.length > 2);
+const outline = (polygons, id, limits = id === 'ma' ? { ...AROUND, south: SAHARA } : AROUND) => {
+  const cutOut = ring => cut(ring, id === 'ru' ? { ...around, top: -9e9, right: 9e9 } : edges(limits)); // Russia is whole, for its picture in the passport
+  const rings = joined(polygons).map(ids => ({ ids, ring: cutOut(ringOf(arcs, ids)), near: ids.some(i => real[i < 0 ? ~i : i].some(p => within(FRAME)(p) || within(AFRICA)(p))) })).filter(r => r.ring.length > 2);
   const whole = rings.map(r => area(cutOut(ringOf(flat, r.ids)))), biggest = Math.max(...whole);
-  return drawn(rings.filter((r, i) => whole[i] === biggest || whole[i] > (id === 'pt' ? 3 : r.near ? SPECK : 900))
-    .map(r => area(r.ring) < 120 ? cutOut(simpler(ringOf(flat, r.ids).slice(0, -1), .3)) : r.ring)); // the smallest ones keep their detail
+  return drawn(rings.filter((r, i) => whole[i] === biggest || whole[i] > (ISLANDS.includes(id) ? 3 : r.near ? SPECK : 900))
+    .map(r => area(r.ring) < 120 || (r.ids.length === 1 && ISLANDS.includes(id) && AFRICAN.includes(id)) ? cutOut(simpler(ringOf(flat, r.ids).slice(0, -1), .3)) : r.ring)); // the smallest ones keep their detail
 };
 // The point of a country furthest from its borders: where its name goes, and where directions are taken from.
-function centre(polygons) {
-  const ring = polygons.map(polygon => cut(ringOf(flat, polygon[0]), frame)).sort((a, b) => area(b) - area(a))[0];
+function centre(polygons, id) {
+  const ring = polygons.map(polygon => cut(ringOf(flat, polygon[0]), edges(frameOf(id)))).sort((a, b) => area(b) - area(a))[0];
   const room = p => !inside(ring, p) ? -1 : Math.min(...ring.map(([x1, y1], i) => {
     const [x2, y2] = ring.at(i - 1), dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((p[0] - x1) * dx + (p[1] - y1) * dy) / (dx * dx + dy * dy || 1)));
     return Math.hypot(p[0] - x1 - t * dx, p[1] - y1 - t * dy);
@@ -131,7 +146,7 @@ function centre(polygons) {
 }
 // Where that is not what people would call the middle. Most of Russia is outside the frame, so Moscow stands for it.
 const MIDDLE = { ru: [37.6, 55.75], se: [15.3, 61.6], it: [12.3, 43] };
-const centres = Object.entries(shapes).map(([id, polygons]) => `${id}: [${MIDDLE[id] ? [X(MIDDLE[id][0]), Y(MIDDLE[id][1])].map(Math.round) : centre(polygons)}]`);
+const centres = Object.entries(shapes).map(([id, polygons]) => `${id}: [${MIDDLE[id] ? [X(MIDDLE[id][0]), Y(MIDDLE[id][1])].map(Math.round) : centre(polygons, id)}]`);
 const list = Object.entries(shapes).filter(([id]) => id !== 'va').map(([id, polygons]) => `  ${id}: '${outline(polygons, id)}',\n`).join('');
 
 writeFileSync(new URL('../js/postcards/map.js', import.meta.url), `// Written by tools/make-map.js from Natural Earth, a free map of the world. Do not edit by hand.
@@ -144,5 +159,5 @@ export const CENTRES = {
   ${centres.join(', ').replace(/(.{1,140})(, |$)/g, '$1,\n  ').trimEnd()}
 };
 // Everything else that can be seen around them.
-export const LAND = '${outline(land)}';
+export const LAND = '${outline(land)}${outline(shapes.ma, 'ma', { ...AROUND, north: SAHARA })}';
 `);

@@ -6,27 +6,30 @@
 // where the answer took them, or that they stayed.
 
 import { DAYS, distances, near } from './engine.js';
-import { LEVELS } from './facts.js';
+import { MAPS } from './facts.js';
 import { int, lucky } from '../together/luck.js';
 
-export const RULES = 1; // goes up whenever the same moves would give another game, as when the countries that take part change. Devices with different rules do not play together
+// One number for each part of the world, which is also how the others find out where the trip is. It changes, always to one never used before,
+// whenever the same moves would give another game, as when the countries that take part change. Devices with different rules do not play together.
+export const RULES = { eu: 1, af: 2 };
+export const mapOf = rules => Object.keys(RULES).find(map => RULES[map] === rules);
 export const MOST = 4;
-export const OPEN = LEVELS[0]; // the countries of the game, the same for everybody
+export const OPEN = Object.fromEntries(Object.entries(MAPS).map(([map, { levels }]) => [map, levels[0]])); // the countries of the game, the same for everybody
 const BAG = DAYS / 2 + 1;      // postcards: every way is at least two countries long, so nobody can run out of them
 // The moves. The number of the country is added to the first one. "away", "back" and "playFor" (100 + the seat) are the same in every
 // game played together (js/together/room.js).
 export const DO = { arrive: 1, stay: 41, away: 90, back: 91, playFor: 100 };
 
 // seats: who plays, by the number of their seat, which is also their colour.
-export function begin(seats, luck) {
-  const rng = lucky(luck), each = value => Object.fromEntries(seats.map(seat => [seat, value()])), start = OPEN[int(rng, 0, OPEN.length - 1)], bag = [];
+export function begin(seats, luck, map = 'eu') {
+  const rng = lucky(luck), open = OPEN[map], each = value => Object.fromEntries(seats.map(seat => [seat, value()])), start = open[int(rng, 0, open.length - 1)], bag = [];
   for (let from = start; bag.length < BAG; from = bag.at(-1)) {
-    const steps = distances(from, OPEN), far = bag.length ? 3 : 2; // the first one is close
-    const list = OPEN.filter(id => steps[id] >= 2 && steps[id] <= far && id !== start && !bag.includes(id));
+    const steps = distances(from, open), far = bag.length ? 3 : 2; // the first one is close
+    const list = open.filter(id => steps[id] >= 2 && steps[id] <= far && id !== start && !bag.includes(id));
     bag.push(list[int(rng, 0, list.length - 1)]);
   }
   return {
-    seats, start, bag,            // everybody delivers the postcards in the same order
+    seats, map, start, bag,       // everybody delivers the postcards in the same order
     path: each(() => [start]),    // the countries where each one has been, in order
     days: each(() => 0),          // already gone
     cards: each(() => 0),         // delivered
@@ -54,7 +57,7 @@ export function follow(g, { seat, what }) {
     g.away.push(seat);
     tell('away', seat);
   } else {
-    const place = OPEN[what - DO.arrive];
+    const place = OPEN[g.map][what - DO.arrive];
     if (what !== DO.back && what !== DO.stay && !place) return seen;
     if (g.away.includes(seat)) { g.away = g.away.filter(s => s !== seat); tell('back', seat); } // whatever they do, they are here
     if (what === DO.back || finished(g, seat) || (place && !near(at(g, seat)).includes(place))) return seen;

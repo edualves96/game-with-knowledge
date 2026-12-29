@@ -2,12 +2,14 @@
 
 import { CENTRES, SHAPES } from './map.js';
 
+const ISLES = ['cv', 'st', 'km', 'gq']; // no island is the mainland of the others
+
 // Each outline is written as "M x y l dx dy dx dy ... z", once for each piece.
 const boxes = {};
 export function boxOf(id) {
   if (boxes[id]) return boxes[id];
   if (!SHAPES[id]) { const [x, y] = CENTRES[id]; return boxes[id] = [x - 3, y - 3, 6, 6]; }
-  let best = null;
+  const all = [];
   for (const piece of SHAPES[id].split('z')) {
     const n = piece.match(/-?\d+/g)?.map(Number);
     if (!n) continue;
@@ -16,10 +18,12 @@ export function boxOf(id) {
       x += n[i]; y += n[i + 1];
       left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
     }
-    const box = [left, top, right - left, bottom - top];
-    if (!best || box[2] * box[3] > best[2] * best[3]) best = box; // the mainland, without the islands far from it
+    all.push([left, top, right, bottom]);
   }
-  return boxes[id] = best;
+  const size = ([left, top, right, bottom]) => (right - left) * (bottom - top);
+  const [left, top, right, bottom] = ISLES.includes(id) ? [0, 1, 2, 3].map(i => Math[i < 2 ? 'min' : 'max'](...all.map(box => box[i])))
+    : all.reduce((a, b) => size(b) > size(a) ? b : a); // the mainland, without the islands far from it
+  return boxes[id] = [left, top, right - left, bottom - top];
 }
 
 // The country alone, as large as fits. What is far from the mainland stays out of the picture.

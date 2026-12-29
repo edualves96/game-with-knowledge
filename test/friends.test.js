@@ -11,10 +11,13 @@ import * as B from '../js/football/together.js';
 import * as F from '../js/footprint/together.js';
 import { STEPS, standing, toTurn } from '../js/footprint/engine.js';
 import { DAYS, distances, makeQuestion, near, newGame as passport, ways } from '../js/postcards/engine.js';
-import * as P from '../js/postcards/together.js';
+import * as C from '../js/postcards/together.js';
 import * as street from '../js/street/together.js';
 import * as E from '../js/whales/engine.js';
 import * as H from '../js/whales/together.js';
+
+// Postcard Trail has a game for each part of the world.
+const trips = map => ({ ...C, map, RULES: C.RULES[map], OPEN: C.OPEN[map], begin: (seats, luck) => C.begin(seats, luck, map) }), WORLD = Object.keys(C.RULES).map(trips), [P, A] = WORLD;
 
 const seeded = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const luckOf = rng => Math.floor(rng() * 2 ** 28);
@@ -49,9 +52,9 @@ const nextSquare = good => (g, seat, rng) => {
   return (rng() < good ? H.DO.right : H.DO.wrong) + at;
 };
 const nextClue = good => (g, seat, rng) => g.answers[seat] === null ? (rng() < good ? F.DO.right : F.DO.wrong) + g.clue : 0;
-const nextCountry = good => (g, seat, rng) => P.finished(g, seat) ? 0 : rng() < good ? P.DO.arrive + P.OPEN.indexOf(pick(rng, near(P.at(g, seat)).filter(id => P.OPEN.includes(id)))) : P.DO.stay;
+const nextCountry = good => (g, seat, rng) => C.finished(g, seat) ? 0 : rng() < good ? C.DO.arrive + C.OPEN[g.map].indexOf(pick(rng, near(C.at(g, seat)).filter(id => C.OPEN[g.map].includes(id)))) : C.DO.stay;
 const nextKick = good => (g, seat, rng) => g.answers[seat] ? 0 : B.say(g.moment, rng() < .5 ? 0 : 1, rng() < good);
-const PAIRS = TABLES.slice(0, 3), GAMES = [[X, TABLES, nextWagon], [H, PAIRS, nextSquare], [F, PAIRS, nextClue], [P, TABLES, nextCountry], [B, PAIRS, nextKick]];
+const PAIRS = TABLES.slice(0, 3), GAMES = [[X, TABLES, nextWagon], [H, PAIRS, nextSquare], [F, PAIRS, nextClue], [P, TABLES, nextCountry], [A, TABLES, nextCountry], [B, PAIRS, nextKick]];
 
 test('the same moves give the same game on every device, whoever leaves and comes back', () => {
   for (const [G, tables, next] of GAMES) for (let seed = 1; seed <= 60; seed++) {
@@ -66,7 +69,8 @@ test('the same moves give the same game on every device, whoever leaves and come
 test('the moves fit in the numbers of the database, and the common ones are the same in every game', () => {
   assert.ok(X.CALLS.length <= X.DO.right - X.DO.call, 'there is a number for every event');
   assert.ok(X.DO.guess + 1 < X.DO.away && H.DO.wrong + 35 < H.DO.away && F.DO.wrong + F.CLUES - 1 < F.DO.away);
-  assert.ok(P.DO.arrive + P.OPEN.length <= P.DO.stay && P.DO.stay < P.DO.away && B.say(B.ROUND - 1, 1, true) < B.DO.away);
+  for (const { OPEN } of WORLD) assert.ok(C.DO.arrive + OPEN.length <= C.DO.stay);
+  assert.ok(C.DO.stay < C.DO.away && B.say(B.ROUND - 1, 1, true) < B.DO.away);
   for (const [G] of GAMES) for (const name of ['away', 'back', 'playFor']) assert.equal(G.DO[name], street.DO[name]);
 });
 
@@ -75,9 +79,9 @@ test('the moves fit in the numbers of the database, and the common ones are the 
 test('devices with the same rules see the same game', () => {
   // With somebody who leaves right at the beginning, because the game then chooses for them.
   // A whole one, when everything is decided by what the players do.
-  const start = (G, luck) => { if (G === P || G === B) return play(G, [0, 1], luck, (G === P ? nextCountry : nextKick)(.7)).g; const g = G.begin([0, 1], luck), who = G === X ? X.playing(g) : 1; G.follow(g, { seat: 1 - who, what: G.DO.playFor + who, luck }); return g; };
-  const print = G => createHash('sha256').update(JSON.stringify(Array.from({ length: 50 }, (_, i) => start(G, i * 7919 + 1))) + (G.CALLS ?? G.OPEN ?? '')).digest('hex').slice(0, 12);
-  assert.deepEqual([X, H, F, P, B].map(G => [G.RULES, print(G)]), [[1, '8e32813e34a8'], [1, '9b932a7c179f'], [1, 'cabf6f3dbc03'], [1, '1b16d56b3028'], [1, '940aaec08846']]);
+  const start = (G, luck) => { if (G.map || G === B) return play(G, [0, 1], luck, (G.map ? nextCountry : nextKick)(.7)).g; const g = G.begin([0, 1], luck), who = G === X ? X.playing(g) : 1; G.follow(g, { seat: 1 - who, what: G.DO.playFor + who, luck }); return g; };
+  const print = G => createHash('sha256').update(JSON.stringify(Array.from({ length: 50 }, (_, i) => start(G, i * 7919 + 1)), (key, value) => key === 'map' ? undefined : value) + (G.CALLS ?? G.OPEN ?? '')).digest('hex').slice(0, 12);
+  assert.deepEqual([X, H, F, P, A, B].map(G => [G.RULES, print(G)]), [[1, '8e32813e34a8'], [1, '9b932a7c179f'], [1, 'cabf6f3dbc03'], [1, '1b16d56b3028'], [2, '0dbe629e62e9'], [1, '940aaec08846']]);
 });
 
 /* History Express */
@@ -240,17 +244,17 @@ test('nobody waits for whoever left, and a late answer does not count', () => {
 /* Postcard Trail */
 
 test('everybody sets off with the same postcards, and nobody can run out of them', () => {
-  for (let luck = 1; luck <= 400; luck++) {
-    const g = P.begin([0, 1, 3], luck * 7919), all = [g.start, ...g.bag];
-    assert.ok(all.every(id => P.OPEN.includes(id)) && new Set(all).size === all.length, 'never the same country twice');
-    all.slice(1).forEach((id, i) => { const steps = distances(all[i], P.OPEN)[id]; assert.ok(steps >= 2 && steps <= (i ? 3 : 2), `${all[i]} to ${id}: ${steps}`); });
+  for (const { begin, OPEN } of WORLD) for (let luck = 1; luck <= 400; luck++) {
+    const g = begin([0, 1, 3], luck * 7919), all = [g.start, ...g.bag];
+    assert.ok(all.every(id => OPEN.includes(id)) && new Set(all).size === all.length, 'never the same country twice');
+    all.slice(1).forEach((id, i) => { const steps = distances(all[i], OPEN)[id]; assert.ok(steps >= 2 && steps <= (i ? 3 : 2), `${all[i]} to ${id}: ${steps}`); });
     assert.ok(g.bag.length * 2 > DAYS, 'not even with every answer right');
   }
 });
 
 test('each one has the same number of days, and only goes to a country that is next to theirs', () => {
   for (let seed = 1; seed <= 60; seed++) {
-    const seats = TABLES[seed % TABLES.length], { g, seen } = play(P, seats, seed, nextCountry(.7), seed % 2 ? .04 : 0);
+    const seats = TABLES[seed % TABLES.length], { g, seen } = play(WORLD[seed % 2], seats, seed, nextCountry(.7), seed % 2 ? .04 : 0);
     for (const seat of seats) {
       const path = g.path[seat];
       assert.ok(g.days[seat] === DAYS || g.away.includes(seat));
@@ -266,14 +270,14 @@ test('each one has the same number of days, and only goes to a country that is n
 });
 
 test('there is always a way to the mailbox and a question about it, for every age', () => {
-  for (let seed = 1; seed <= 120; seed++) {
-    const rng = seeded(seed), g = P.begin([0, 1], luckOf(rng)), solo = ['b1', 'b2', 'b3', 'b4'].map(passport)[seed % 4];
+  for (const { map, begin, OPEN } of WORLD) for (let seed = 1; seed <= 120; seed++) {
+    const rng = seeded(seed), g = begin([0, 1], luckOf(rng)), solo = passport(['b1', 'b2', 'b3', 'b4'][seed % 4], map);
     while (!P.finished(g, 0)) {
-      const s = { ...solo, at: P.at(g, 0), to: P.to(g, 0) }, options = ways(s, P.OPEN, rng), steps = distances(s.to, P.OPEN), id = options.reduce((a, b) => steps[b] < steps[a] ? b : a);
-      assert.ok(options.every(o => near(s.at).includes(o) && P.OPEN.includes(o)) && steps[id] === steps[s.at] - 1, `${s.at} to ${s.to}: ${options}`);
+      const s = { ...solo, at: P.at(g, 0), to: P.to(g, 0) }, options = ways(s, OPEN, rng), steps = distances(s.to, OPEN), id = options.reduce((a, b) => steps[b] < steps[a] ? b : a);
+      assert.ok(options.every(o => near(s.at).includes(o) && OPEN.includes(o)) && steps[id] === steps[s.at] - 1, `${s.at} to ${s.to}: ${options}`);
       const { opts, right, of } = makeQuestion(s, id, 'name', rng);
       assert.ok(of === id && opts.length === 4 && opts[right]);
-      P.follow(g, { seat: 0, what: P.DO.arrive + P.OPEN.indexOf(id), luck: 1 });
+      P.follow(g, { seat: 0, what: P.DO.arrive + OPEN.indexOf(id), luck: 1 });
     }
     assert.ok(g.cards[0] >= 4, 'every answer right delivers at least four postcards in twelve days');
   }

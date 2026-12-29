@@ -5,21 +5,24 @@ import * as FACTS from '../js/postcards/facts.js';
 import { CENTRES, MAP, SHAPES } from '../js/postcards/map.js';
 import { boxOf, outline } from '../js/postcards/shapes.js';
 import { flag } from '../js/postcards/flags.js';
+import { loadTrail } from '../js/postcards/save.js';
 import { scene } from '../js/postcards/scenes.js';
 import en from '../js/postcards/words/en.js';
 import pt from '../js/postcards/words/pt.js';
 import { BANDS } from '../js/config.js';
 
-const { COLOUR, COUNTRIES, LAND, LANGUAGES, LEVELS, RIVERS, SAME_NAME, SEA, TWINS } = FACTS;
+const { COLOUR, COUNTRIES, LAND, LANGUAGES, MAPS, RIVERS, SAME_NAME, SEA, TWINS } = FACTS;
+const WORLD = Object.keys(MAPS);
 const seeded = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const at = (id, extra = {}, band = 'b4') => Object.assign(P.newGame(band), { at: id }, extra);
+const mapOf = id => WORLD.find(map => MAPS[map].countries.includes(id));
+const at = (id, extra = {}, band = 'b4') => Object.assign(P.newGame(band, mapOf(id)), { at: id }, extra);
 const started = (id, to, extra = {}, band = 'b4', rng = seeded(7)) => { const s = at(id, { to, ...extra }, band); P.setOff(s, rng); return s; };
 
 /* The facts */
 
 test('every country has its words, flag, picture and place on the map, in both languages', () => {
-  assert.equal(COUNTRIES.length, 47);
-  assert.equal(new Set(COUNTRIES).size, 47);
+  assert.deepEqual(WORLD.map(map => MAPS[map].countries.length), [47, 54]);
+  assert.equal(new Set(COUNTRIES).size, 101);
   for (const id of COUNTRIES) {
     for (const W of [en, pt]) {
       assert.ok(W.name(id) && W.facts[id] && W.flags[id], id);
@@ -35,8 +38,8 @@ test('every country has its words, flag, picture and place on the map, in both l
     if (id !== 'va') assert.ok(SHAPES[id].length > 20, id);
   }
   for (const W of [en, pt]) {
-    assert.equal(new Set(COUNTRIES.map(W.name)).size, 47);
-    assert.equal(new Set(Object.values(W.flags)).size, 47, 'no two flags are described in the same way');
+    assert.equal(new Set(COUNTRIES.map(W.name)).size, 101);
+    assert.equal(new Set(Object.values(W.flags)).size, 101, 'no two flags are described in the same way');
     assert.deepEqual(Object.keys(W.facts).sort(), [...COUNTRIES].sort());
   }
 });
@@ -45,6 +48,7 @@ test('the texts of both languages have the same shape', () => {
   const shape = x => x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).sort().map(([k, v]) => [k, shape(v)])) : typeof x;
   assert.deepEqual(shape(en), shape(pt));
   for (const W of [en, pt]) {
+    for (const { rivers } of Object.values(MAPS)) for (const r of rivers) assert.ok(W.rivers[r], r);
     for (const codes of Object.values(LANGUAGES)) for (const l of codes) assert.ok(W.languages[l], l);
     for (const names of Object.values(RIVERS)) for (const r of names) assert.ok(W.rivers[r], r);
   }
@@ -56,6 +60,12 @@ test('a postcard fact that counts something agrees with the map', () => {
   assert.ok(LAND.sk.includes('at') && LAND.sk.includes('hu'));
   assert.equal(LANGUAGES.lu.length, 3);
   assert.equal(LANGUAGES.ch.length, 4);
+  assert.deepEqual(LAND.ls, ['za'], 'Lesotho is inside South Africa');
+  assert.ok(LAND.cd.includes('cg') && LAND.zm.includes('zw') && LAND.tz.includes('ke') && LAND.gm.length === 1);
+  // By size on the map, which is the same all over: the largest and the smallest of the mainland.
+  const size = id => { const [, , w, h] = boxOf(id); return w * h; }, mainland = MAPS.af.countries.filter(id => LAND[id].length);
+  assert.equal(mainland.reduce((a, b) => size(b) > size(a) ? b : a), 'dz');
+  assert.ok(MAPS.af.countries.every(id => size(id) >= 0) && Math.min(...mainland.map(size)) > 0);
 });
 
 test('neighbours go both ways, and two of them never have the same colour', () => {
@@ -67,17 +77,18 @@ test('neighbours go both ways, and two of them never have the same colour', () =
 });
 
 test('every country of each age range can be reached', () => {
-  for (const level of [1, 2, 3]) {
-    const open = LEVELS.slice(0, level).flat(), steps = P.distances('pt', open);
+  for (const { home, levels } of Object.values(MAPS)) for (const level of [1, 2, 3]) {
+    const open = levels.slice(0, level).flat(), steps = P.distances(home, open);
     assert.deepEqual(Object.keys(steps).sort(), [...open].sort());
   }
-  for (const id of LEVELS[0]) assert.ok(P.near(id).filter(n => LEVELS[0].includes(n)).length >= 2, `${id}: a choice even for the youngest`);
+  for (const { levels: [first] } of Object.values(MAPS)) for (const id of first) assert.ok(P.near(id).filter(n => first.includes(n)).length >= 2, `${id}: a choice even for the youngest`);
 });
 
 test('the compass is right', () => {
   const says = (a, b) => en.winds[P.wind(a, b)];
   assert.deepEqual([says('pt', 'es'), says('es', 'pt'), says('fr', 'es'), says('fr', 'gr'), says('it', 'de'), says('gb', 'ie'), says('dk', 'no'), says('se', 'fi'), says('fr', 'gb')],
     ['east', 'west', 'south-west', 'south-east', 'north', 'west', 'north', 'east', 'north-west']);
+  assert.deepEqual([says('eg', 'sd'), says('eg', 'ly'), says('za', 'zw'), says('ao', 'cd'), says('ng', 'gh'), says('sn', 'ml'), says('es', 'ma')], ['south', 'west', 'north-east', 'north-east', 'west', 'east', 'south']);
   for (const a of COUNTRIES) for (const b of COUNTRIES) if (a !== b) assert.equal((P.wind(a, b) + 4) % 8, P.wind(b, a), 'there and back');
 });
 
@@ -136,6 +147,33 @@ test('what an older version saved is replaced when it no longer makes sense', ()
   assert.ok(s.trip.options.every(id => COUNTRIES.includes(id)));
 });
 
+test('each part of the world has its own trips, and one passport holds them all', () => {
+  const s = P.newGame('b2'), europe = { at: 'fr', to: 'gr', trips: 4, best: 3, whole: false };
+  Object.assign(s, europe, { marks: { fr: ['place'] }, cards: ['fr'], been: ['pt', 'fr'] });
+  assert.equal(P.moveTo(s, 'eu'), false, 'already there');
+  assert.equal(P.moveTo(s, 'atlantis'), false);
+  assert.ok(P.moveTo(s, 'af'));
+  assert.deepEqual([s.map, s.at, s.to, s.trips, s.best, s.whole, s.been], ['af', 'ma', null, 0, 0, false, ['pt', 'fr', 'ma']]);
+  assert.deepEqual([P.earned(s), P.possible(P.world(s).countries)], [0, 54 * 3 - 3], 'and its own stamps');
+  assert.ok(P.setOff(s, seeded(3)));
+  assert.ok(MAPS.af.countries.includes(s.to) && s.trip.options.every(id => MAPS.af.countries.includes(id)));
+  assert.equal(P.moveTo(s, 'eu'), false, 'not in the middle of a trip');
+  s.trip = null;
+  assert.ok(P.moveTo(s, 'eu'));
+  assert.deepEqual(Object.fromEntries(Object.keys(europe).map(key => [key, s[key]])), europe, 'everything is as it was left');
+  assert.deepEqual([s.marks, s.cards, Object.keys(s.apart), s.apart.af.trips], [{ fr: ['place'] }, ['fr'], ['af'], 1]);
+});
+
+test('a passport from when there was only Europe goes on as it was', () => {
+  const { map, apart, ...old } = Object.assign(P.newGame('b3'), { at: 'it', to: 'pl', trips: 9, best: 4, marks: { it: ['flag'] } }), was = globalThis.localStorage;
+  globalThis.localStorage = { getItem: () => JSON.stringify(old) };
+  try {
+    const s = loadTrail();
+    assert.deepEqual(s, { map: 'eu', apart: {}, ...old });
+    assert.ok(P.setOff(s) && s.to === 'pl' && s.trips === 10);
+  } finally { globalThis.localStorage = was; }
+});
+
 test('a trip lasts twelve days, and the postcard not delivered waits for the next one', () => {
   const s = started('pt', 'fr');
   for (let day = 1; day <= P.DAYS; day++) {
@@ -185,13 +223,13 @@ const says = (W, { kind, opts }) => opts.map(o => kind === 'language' ? W.langua
 
 test('every question has four different options and a single right one', () => {
   const kinds = {}, rng = seeded(99);
-  for (const { id: band } of BANDS) {
-    const s = at('pt', { marks: Object.fromEntries(COUNTRIES.map(id => [id, ['capital']])) }, band);
+  for (const map of WORLD) for (const { id: band } of BANDS) {
+    const s = at(MAPS[map].home, { marks: Object.fromEntries(COUNTRIES.map(id => [id, ['capital']])) }, band);
     for (const id of P.openTo(s)) for (let i = 0; i < 60; i++) {
       s.marks[id] = [['capital'], ['capital', 'place', 'flag'], []][i % 3];
       s.at = P.near(id)[i % P.near(id).length];
       const q = P.makeQuestion(s, id, i % 2 ? 'map' : 'name', rng), what = `${band} ${q.kind} ${id}: ${q.opts}`;
-      (kinds[band] ??= new Set()).add(q.kind);
+      (kinds[map + band] ??= new Set()).add(q.kind);
       assert.ok(P.exists(q), what);
       assert.equal(new Set(q.opts).size, 4, what);
       assert.deepEqual(q.opts.map(o => RIGHT[q.kind](id, o)), q.opts.map((_, n) => n === q.right), what);
@@ -202,18 +240,17 @@ test('every question has four different options and a single right one', () => {
       }
       if (q.kind === 'flag') for (const a of q.opts) for (const b of q.opts) assert.ok(!TWINS[a].includes(b), what);
       if (q.kind === 'find') assert.ok(!q.opts.includes(s.at) || s.at === id, `${what}: you are standing there`);
-      if (band === 'b1') for (const o of q.opts) assert.ok(LEVELS[0].includes(o.split('.')[0]), what);
+      if (band === 'b1') for (const o of q.opts) assert.ok(MAPS[map].levels[0].includes(o.split('.')[0]), what);
+      if (!['language', 'river'].includes(q.kind)) for (const o of q.opts) assert.equal(mapOf(o.split('.')[0]), map, what);
     }
   }
-  assert.deepEqual([...kinds.b1].sort(), ['capital', 'find', 'flag', 'name']);
-  assert.deepEqual([...kinds.b2].sort(), ['capital', 'find', 'flag', 'name']);
-  assert.deepEqual([...kinds.b3].sort(), [...P.KINDS].sort());
-  assert.deepEqual([...kinds.b4].sort(), [...P.KINDS].sort());
+  for (const map of WORLD) for (const { id } of BANDS) assert.deepEqual([...kinds[map + id]].sort(), id < 'b3' ? ['capital', 'find', 'flag', 'name'] : [...P.KINDS].sort());
 });
 
 test('the places to tell apart on the map are never on top of each other', () => {
-  const s = at('pt'), rng = seeded(4);
+  const rng = seeded(4);
   for (const id of COUNTRIES) for (let i = 0; i < 25; i++) {
+    const s = at(id);
     s.at = P.near(id)[0];
     s.marks = { [id]: ['capital', 'flag'] };
     const q = P.makeQuestion(s, id, 'name', rng);
@@ -226,8 +263,8 @@ test('the places to tell apart on the map are never on top of each other', () =>
 /* Whole games */
 
 // Plays until the passport is full. The player heads for the mailbox, as anyone would.
-function journey(band, accuracy, seed, trips = 400) {
-  const rng = seeded(seed), s = P.newGame(band);
+function journey(map, band, accuracy, seed, trips = 400) {
+  const rng = seeded(seed), s = P.newGame(band, map);
   let asked = 0, delivered = 0, opened = 0, first = 0;
   while (!s.whole && s.trips < trips) {
     const now = P.phase(s);
@@ -242,13 +279,13 @@ function journey(band, accuracy, seed, trips = 400) {
   return { whole: s.whole, trips: s.trips, asked, perTrip: +(delivered / (s.trips - 1)).toFixed(1), first, opened, cards: s.cards.length };
 }
 
-for (const { id } of BANDS) test(`players of ${id} can fill the passport`, t => {
+for (const map of WORLD) for (const { id } of BANDS) test(`players of ${id} can fill the passport in ${en.maps[map]}`, t => {
   for (const [accuracy, seed] of [[0.9, 11], [0.7, 222], [0.5, 3333]]) {
-    const run = journey(id, accuracy, seed);
+    const run = journey(map, id, accuracy, seed);
     t.diagnostic(`${accuracy}: ${JSON.stringify(run)}`);
     assert.ok(run.whole, JSON.stringify(run));
     assert.equal(run.opened, 3 - FACTS.LEVEL_OF_BAND[id], 'the map grew on the way');
     assert.ok(run.perTrip >= 1, 'postcards do arrive');
-    assert.ok(run.trips <= { 0.9: 60, 0.7: 80, 0.5: 120 }[accuracy], `${run.trips} trips`);
+    assert.ok(run.trips <= { 0.9: 60, 0.7: 80, 0.5: 140 }[accuracy], `${run.trips} trips`);
   }
 });

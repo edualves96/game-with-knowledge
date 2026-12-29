@@ -2,7 +2,7 @@
 
 import { Atlas, mailbox } from './atlas.js';
 import * as P from './engine.js';
-import { COUNTRIES } from './facts.js';
+import { MAPS } from './facts.js';
 import { flag } from './flags.js';
 import { createParts, tint } from './parts.js';
 import { TABLE, TRAIL, loadTrail } from './save.js';
@@ -23,7 +23,7 @@ const SEA = '#8ecbe8';
 export function createPostcards({ openMenu, invited = () => null }) {
   const panel = $('#pc-panel'), bar = $('#pc-bar'), clock = new Clock();
   let state = loadTrail(), playing = false, atlas = null;
-  let screen = null; // ask, home, passport, country, choose, question, verdict, report or whole
+  let screen = null; // ask, where, home, passport, country, choose, question, verdict, report or whole
   let last = null;   // the answer just given: { question, choice, result, to, path, day }
   let shown = null;  // the country whose page is open
   const door = createDoor({
@@ -37,6 +37,7 @@ export function createPostcards({ openMenu, invited = () => null }) {
 
   const young = () => state.band === 'b1' || state.band === 'b2';
   const placed = id => !!state.marks[id]?.includes('place');
+  const all = () => P.world(state).countries, here = ids => ids.filter(id => all().includes(id)); // here: those of this part of the world
   // The youngest see the names of the countries on offer. Others only see those they know.
   const known = id => young() || placed(id), named = id => known(id) || id === state.to;
 
@@ -44,7 +45,7 @@ export function createPostcards({ openMenu, invited = () => null }) {
 
   function drawBar() {
     const trip = state.trip ?? (screen === 'verdict' && last), to = screen === 'verdict' ? last.to : state.to;
-    bar.innerHTML = `<div class="club">${trip && !['ask', 'report', 'whole'].includes(screen)
+    bar.innerHTML = `<div class="club">${trip && !['ask', 'where', 'report', 'whole'].includes(screen)
       ? `<h1>${W.address(to)}</h1><span class="soft">${W.day(Math.min(P.DAYS, screen === 'verdict' ? last.day : state.trip.day + 1), P.DAYS)}</span>`
       : `<svg viewBox="-18 -44 36 48" aria-hidden="true">${mailbox}</svg><h1>${T.postcards.title}</h1>`}</div>
       ${menuButton('pc')}`;
@@ -53,23 +54,28 @@ export function createPostcards({ openMenu, invited = () => null }) {
   /* Panels */
 
   const dots = id => `<span class="dots" aria-hidden="true">${P.marksFor(id).map(m => `<i class="${state.marks[id]?.includes(m) ? 'on' : ''}"></i>`).join('')}</span>`;
-  const progress = () => { const n = P.earned(state), all = P.possible(); return `<div class="progress"><div class="meter" aria-hidden="true"><i style="width:${n / all * 100}%"></i></div><p>${W.stamps(n, all)}</p></div>`; };
+  const progress = () => { const n = P.earned(state), most = P.possible(all()); return `<div class="progress"><div class="meter" aria-hidden="true"><i style="width:${n / most * 100}%"></i></div><p>${W.stamps(n, most)}</p></div>`; };
+  // The parts of the world. now: the one of now, if one of them is.
+  const worlds = (action, now) => `<div class="choices" role="group" aria-label="${W.world}">${Object.keys(MAPS).map(map => `<button class="btn" data-pc="${action}:${map}" ${now ? `aria-pressed="${map === now}"` : ''}>${W.maps[map]}</button>`).join('')}</div>`;
 
   const panels = {
     ask: door.panel,
 
+    // With friends, before opening a room.
+    where: () => `<h2 id="pc-title" tabindex="-1">${W.world}</h2>${worlds('with')}<button class="btn quiet" data-pc="ask">${W.friends.back}</button>`,
+
     home() {
       const { trips, best, to } = state;
-      return `${trips ? `${progress()}${best ? `<p class="soft">${W.best(best)}</p>` : ''}` : `<p>${W.how(seconds(state.band), P.DAYS)}</p>`}
+      return `${worlds('map', state.map)}${trips ? `${progress()}${best ? `<p class="soft">${W.best(best)}</p>` : ''}` : `<p>${W.how(seconds(state.band), P.DAYS, state.map)}</p>`}
         ${trips && to ? `<p>${W.carrying(to)}</p>` : ''}
         <button class="btn" data-pc="go">${trips ? W.another : W.start}</button>
         <div class="row"><button class="btn quiet" data-pc="passport">${W.passport}</button></div>`;
     },
 
     passport() {
-      const open = P.openTo(state), been = state.been, rest = COUNTRIES.filter(id => open.includes(id) && !been.includes(id)), more = COUNTRIES.length - open.length;
+      const open = P.openTo(state), been = here(state.been), rest = open.filter(id => !been.includes(id)), more = all().length - open.length;
       const card = id => `<button class="visa ${been.includes(id) ? 'been' : ''}" data-pc="country:${id}" style="--tint:${tint(id)}">${outline(id)}<b lang="${T.html}">${W.name(id)}</b>${dots(id)}<span class="unseen">${W.stamped(state.marks[id] ?? [])}</span></button>`;
-      return `<h2 id="pc-title" tabindex="-1">${W.passport}</h2>${progress()}<p>${W.delivery(state.cards.length, COUNTRIES.length)}</p>
+      return `<h2 id="pc-title" tabindex="-1">${W.passport}</h2>${worlds('map', state.map)}${progress()}<p>${W.delivery(here(state.cards).length, all().length)}</p>
         <p class="stakes">${W.legend}</p>
         <div class="visas">${been.map(card).join('')}</div>
         ${rest.length ? `<h3>${W.toVisit}</h3><div class="visas">${rest.map(card).join('')}</div>` : ''}
@@ -111,8 +117,9 @@ export function createPostcards({ openMenu, invited = () => null }) {
     },
 
     whole() {
-      return `<h2 class="title" id="pc-title" tabindex="-1">${W.whole}</h2>
-        <p>${W.wholeBody(P.possible(), state.trips)}</p><p>${W.wholeNext}</p>
+      const left = Object.keys(MAPS).find(map => map !== state.map && !state.apart[map]?.whole);
+      return `<h2 class="title" id="pc-title" tabindex="-1">${W.whole(state.map)}</h2>
+        <p>${W.wholeBody(P.possible(all()), state.trips)}</p><p>${W.wholeNext(left)}</p>
         <button class="btn" data-pc="done">${W.onward}</button>`;
     },
   };
@@ -121,15 +128,16 @@ export function createPostcards({ openMenu, invited = () => null }) {
 
   const views = {
     ask: () => views.home(),
-    home: () => ({ fit: [...state.been, state.at], names: names([state.at]) }),
-    passport: () => ({ fit: state.been, names: [] }),
+    where: () => ({ fit: Object.values(MAPS).map(map => map.home), names: [] }),
+    home: () => ({ fit: [...here(state.been), state.at], names: names([state.at]) }),
+    passport: () => ({ fit: here(state.been), names: [] }),
     country: () => ({ fit: [shown], lit: state.been.includes(shown) ? [] : [shown], names: names([shown]) }),
 
     choose: () => sees.ways({ at: state.at, to: state.to, options: state.trip.options, path: state.trip.path }, named),
     question: () => sees.question(state.trip.question, state.at, state.trip.path),
     verdict: () => sees.verdict(last.question, last.result, last.to, last.path),
     report() { const places = lost(state.report.missed); return { fit: [...state.report.path, ...places], path: state.report.path, lit: places, names: names([...places, ...state.report.done, state.at]) }; },
-    whole: () => ({ fit: ['pt', 'no', 'tr', 'ua'], names: [], party: true }),
+    whole: () => ({ fit: P.world(state).edges, names: [], party: true }),
   };
 
   /* Putting a screen up */
@@ -193,6 +201,15 @@ export function createPostcards({ openMenu, invited = () => null }) {
     menu: () => openMenu(),
     alone: () => go(),
     ...door.actions,
+    ask: () => door.ask(),
+    together: () => { screen = 'where'; draw('#pc-title'); },
+    with: map => door.actions.together(map),
+    // To another part of the world, from the first screen or from the passport.
+    map(map) {
+      if (!P.moveTo(state, map)) return;
+      save();
+      draw(`[data-pc="map:${map}"]`);
+    },
     go: () => { P.setOff(state); go(); },
     way: id => way(id, 'name'),
     next: () => go(),

@@ -12,22 +12,31 @@ const countries = {
   mk: ['a', 'Macedónia do Norte'], mt: ['', 'Malta'], nl: ['os', 'Países Baixos'], no: ['a', 'Noruega'], pl: ['a', 'Polónia'], pt: ['', 'Portugal'], ro: ['a', 'Roménia'],
   rs: ['a', 'Sérvia'], ru: ['a', 'Rússia'], se: ['a', 'Suécia'], si: ['a', 'Eslovénia'], sk: ['a', 'Eslováquia'], sm: ['', 'São Marinho'], tr: ['a', 'Turquia'], ua: ['a', 'Ucrânia'],
   va: ['o', 'Vaticano'], xk: ['o', 'Kosovo'],
+
+  ao: ['', 'Angola'], bf: ['o', 'Burkina Faso'], bi: ['o', 'Burundi'], bj: ['o', 'Benim'], bw: ['o', 'Botsuana'], cd: ['a', 'RD Congo'], cf: ['a', 'República Centro-Africana'],
+  cg: ['o', 'Congo'], ci: ['a', 'Costa do Marfim'], cm: ['os', 'Camarões'], cv: ['', 'Cabo Verde'], dj: ['o', 'Jibuti'], dz: ['a', 'Argélia'], eg: ['o', 'Egito'], er: ['a', 'Eritreia'],
+  et: ['a', 'Etiópia'], ga: ['o', 'Gabão'], gh: ['o', 'Gana'], gm: ['a', 'Gâmbia'], gn: ['a', 'Guiné'], gq: ['a', 'Guiné Equatorial'], gw: ['a', 'Guiné-Bissau'], ke: ['o', 'Quénia'],
+  km: ['as', 'Comores'], lr: ['a', 'Libéria'], ls: ['o', 'Lesoto'], ly: ['a', 'Líbia'], ma: ['', 'Marrocos'], mg: ['', 'Madagáscar'], ml: ['o', 'Mali'], mr: ['a', 'Mauritânia'],
+  mu: ['a', 'Maurícia'], mw: ['o', 'Maláui'], mz: ['', 'Moçambique'], na: ['a', 'Namíbia'], ne: ['o', 'Níger'], ng: ['a', 'Nigéria'], rw: ['o', 'Ruanda'], sc: ['as', 'Seicheles'],
+  sd: ['o', 'Sudão'], sl: ['a', 'Serra Leoa'], sn: ['o', 'Senegal'], so: ['a', 'Somália'], ss: ['o', 'Sudão do Sul'], st: ['', 'São Tomé e Príncipe'], sz: ['', 'Essuatíni'],
+  td: ['o', 'Chade'], tg: ['o', 'Togo'], tn: ['a', 'Tunísia'], tz: ['a', 'Tanzânia'], ug: ['o', 'Uganda'], za: ['a', 'África do Sul'], zm: ['a', 'Zâmbia'], zw: ['o', 'Zimbabué'],
 };
 const article = id => countries[id][0], name = id => countries[id][1];
 const with_ = forms => id => `${forms[article(id)]}${name(id)}`;
-const the = with_({ '': '', a: 'a ', o: 'o ', os: 'os ' }), The = with_({ '': '', a: 'A ', o: 'O ', os: 'Os ' });
-const of = with_({ '': 'de ', a: 'da ', o: 'do ', os: 'dos ' });
-const to = with_({ '': 'a ', a: 'à ', o: 'ao ', os: 'aos ' });
+const the = with_({ '': '', a: 'a ', o: 'o ', os: 'os ', as: 'as ' }), The = with_({ '': '', a: 'A ', o: 'O ', os: 'Os ', as: 'As ' });
+const of = with_({ '': 'de ', a: 'da ', o: 'do ', os: 'dos ', as: 'das ' });
+const to = with_({ '': 'a ', a: 'à ', o: 'ao ', os: 'aos ', as: 'às ' });
 const into = id => `para ${the(id)}`;
-const in_ = with_({ '': 'em ', a: 'na ', o: 'no ', os: 'nos ' });
-const by = with_({ '': 'por ', a: 'pela ', o: 'pelo ', os: 'pelos ' });
-const many = id => article(id) === 'os';
+const in_ = with_({ '': 'em ', a: 'na ', o: 'no ', os: 'nos ', as: 'nas ' });
+const by = with_({ '': 'por ', a: 'pela ', o: 'pelo ', os: 'pelos ', as: 'pelas ' });
+const many = id => ['os', 'as'].includes(article(id));
 
 const winds = ['a norte', 'a nordeste', 'a leste', 'a sudeste', 'a sul', 'a sudoeste', 'a oeste', 'a noroeste'];
 const marks = { place: 'onde fica', capital: 'a capital', flag: 'a bandeira' };
 const rivers = {
   thames: 'Tamisa', seine: 'Sena', tagus: 'Tejo', danube: 'Danúbio', spree: 'Spree', vistula: 'Vístula', tiber: 'Tibre', vltava: 'Vltava', dnieper: 'Dniepre',
   manzanares: 'Manzanares', sava: 'Sava', aare: 'Aar', liffey: 'Liffey', amstel: 'Amstel', daugava: 'Daugava', neris: 'Neris',
+  nile: 'Nilo', niger: 'Níger', chari: 'Chari', ubangi: 'Ubangui', congo: 'Congo', zambezi: 'Zambeze', senegal: 'Senegal', volta: 'Volta', limpopo: 'Limpopo', orange: 'Orange',
 };
 // A capital e outras três cidades.
 const cities = {
@@ -42,8 +51,23 @@ const cities = {
   pl: 'Varsóvia, Cracóvia, Gdansk, Lodz', pt: 'Lisboa, Porto, Coimbra, Faro', ro: 'Bucareste, Cluj-Napoca, Timisoara, Brasov', rs: 'Belgrado, Novi Sad, Nis, Subotica',
   ru: 'Moscovo, São Petersburgo, Kazan, Sóchi', se: 'Estocolmo, Gotemburgo, Malmö, Uppsala', si: 'Liubliana, Maribor, Celje, Koper', sk: 'Bratislava, Kosice, Zilina, Nitra',
   sm: 'São Marinho', tr: 'Ancara, Istambul, Esmirna, Antália', ua: 'Kiev, Odessa, Lviv, Kharkiv', va: 'Vaticano', xk: 'Pristina, Prizren, Mitrovica, Gjilan',
+
+  ao: 'Luanda, Benguela, Huambo, Lubango', bf: 'Ouagadougou, Bobo-Dioulasso, Koudougou, Banfora', bi: 'Gitega, Bujumbura, Ngozi, Rumonge', bj: 'Porto Novo, Cotonou, Parakou, Abomey',
+  bw: 'Gaborone, Francistown, Maun, Kasane', cd: 'Kinshasa, Lubumbashi, Kisangani, Goma', cf: 'Bangui, Berbérati, Bambari, Bouar', cg: 'Brazzaville, Pointe-Noire, Dolisie, Ouesso',
+  ci: 'Yamoussoukro, Abidjan, Bouaké, San Pedro', cm: 'Yaoundé, Douala, Garoua, Bamenda', cv: 'Praia, Mindelo, Assomada, Espargos', dj: 'Jibuti', dz: 'Argel, Orão, Constantina, Annaba',
+  eg: 'Cairo, Alexandria, Luxor, Assuão', er: 'Asmara, Massawa, Keren, Assab', et: 'Adis Abeba, Gondar, Lalibela, Dire Dawa', ga: 'Libreville, Port-Gentil, Franceville, Lambaréné',
+  gh: 'Acra, Kumasi, Tamale, Takoradi', gm: 'Banjul, Serekunda, Brikama, Bakau', gn: 'Conacri, Kankan, Labé, Kindia', gq: 'Ciudad de la Paz, Bata, Ebebiyín, Mongomo', gw: 'Bissau',
+  ke: 'Nairobi, Mombaça, Kisumu, Nakuru', km: 'Moroni, Mutsamudu, Fomboni, Domoni', lr: 'Monróvia, Buchanan, Gbarnga, Harper', ls: 'Maseru, Mafeteng, Teyateyaneng, Mokhotlong',
+  ly: 'Trípoli, Bengasi, Misrata, Tobruk', ma: 'Rabat, Casablanca, Marraquexe, Fez', mg: 'Antananarivo, Toamasina, Antsirabe, Mahajanga', ml: 'Bamako, Tombuctu, Gao, Mopti',
+  mr: 'Nouakchott, Nouadhibou, Atar, Chinguetti', mu: 'Port Louis, Curepipe, Quatre Bornes, Mahébourg', mw: 'Lilongwe, Blantyre, Mzuzu, Zomba', mz: 'Maputo, Beira, Nampula, Quelimane',
+  na: 'Windhoek, Swakopmund, Walvis Bay, Lüderitz', ne: 'Niamey, Agadez, Zinder, Maradi', ng: 'Abuja, Lagos, Kano, Ibadan', rw: 'Kigali, Musanze, Huye, Rubavu',
+  sc: 'Victoria, Anse Royale, Beau Vallon, Takamaka', sd: 'Cartum, Omdurman, Kassala, Nyala', sl: 'Freetown, Bo, Kenema, Makeni', sn: 'Dacar, Thiès, Saint-Louis, Ziguinchor',
+  so: 'Mogadíscio, Kismayo, Baidoa, Bosaso', ss: 'Juba, Malakal, Wau, Bor', st: 'São Tomé', sz: 'Mbabane, Manzini, Siteki, Nhlangano', td: 'N’Djamena, Moundou, Abéché, Sarh',
+  tg: 'Lomé, Sokodé, Kara, Kpalimé', tn: 'Tunes, Sfax, Sousse, Bizerta', tz: 'Dodoma, Dar es Salaam, Arusha, Mwanza', ug: 'Kampala, Entebbe, Jinja, Gulu',
+  za: 'Pretória, Joanesburgo, Durban, Kimberley', zm: 'Lusaca, Livingstone, Ndola, Kitwe', zw: 'Harare, Bulawayo, Mutare, Masvingo',
 };
 for (const id in cities) cities[id] = cities[id].split(', ');
+const capital = id => `${id === 'eg' ? 'o ' : ''}${cities[id][0]}`; // só o Cairo tem artigo
 const days = n => `${n} dias`;
 const cards = n => n === 1 ? '1 postal' : `${n} postais`;
 
@@ -54,6 +78,7 @@ export default {
     rm: 'Romanche', el: 'Grego', tr: 'Turco', cs: 'Checo', da: 'Dinamarquês', et: 'Estónio', es: 'Espanhol', fi: 'Finlandês', sv: 'Sueco', en: 'Inglês', hu: 'Húngaro', ga: 'Irlandês',
     is: 'Islandês', lt: 'Lituano', lb: 'Luxemburguês', lv: 'Letão', ro: 'Romeno', cnr: 'Montenegrino', mk: 'Macedónio', mt: 'Maltês', no: 'Norueguês', pl: 'Polaco', pt: 'Português',
     sl: 'Esloveno', sk: 'Eslovaco', uk: 'Ucraniano', la: 'Latim',
+    ar: 'Árabe', sw: 'Suaíli', am: 'Amárico', so: 'Somali', ti: 'Tigrínia', mg: 'Malgaxe', rw: 'Quiniaruanda', rn: 'Quirúndi', ha: 'Haúça', zu: 'Zulu', st: 'Sesoto', ss: 'Suázi',
   },
   flags: {
     ad: 'Azul, amarelo e vermelho, na vertical, com um brasão', al: 'Vermelha, com uma águia preta de duas cabeças', at: 'Vermelho, branco e vermelho, na horizontal',
@@ -72,6 +97,31 @@ export default {
     se: 'Azul, com uma cruz amarela de ponta a ponta', si: 'Branco, azul e vermelho, na horizontal, com montanhas num escudo', sk: 'Branco, azul e vermelho, na horizontal, com uma cruz dupla num escudo',
     sm: 'Branco e azul-claro, na horizontal, com torres num brasão', tr: 'Vermelha, com uma lua e uma estrela brancas', ua: 'Azul em cima e amarelo em baixo',
     va: 'Quadrada, amarela e branca, com duas chaves cruzadas', xk: 'Azul, com o mapa do país a dourado e seis estrelas',
+
+    ao: 'Vermelho em cima e preto em baixo, com meia roda dentada, uma catana e uma estrela amarelas', bf: 'Vermelho em cima e verde em baixo, com uma estrela amarela no meio',
+    bi: 'Cruz branca de canto a canto, entre vermelho e verde, com três estrelas num círculo', bj: 'Verde ao lado, e amarelo por cima de vermelho',
+    bw: 'Azul-clara, com uma risca preta de margens brancas no meio', cd: 'Azul-clara, com uma faixa vermelha de canto a canto e uma estrela amarela',
+    cf: 'Azul, branco, verde e amarelo, na horizontal, com uma faixa vermelha ao alto e uma estrela', cg: 'Verde e vermelho, com uma faixa amarela de canto a canto',
+    ci: 'Laranja, branco e verde, na vertical', cm: 'Verde, vermelho e amarelo, na vertical, com uma estrela amarela', cv: 'Azul, com riscas brancas e vermelha e uma roda de dez estrelas',
+    dj: 'Azul-claro e verde, na horizontal, com uma estrela vermelha num triângulo branco', dz: 'Verde e branco, na vertical, com uma lua e uma estrela vermelhas',
+    eg: 'Vermelho, branco e preto, na horizontal, com uma águia dourada', er: 'Um triângulo vermelho entre verde e azul, com um ramo amarelo',
+    et: 'Verde, amarelo e vermelho, na horizontal, com uma estrela amarela num círculo azul', ga: 'Verde, amarelo e azul, na horizontal', gh: 'Vermelho, amarelo e verde, na horizontal, com uma estrela preta',
+    gm: 'Vermelho, azul e verde, na horizontal, separados por riscas brancas', gn: 'Vermelho, amarelo e verde, na vertical',
+    gq: 'Verde, branco e vermelho, na horizontal, com um triângulo azul e uma árvore num escudo', gw: 'Vermelho ao lado, com uma estrela preta, e amarelo por cima de verde',
+    ke: 'Preto, vermelho e verde, na horizontal, com um escudo e duas lanças', km: 'Quatro riscas, com uma lua e quatro estrelas brancas num triângulo verde',
+    lr: 'Riscas vermelhas e brancas, com uma estrela branca num quadrado azul', ls: 'Azul, branco e verde, na horizontal, com um chapéu preto',
+    ly: 'Vermelho, preto e verde, na horizontal, com uma lua e uma estrela brancas', ma: 'Vermelha, com o desenho de uma estrela verde', mg: 'Branco ao lado, e vermelho por cima de verde',
+    ml: 'Verde, amarelo e vermelho, na vertical', mr: 'Verde, com uma lua deitada e uma estrela amarelas, entre duas riscas vermelhas', mu: 'Vermelho, azul, amarelo e verde, na horizontal',
+    mw: 'Preto, vermelho e verde, na horizontal, com um sol vermelho a nascer', mz: 'Verde, preto e amarelo, com uma estrela, um livro, uma enxada e uma arma num triângulo vermelho',
+    na: 'Azul e verde, com uma faixa vermelha de canto a canto e um sol amarelo', ne: 'Laranja, branco e verde, na horizontal, com um círculo laranja', ng: 'Verde, branco e verde, na vertical',
+    rw: 'Azul-claro, amarelo e verde, na horizontal, com um sol amarelo ao canto', sc: 'Raios azul, amarelo, vermelho, branco e verde, a sair do mesmo canto',
+    sd: 'Vermelho, branco e preto, na horizontal, com um triângulo verde', sl: 'Verde, branco e azul, na horizontal', sn: 'Verde, amarelo e vermelho, na vertical, com uma estrela verde',
+    so: 'Azul-clara, com uma estrela branca no meio', ss: 'Preto, vermelho e verde, na horizontal, com uma estrela amarela num triângulo azul',
+    st: 'Verde, amarelo e verde, na horizontal, com duas estrelas pretas e um triângulo vermelho', sz: 'Azul, amarelo e vermelho-escuro, na horizontal, com um escudo preto e branco e lanças',
+    td: 'Azul-escuro, amarelo e vermelho, na vertical', tg: 'Riscas verdes e amarelas, com uma estrela branca num quadrado vermelho', tn: 'Vermelha, com uma lua e uma estrela vermelhas num círculo branco',
+    tz: 'Verde e azul, com uma faixa preta de margens amarelas, de canto a canto', ug: 'Seis riscas pretas, amarelas e vermelhas, com uma ave num círculo branco',
+    za: 'Um Y verde deitado, entre vermelho e azul, com um triângulo preto', zm: 'Verde, com uma águia laranja e três riscas ao canto: vermelha, preta e laranja',
+    zw: 'Sete riscas, com uma ave amarela e uma estrela vermelha num triângulo branco',
   },
   facts: {
     ad: 'Andorra fica no meio dos Pirenéus e tem dois príncipes ao mesmo tempo: o bispo de Urgel, em Espanha, e o presidente de França.',
@@ -121,9 +171,65 @@ export default {
     ua: 'A Ucrânia é o maior país que fica todo na Europa.',
     va: 'O Vaticano é o país mais pequeno do mundo e fica dentro da cidade de Roma.',
     xk: 'O Kosovo é um dos países mais novos do mundo: declarou a independência em 2008.',
+
+    ao: 'Nas quedas de Calandula, em Angola, o rio Lucala cai de mais de cem metros de altura.',
+    bf: 'De dois em dois anos, Ouagadougou, a capital do Burkina Faso, recebe um grande festival de cinema africano: o FESPACO.',
+    bi: 'No Burundi, tocar tambor é uma arte antiga. Toca-se em grupo, a cantar e a dançar.',
+    bj: 'Em Ganvié, no Benim, as casas estão sobre estacas, no meio de um lago. Vai-se de barco para todo o lado.',
+    bw: 'O Botsuana é o país do mundo com mais elefantes: são cerca de 130 mil.',
+    cd: 'O ocapi tem riscas como a zebra, mas é parente da girafa. Em liberdade, só vive na RD Congo.',
+    cf: 'Na República Centro-Africana há uma clareira onde se juntam, todos os dias, dezenas de elefantes-da-floresta.',
+    cg: 'Brazzaville e Kinshasa são duas capitais frente a frente: só as separa o rio Congo.',
+    ci: 'A Costa do Marfim é o país que mais cacau produz. Talvez o teu chocolate tenha começado lá.',
+    cm: 'Em 1472, navegadores portugueses viram tantos camarões num rio que lhe chamaram rio dos Camarões. O nome ficou no país.',
+    cv: 'A morna, a música que Cesária Évora cantou pelo mundo, é de Cabo Verde e é Património Cultural Imaterial da Humanidade.',
+    dj: 'O lago Assal, no Jibuti, é o ponto mais baixo de África: fica 155 metros abaixo do nível do mar.',
+    dz: 'A Argélia é o maior país de África. Mais de quatro quintos são deserto do Saara.',
+    eg: 'A Grande Pirâmide de Gizé, no Egito, foi a construção mais alta do mundo durante mais de 3800 anos.',
+    er: 'Em Asmara, a capital da Eritreia, há uma antiga bomba de gasolina em forma de avião. É de 1938.',
+    et: 'O café nasceu nas florestas da Etiópia. Só muito depois se espalhou pelo mundo.',
+    ga: 'Cerca de nove décimos do Gabão são floresta, onde vivem elefantes, gorilas e mandris.',
+    gh: 'No Gana tece-se o kente: tiras estreitas e coloridas, cosidas umas às outras. Cada padrão tem um significado.',
+    gm: 'A Gâmbia é o país mais pequeno da África continental: uma tira de terra de cada lado de um rio.',
+    gn: 'Três grandes rios nascem na Guiné: o Níger, o Senegal e o Gâmbia.',
+    gq: 'Em janeiro de 2026, a capital da Guiné Equatorial passou de Malabo, numa ilha, para Ciudad de la Paz, no continente.',
+    gw: 'Nas ilhas Bijagós, na Guiné-Bissau, há hipopótamos que também nadam no mar.',
+    ke: 'Todos os anos, mais de um milhão de gnus andam entre a Tanzânia e o Quénia, à procura de erva fresca.',
+    km: 'Julgava-se que o celacanto, um peixe, estava extinto há milhões de anos. Afinal, vive no mar das Comores.',
+    lr: 'A Libéria é independente desde 1847. Fundaram-na pessoas negras vindas dos Estados Unidos, muitas delas antes escravizadas.',
+    ls: 'O Lesoto fica todo dentro da África do Sul, e todo acima dos mil metros de altitude.',
+    ly: 'Léptis Magna, uma cidade romana na Líbia, esteve séculos debaixo da areia. Por isso chegou tão bem conservada até hoje.',
+    ma: 'Em Fez, em Marrocos, tingem-se peles à mão em tanques de pedra redondos, como há centenas de anos.',
+    mg: 'Os lémures são de Madagáscar. Há mais de cem espécies, e a mais pequena cabe na tua mão.',
+    ml: 'A Grande Mesquita de Djenné, no Mali, é toda de adobe. Todos os anos, os habitantes juntam-se para lhe pôr barro novo.',
+    mr: 'Na Mauritânia, um comboio carregado de ferro atravessa o deserto. Pode ter mais de dois quilómetros de comprimento.',
+    mu: 'O dodó, uma ave grande que não voava, só existia na Maurícia. Desapareceu no século XVII.',
+    mw: 'No lago Maláui vivem centenas de espécies de peixes que não existem em mais lado nenhum.',
+    mz: 'A Ilha de Moçambique deu o nome ao país e foi a capital até 1898. Uma ponte liga-a a terra.',
+    na: 'O deserto do Namibe é um dos mais antigos do mundo. Tem dunas com mais de 300 metros de altura.',
+    ne: 'As últimas girafas da África Ocidental vivem no Níger. Eram cerca de 50 em 1996, e hoje são mais de 600.',
+    ng: 'A Nigéria é o país de África com mais gente: mais de 200 milhões de pessoas.',
+    rw: 'No último sábado de cada mês, os ruandeses juntam-se para limpar ruas e plantar árvores. Chama-se umuganda.',
+    sc: 'No atol de Aldabra, nas Seicheles, vivem mais de cem mil tartarugas-gigantes.',
+    sd: 'No Sudão há mais pirâmides do que no Egito. São mais de duzentas, mais pequenas e mais inclinadas.',
+    sl: 'Foram navegadores portugueses que, no século XV, deram o nome de Serra Leoa às montanhas junto ao mar.',
+    sn: 'O ponto mais a oeste da África continental fica em Dacar, a capital do Senegal.',
+    so: 'A Somália tem a costa mais comprida da África continental: mais de 3000 quilómetros.',
+    ss: 'O Sudão do Sul é independente desde 2011. O Nilo forma lá um dos maiores pântanos do mundo, cheio de aves.',
+    st: 'A linha do equador passa no ilhéu das Rolas, em São Tomé e Príncipe. Ali podes ter um pé em cada metade da Terra.',
+    sz: 'Em 2018 o rei mudou o nome do país: a Suazilândia passou a chamar-se Essuatíni, a terra dos suázis.',
+    td: 'O arco de Aloba, no deserto do Chade, foi escavado pela natureza. Tem cerca de 120 metros de altura.',
+    tg: 'No norte do Togo há casas de barro com torres e celeiros no telhado. Parecem pequenos castelos.',
+    tn: 'Em El Jem, na Tunísia, há um anfiteatro romano onde cabiam cerca de 35 mil pessoas.',
+    tz: 'O Quilimanjaro, na Tanzânia, é a montanha mais alta de África. Tem 5895 metros, e gelo no cimo.',
+    ug: 'Só há cerca de mil gorilas-da-montanha no mundo. Perto de metade vive em florestas do Uganda.',
+    za: 'Na África do Sul há praias com pinguins. Muitos vivem perto da Cidade do Cabo.',
+    zm: 'Às cataratas Vitória, entre a Zâmbia e o Zimbabué, também chamam Mosi-oa-Tunya: «o fumo que troveja».',
+    zw: 'As muralhas do Grande Zimbabué, uma cidade antiga, são de pedra sem nada a colá-la. Deram o nome ao país.',
   },
 
-  how: (seconds, n) => `Tens um saco de postais para entregar pela Europa. Cada viagem dura ${days(n)}: escolhes o caminho e respondes a uma pergunta por dia. Se acertares, segues para o país seguinte. Tens ${seconds} segundos para cada resposta.`,
+  maps: { eu: 'Europa', af: 'África' }, world: 'Por onde queres viajar?',
+  how: (seconds, n, map) => `Tens um saco de postais para entregar ${{ eu: 'pela Europa', af: 'por África' }[map]}. Cada viagem dura ${days(n)}: escolhes o caminho e respondes a uma pergunta por dia. Se acertares, segues para o país seguinte. Tens ${seconds} segundos para cada resposta.`,
   start: 'Começar a viagem', another: 'Nova viagem',
   carrying: id => `Levas um postal ${into(id)}.`,
   address: id => `Postal ${into(id)}`,
@@ -141,7 +247,7 @@ export default {
     flag: id => `Qual é a bandeira ${of(id)}?`,
     border: id => `Qual destes países faz fronteira com ${the(id)}?`,
     language: id => `Qual destas línguas é oficial ${in_(id)}?`,
-    river: id => `Que rio passa em ${cities[id][0]}, a capital ${of(id)}?`,
+    river: id => `Que rio passa ${id === 'eg' ? 'no' : 'em'} ${cities[id][0]}, a capital ${of(id)}?`,
     shape: id => `Qual destas é a forma ${of(id)}?`,
   },
   // Para quem não vê o mapa nem os desenhos.
@@ -166,7 +272,7 @@ export default {
     stamps: n => n === 1 ? '1 carimbo novo no passaporte' : `${n} carimbos novos no passaporte`,
     learn: 'Para a próxima viagem',
     places: ids => `A amarelo no mapa: ${ids.map(name).join(', ')}.`,
-    capital: id => `A capital ${of(id)} é ${cities[id][0]}.`,
+    capital: id => `A capital ${of(id)} é ${capital(id)}.`,
     flag: id => `Esta é a bandeira ${of(id)}.`,
     waiting: id => `O postal ${into(id)} fica no saco para a próxima viagem.`,
   },
@@ -175,16 +281,17 @@ export default {
   stamps: (n, all) => `${n} de ${all} carimbos`,
   delivery: (n, all) => `${n} de ${all} postais entregues`,
   best: n => `O teu recorde é de ${cards(n)} numa viagem.`,
-  legend: 'Cada país tem três carimbos: onde fica, a capital e a bandeira. Se a capital tiver o mesmo nome do país, são só dois.',
+  legend: 'Cada país tem três carimbos: onde fica, a capital e a bandeira. Se o nome do país já disser a capital, são só dois.',
   toVisit: 'Por visitar',
   more: n => n === 1 ? 'Há mais 1 país à tua espera. Aparece quando conheceres bem estes.' : `Há mais ${n} países à tua espera. Aparecem quando conheceres bem estes.`,
   stamped: list => list.length ? `Carimbos: ${list.map(m => marks[m]).join(', ')}` : 'Ainda sem carimbos',
   capital: 'Capital', flag: 'Bandeira', unknown: 'Por descobrir',
   noCard: id => `Quando entregares um postal ${in_(id)}, ele aparece aqui.`,
 
-  whole: 'Conheces a Europa toda!',
+  whole: map => `Conheces ${{ eu: 'a Europa', af: 'a África' }[map]} toda!`,
   wholeBody: (stamps, trips) => `Juntaste os <b>${stamps}</b> carimbos do passaporte, em <b>${trips}</b> viagens.`,
-  wholeNext: 'Podes continuar a viajar, para não te esqueceres de nada.',
+  // left: outro mapa ainda por completar.
+  wholeNext: left => left ? `Ainda há outro mapa à tua espera: ${{ eu: 'a Europa', af: 'África' }[left]}.` : 'Podes continuar a viajar, para não te esqueceres de nada.',
 
   friends: {
     ...shared('Rota dos Postais'),

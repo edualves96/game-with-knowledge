@@ -6,6 +6,6 @@ export const TRAIL = 'postcard-trail', TABLE = 'postcard-trail-friends';
 export function loadTrail() {
   try {
     const saved = JSON.parse(localStorage.getItem(TRAIL));
-    return saved?.v === 1 ? saved : null;
+    return saved?.v === 1 ? { map: 'eu', apart: {}, ...saved } : null; // at first there was only Europe
   } catch { return null; }
 }

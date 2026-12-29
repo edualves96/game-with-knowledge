@@ -6,7 +6,7 @@ There are nine games, all played by answering questions:
 
 - **Age of Quests** (Era das Missões in Portuguese): build a town through four Ages, train soldiers, and send them hunting or raiding.
 - **Tactical Knowledge** (Conhecimento Tático): take a football player from a village team to the Planet Cup. Alone, or against a friend.
-- **Postcard Trail** (Rota dos Postais): deliver postcards across Europe, learning where each country is, its capital and its flag. Alone, or with up to three friends with the same postcards.
+- **Postcard Trail** (Rota dos Postais): deliver postcards across Europe or Africa, learning where each country is, its capital and its flag. Alone, or with up to three friends with the same postcards.
 - **Sum Street** (Rua das Contas): throw a die, walk round a street and buy its shops, doing the sums of every purchase and every customer. Alone, or with up to three friends.
 - **Isle of Answers** (Ilha dos Saberes): fill an island with houses. Every land has a subject, and right answers give the wood, stone and wheat to build with. Alone, or with up to three friends on the same island.
 - **Mystery Footprint** (Pegada Misteriosa): find out which of nine animals left a footprint, turning over the ones that do not match each clue. Alone, or with a friend on the same team.
@@ -38,8 +38,8 @@ Then open http://localhost:4310. Node is the only requirement; there is nothing 
 | Clubs, salaries, stars, length of a match, and the prices of the looks in Tactical Knowledge | `js/football/config.js` |
 | Questions in each half, right answers for a goal, and penalties of Tactical Knowledge with a friend | the top of `js/football/together.js`. If the same moves would then give another game, add one to `RULES` |
 | Every word of Tactical Knowledge with a friend. The others are in `js/lang/` | `js/football/words/pt.js` and `js/football/words/en.js` |
-| Countries, neighbours, languages and rivers in Postcard Trail, and which countries each age begins with | `js/postcards/facts.js` |
-| The countries and the postcards of a game of Postcard Trail with friends | the top of `js/postcards/together.js`. If the same moves would then give another game, add one to `RULES`. A change to the countries that ages 6 to 9 begin with, or to their neighbours, does |
+| Maps, countries, neighbours, languages and rivers in Postcard Trail, and which countries each age begins with | `js/postcards/facts.js` |
+| The countries and the postcards of a game of Postcard Trail with friends | the top of `js/postcards/together.js`. If the same moves would then give another game, give that map a number in `RULES` that was never used before. A change to the countries that ages 6 to 9 begin with, or to their neighbours, does |
 | Every word of Postcard Trail: countries, cities, facts, descriptions of the flags | `js/postcards/words/pt.js` and `js/postcards/words/en.js` |
 | Sums of Sum Street: the kinds, which ones each age gets and with what numbers | `js/street/sums.js` |
 | Throws in a day, prices, tips and how the neighbours behave in Sum Street | the top of `js/street/engine.js` |
@@ -72,7 +72,7 @@ Then open http://localhost:4310. Node is the only requirement; there is nothing 
 | Rules | `js/engine.js`, and `engine.js` in `js/football/`, `js/postcards/`, `js/street/`, `js/island/`, `js/footprint/`, `js/express/`, `js/whales/` and `js/lighthouse/` |
 | Screens | `js/main.js` (Age of Quests, and what the home page remembers about you), `js/football/game.js`, with the moving pitch in `js/football/pitch.js` and the game with a friend in `js/football/friends.js`, `js/postcards/game.js`, with the moving map in `js/postcards/atlas.js`, the game with friends in `js/postcards/friends.js` and what is the same in both in `js/postcards/parts.js`, `js/street/game.js`, with the moving street in `js/street/stage.js` and the game with friends in `js/street/friends.js`, `js/island/game.js`, with the moving island in `js/island/stage.js` and the game with friends in `js/island/friends.js`, `js/footprint/game.js`, with the cards in `js/footprint/stage.js` and the game with a friend in `js/footprint/friends.js`, `js/express/game.js`, with the train in `js/express/stage.js` and the game with friends in `js/express/friends.js`, `js/whales/game.js`, with the sea in `js/whales/stage.js` and the game with a friend in `js/whales/friends.js`, and `js/lighthouse/game.js`, with the lamps in `js/lighthouse/stage.js` |
 
-The map of Postcard Trail, `js/postcards/map.js`, is made by `tools/make-map.js` from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. Its borders are the ones Portugal recognises.
+The map of Postcard Trail, `js/postcards/map.js`, is made by `tools/make-map.js` from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. Its borders are the ones Portugal recognises. Western Sahara, whose future the United Nations still have to settle, is drawn without a name.
 
 The web pages (every `index.html`, `404.html`, `sitemap.xml` and the pictures in `art/`) are written by `npm run release`, so change the files above and not the pages themselves. The two `art/share-*.png`, shown when someone shares a link, are plain images.
 
@@ -116,7 +116,7 @@ Seven games can be played with friends, each person on their own device:
 - History Express, two to four people and one train. They take turns placing wagons, and guess where the wagons of the others go while they wait. One of them wins.
 - Times Table Ahoy, two people. Each hides four whales and looks for the ones of the other, at the same time and with the same number of sums. One of them wins.
 - Mystery Footprint, two people on the same team. They get the same clues at the same time, and one right answer is enough.
-- Postcard Trail, two to four people. They set off from the same country with the same postcards and travel at the same time, each on a way of their own. Whoever delivers the most wins.
+- Postcard Trail, two to four people. Whoever opens the room chooses Europe or Africa. They set off from the same country with the same postcards and travel at the same time, each on a way of their own. Whoever delivers the most wins.
 - Tactical Knowledge, two people with a team each. Whoever has the ball chooses a side, the other chooses the side to close, and both answer at the same time. One of them wins, sometimes on penalties.
 
 To set it up, paste all of `database/together.sql` in the SQL Editor of the same Supabase project and run it once, after `database/ranking.sql`. Then do the same with `database/together-2.sql`, which opens rooms for more games than Sum Street.

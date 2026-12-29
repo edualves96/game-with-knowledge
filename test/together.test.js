@@ -250,6 +250,30 @@ test('what goes wrong when coming in is told', () => pretend(async ({ room, db, 
   assert.equal(kept.room, undefined);
 }));
 
+test('an invitation leads to the trip the room is for, when a game has more than one', () => pretend(async ({ room, db, asked }) => {
+  const Room = room.constructor, host = new Room({ game: 'postcards', rules: [2, 1, 2], places: 4, place: 'other', on: { news() {}, gone() {}, trouble() {} } }), joins = () => asked.filter(([name]) => name === 'join_room').map(([, { rules }]) => rules);
+  db.answer = (name, { rules }) => rules === 2 ? { code: 482915, line: LINE, game: 'postcards', rules: 2, places: 4, round: 1, luck: null, seat: 0, in: true, first: 0, seats: [], moves: [] } : { problem: 'rules', rules: 2 };
+  assert.equal(await host.open(), null, 'a new room is for the first one');
+  host.end();
+  assert.equal(await room.join(482915), 'rules', 'a device that only knows the first trip cannot go on this one');
+  assert.deepEqual([room.rules, joins()], [1, [1]]);
+  const guest = new Room({ game: 'postcards', rules: [1, 2], places: 4, place: 'other', on: { news() {}, gone() {}, trouble() {} } });
+  assert.equal(await guest.join(482915), null);
+  assert.deepEqual([guest.rules, joins()], [2, [1, 1, 2]]);
+  guest.end();
+  // Whoever already has a seat gets the room at once, whatever they asked for.
+  const seated = db.answer(null, { rules: 2 }), back = new Room({ game: 'postcards', rules: [1, 1, 2], places: 4, place: 'other', on: { news() {}, gone() {}, trouble() {} } });
+  db.answer = () => seated;
+  assert.equal(await back.resume(), null, 'the page was closed and is open again');
+  assert.equal(back.rules, 2);
+  back.end();
+  assert.equal(await room.join(482915), 'rules');
+  db.answer = () => ({ problem: 'rules', rules: 1 });
+  const other = new Room({ game: 'postcards', rules: [1, 2], places: 4, place: 'other', on: { news() {}, gone() {}, trouble() {} } });
+  assert.equal(await other.join(482915), 'rules', 'and it does not go on asking for ever');
+  other.end();
+}));
+
 test('closing the page keeps the seat, and leaving does too, but does not open the game by itself again', () => pretend(async ({ room, page, asked, kept }) => {
   const { TABLE } = await import('../js/street/save.js'), { waits } = await import('../js/together/save.js'), tableWaits = () => waits(TABLE);
   await room.join(482915);

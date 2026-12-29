@@ -14,9 +14,11 @@ const name = () => { newcomer(); return player().name; };
 
 export class Room {
   // place: where it is remembered on this device. on: { news(answer), gone(), trouble(yes) }.
+  // rules: the number of the rules, or a list when the game has more than one kind of trip. A new room is of the first kind, and with an
+  // invitation the room says which one it is.
   // pace: how the game is going, asked before each look: { every: milliseconds or nothing, here: false if nobody touches anything for long }.
   constructor({ game, rules, places, place, on, pace = () => ({ here: true }) }) {
-    Object.assign(this, { game, rules, places, place, on, pace, view: null, moves: [], notes: {}, turn: Promise.resolve(), live: 0 });
+    Object.assign(this, { game, known: [rules].flat(), rules: [rules].flat()[0], places, place, on, pace, view: null, moves: [], notes: {}, turn: Promise.resolve(), live: 0 });
     document.addEventListener('visibilitychange', this.back = () => this.look());
     addEventListener('pageshow', this.shown = e => { if (e.persisted && this.key) this.enter(); });
     addEventListener('pagehide', this.hide = () => this.pause());
@@ -63,8 +65,13 @@ export class Room {
   async come(key, ask) {
     let answer;
     try { answer = await ask(); } catch { return 'offline'; }
+    if (answer?.problem === 'rules' && answer.rules !== this.rules && this.known.includes(answer.rules)) {
+      this.rules = answer.rules;
+      return this.come(key, ask);
+    }
     if (!answer || answer.problem) return answer?.problem ?? 'none';
-    if (answer.rules !== this.rules) return 'rules';
+    if (!this.known.includes(answer.rules)) return 'rules';
+    this.rules = answer.rules; // with a seat there already, it answers whatever was asked for
     if (key !== this.key) { this.moves = []; this.view = null; }
     Object.assign(this, { key, code: answer.code, left: false });
     this.keep();

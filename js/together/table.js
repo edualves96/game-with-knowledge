@@ -93,12 +93,12 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
     retry = again;
     put('failed', undefined, 'offline');
   }
-  function sit() {
+  function sit(use = rules) {
     room?.end();
     clearTimeout(minder);
     [luck, names, seated, trouble, minding] = [null, {}, [], false, null];
     on.clear();
-    room = new Room({ game, rules, places, place, pace, on: { news: heard, gone, trouble: yes => { if (trouble !== yes) { trouble = yes; warn(); } } } });
+    room = new Room({ game, rules: use, places, place, pace, on: { news: heard, gone, trouble: yes => { if (trouble !== yes) { trouble = yes; warn(); } } } });
   }
   function byInvitation(code) {
     sit();
@@ -227,11 +227,12 @@ export function createTable({ F, id, root, game, rules, places, place, back, on 
       if (wanted !== null) minder = setTimeout(() => { minding = null; room?.move(what, { still }); }, TAKE + [...others].sort().indexOf(me) * OTHERS);
     },
 
+    // use: the numbers of the rules for this time, when the game has more than one. The first one is for a new room.
     // how: 'open' a room, 'code' to type one, 'resume' the one that was going on, or the number of an invitation.
-    open(how) {
+    open(how, use) {
       active = true;
       if (Number.isInteger(how)) return byInvitation(how);
-      sit();
+      sit(use);
       if (how === 'code') return typing();
       const start = () => { returned = true; enter(() => how === 'open' ? room.open() : room.resume(), problem => problem === 'offline' ? failed(start) : (how === 'resume' && room.forget(), leaveTo(how === 'resume' && ['none', 'started'].includes(problem) ? 'over' : problem))); };
       start();

@@ -6,7 +6,7 @@ import { BANDS, LINKS, POINTS, RULES } from '../js/config.js';
 import { MATCH, STARS, STARS_NEEDED } from '../js/football/config.js';
 import { HALF, KICKS } from '../js/football/together.js';
 import { DAYS } from '../js/postcards/engine.js';
-import { COUNTRIES, LEVELS } from '../js/postcards/facts.js';
+import { MAPS } from '../js/postcards/facts.js';
 import { MOST as POSTIES } from '../js/postcards/together.js';
 import { THROWS, plots } from '../js/street/engine.js';
 import { MOST as ISLANDERS, QUESTIONS as SHARED } from '../js/island/together.js';
@@ -53,7 +53,7 @@ export default {
       picture: 'Um campo de futebol visto de cima, em que os jogadores são caricas com cara.',
     },
     postcards: {
-      name: words.postcards.title, about: 'Entrega postais pela Europa. Cada resposta certa leva-te ao país seguinte.',
+      name: words.postcards.title, about: 'Entrega postais pela Europa e por África. Cada resposta certa leva-te ao país seguinte.',
       facts: 'Viagens de cerca de 4 minutos. Só tu ou com amigos.',
       picture: 'Um mapa da Europa com um carteiro de madeira, o caminho que já fez e uma caixa de correio vermelha.',
     },
@@ -116,9 +116,9 @@ export default {
     home: {
       slug: '',
       title: 'Jogos de cultura geral grátis | Joga com o Conhecimento',
-      description: 'Jogos educativos online e grátis, a partir dos 6 anos. Constrói uma vila, faz carreira no futebol, viaja pela Europa ou enche uma rua de lojas com o que sabes.',
+      description: 'Jogos educativos online e grátis, a partir dos 6 anos. Constrói uma vila, faz carreira no futebol, viaja pela Europa e por África ou enche uma rua de lojas.',
       heading: 'Jogos de cultura geral em\u00a0que o\u00a0que\u00a0sabes te leva mais longe',
-      intro: 'Constrói uma vila, faz carreira no futebol, entrega postais pela Europa, compra lojas, enche uma ilha de casas, segue pegadas de animais, põe a história por ordem, procura baleias com a tabuada ou descobre a palavra do dia. Jogos educativos grátis e sem anúncios, a partir dos 6 anos.',
+      intro: 'Constrói uma vila, faz carreira no futebol, entrega postais pela Europa e por África, compra lojas, enche uma ilha de casas, segue pegadas de animais, põe a história por ordem, procura baleias com a tabuada ou descobre a palavra do dia. Jogos educativos grátis e sem anúncios, a partir dos 6 anos.',
       picture: 'Uma vila numa colina verde, com bonecos de madeira a jogar à bola ao lado.',
       faq: 'Perguntas frequentes',
       questions: [
@@ -178,19 +178,19 @@ export default {
 
     postcards: {
       slug: 'jogo-de-geografia/', label: words.postcards.title,
-      title: 'Jogo de geografia: países, capitais e bandeiras da Europa',
-      description: 'Um jogo de geografia online e grátis: entrega postais pela Europa e aprende onde ficam os países, as capitais e as bandeiras. Sem anúncios, a partir dos 6 anos.',
-      heading: 'Rota dos Postais: um jogo de geografia para conhecer a Europa',
+      title: 'Jogo de geografia: capitais e bandeiras, Europa e África',
+      description: 'Um jogo de geografia online e grátis: entrega postais pela Europa e por África e aprende os países, as capitais e as bandeiras. Desde os 6 anos.',
+      heading: 'Rota dos Postais: um jogo de geografia para conhecer a Europa e África',
       intro: 'Tens um saco de postais para entregar. Cada resposta certa leva-te ao país seguinte, e pelo caminho aprendes onde fica, qual é a capital e como é a bandeira.',
       sections: [
         ['Como se joga?', `Uma viagem dura ${DAYS} dias, com uma pergunta por dia. Em cada paragem, escolhes o país vizinho para onde queres ir e respondes a uma pergunta sobre ele. Se acertares, segues para lá. Se errares, ou se o tempo acabar, vês a resposta certa, passa um dia e tentas outra vez. O objetivo é entregar todos os postais que conseguires.`],
         ['Que perguntas aparecem?', 'Onde fica um país no mapa, como se chama, qual é a capital e qual é a bandeira. A partir dos 14 anos, aparecem também as fronteiras, as línguas, os rios das capitais e a forma dos países.'],
-        ['Que países tem o mapa?', `São ${COUNTRIES.length}, da Islândia à Turquia. Dos 6 aos 9 anos começas com ${LEVELS[0].length} e dos 10 aos 13 com ${LEVELS[0].length + LEVELS[1].length}. Os outros aparecem quando já conheceres bem os primeiros. A partir dos 14 anos estão lá todos desde o início.`],
+        ['Que países tem o mapa?', `Os ${MAPS.af.countries.length} países de África e ${MAPS.eu.countries.length} da Europa, da Islândia à Turquia. Escolhes um dos dois mapas e podes trocar entre viagens, sem perderes nada. Dos 6 aos 9 anos começas com os mais conhecidos: ${MAPS.eu.levels[0].length} na Europa e ${MAPS.af.levels[0].length} em África. Os outros aparecem quando já conheceres bem os primeiros. A partir dos 14 anos estão lá todos desde o início.`],
         ['Para que serve o passaporte?', 'Para veres o que já sabes. Cada país tem três carimbos: onde fica, a capital e a bandeira. O que ainda trocas volta a aparecer nas viagens seguintes, até o saberes. Os carimbos nunca se perdem.'],
         ['O que acontece quando entrego um postal?', 'Recebes um postal desse país, com um desenho e uma curiosidade verdadeira. Fica guardado no teu passaporte.'],
-        ['Dá para jogar com amigos?', `Sim, até ${POSTIES} pessoas, cada uma no seu dispositivo. Escolhe «Com amigos» e envia o convite, que é uma ligação ou um código de seis algarismos. Partem todos do mesmo país, com os mesmos postais, e viajam ao mesmo tempo, cada um pelo seu caminho e com perguntas para a sua idade. Todos têm ${DAYS} dias, por isso não é preciso ter pressa. Ganha quem entregar mais postais e, se entregarem os mesmos, quem acertar em mais perguntas. No mapa vês por onde anda cada um. O teu passaporte fica como estava.`],
-        ['Quanto tempo demora?', 'Uma viagem dura cerca de 4 minutos, e podes parar entre duas perguntas. Para encheres o passaporte, conta com 30 a 60 viagens, conforme o que já souberes.'],
-        ['Vai haver mais mapas?', 'Queremos juntar primeiro a África e depois o resto do mundo.'],
+        ['Dá para jogar com amigos?', `Sim, até ${POSTIES} pessoas, cada uma no seu dispositivo. Escolhe «Com amigos», depois a Europa ou África, e envia o convite, que é uma ligação ou um código de seis algarismos. Partem todos do mesmo país, com os mesmos postais, e viajam ao mesmo tempo, cada um pelo seu caminho e com perguntas para a sua idade. Todos têm ${DAYS} dias, por isso não é preciso ter pressa. Ganha quem entregar mais postais e, se entregarem os mesmos, quem acertar em mais perguntas. No mapa vês por onde anda cada um. O teu passaporte fica como estava.`],
+        ['Quanto tempo demora?', 'Uma viagem dura cerca de 4 minutos, e podes parar entre duas perguntas. Para juntares todos os carimbos de um dos mapas, conta com 30 a 60 viagens, conforme o que já souberes.'],
+        ['Vai haver mais mapas?', 'Sim. Queremos juntar o resto do mundo, um continente de cada vez.'],
       ],
     },
 
@@ -306,7 +306,7 @@ export default {
       title: 'Jogos educativos online grátis, dos 6 anos aos adultos',
       description: 'Jogos educativos online e grátis para crianças dos 6 aos 9 e dos 10 aos 13 anos, jovens e adultos. Geografia, história, ciência e contas. Sem anúncios.',
       heading: 'Jogos educativos grátis para crianças e adultos',
-      intro: 'Nove jogos que transformam o que sabes numa vila, numa carreira no futebol, numa viagem pela Europa, numa rua de lojas, numa ilha cheia de casas, num caderno de animais, numa linha do tempo, num mar com baleias ou num farol aceso. Escolhes a idade, e as perguntas mudam contigo.',
+      intro: 'Nove jogos que transformam o que sabes numa vila, numa carreira no futebol, numa viagem pela Europa e por África, numa rua de lojas, numa ilha cheia de casas, num caderno de animais, numa linha do tempo, num mar com baleias ou num farol aceso. Escolhes a idade, e as perguntas mudam contigo.',
       sections: [
         ['Jogos educativos dos 6 aos 9 anos', 'Perguntas curtas e com palavras simples, sobre animais, o corpo, as cores e os países, e contas pequenas. Por exemplo: «Quantas patas tem uma aranha?»'],
         ['Jogos educativos dos 10 aos 13 anos', 'Capitais, planetas, exploradores, instrumentos e contas que pedem um pouco mais de cabeça. Por exemplo: «Que planeta está mais perto do Sol?»'],
@@ -342,7 +342,7 @@ export default {
       ],
       links: {
         title: 'Jogar só com um tema',
-        about: `Estas ligações abrem o jogo já com o tema escolhido. Para a geografia da Europa há ainda a ${words.postcards.title}, em que cada viagem tem ${DAYS} perguntas sobre países, capitais e bandeiras. Para a natureza há a ${words.footprint.title}, com pistas sobre ${ANIMALS.length} animais, para a história há o ${words.express.title}, com ${ALL.length} acontecimentos para pôr por ordem, e para os números há a ${words.street.title}, em que cada dia tem até ${THROWS} contas próprias para a idade, e a ${words.whales.title}, só para a tabuada. Para o vocabulário e a ortografia há o ${words.lighthouse.title}, com uma palavra por dia, igual para todos os alunos da mesma idade. Para copiar uma ligação, carregue nela com o botão direito do rato ou, num ecrã tátil, deixe lá o dedo.`,
+        about: `Estas ligações abrem o jogo já com o tema escolhido. Para a geografia da Europa e de África há ainda a ${words.postcards.title}, em que cada viagem tem ${DAYS} perguntas sobre países, capitais e bandeiras. Para a natureza há a ${words.footprint.title}, com pistas sobre ${ANIMALS.length} animais, para a história há o ${words.express.title}, com ${ALL.length} acontecimentos para pôr por ordem, e para os números há a ${words.street.title}, em que cada dia tem até ${THROWS} contas próprias para a idade, e a ${words.whales.title}, só para a tabuada. Para o vocabulário e a ortografia há o ${words.lighthouse.title}, com uma palavra por dia, igual para todos os alunos da mesma idade. Para copiar uma ligação, carregue nela com o botão direito do rato ou, num ecrã tátil, deixe lá o dedo.`,
         more: `Para juntar temas, escolha-os no menu de um jogo. O endereço que fica no navegador abre os jogos com esses temas, e é esse que pode partilhar. A escolha fica no dispositivo: «${words.subjects.all}», no menu, volta a juntá-los.`,
       },
       ages: { title: 'O que se treina em cada idade', name: band => band.includes(' ou ') ? band.replace(' ou ', ' anos ou ') : `${band} anos`, time: n => `${n} segundos para cada resposta. Por exemplo:` },

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Game With Knowledge",
-  "short_name": "Knowledge",
+  "name": "GOK - Game of Knowledge",
+  "short_name": "GOK",
   "description": "Calm games where you get ahead by answering questions.",
   "start_url": "./",
   "scope": "./",

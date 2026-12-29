@@ -138,6 +138,16 @@ test('the database and the statistics page know every page and every game', () =
   for (const { id } of pages) assert.ok(list.includes(`'${id}'`), `${id} would count as "other": add it to database/statistics-and-reports.sql and run that file again`);
 });
 
+test('the installed app has the same short name everywhere', () => {
+  for (const site of SITES) {
+    const app = JSON.parse(read(site.manifest));
+    assert.equal(app.short_name, site.installed);
+    assert.ok(app.short_name.length <= 12 && app.name.startsWith(app.short_name), app.name); // phones cut longer ones under the icon
+    assert.ok(!/[\\/:*?"<>|]/.test(app.name), `Windows does not take this name for a shortcut: ${app.name}`);
+  }
+  for (const page of pages) assert.equal(one(page.html, /<meta name="apple-mobile-web-app-title" content="([^"]*)">/g), 'GOK', page.file);
+});
+
 test('the texts of both languages have the same shape', () => {
   const shape = x => x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, shape(v)])) : typeof x;
   const [a, b] = SITES;

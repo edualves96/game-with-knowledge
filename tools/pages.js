@@ -120,7 +120,7 @@ function head(site, id) {
     other.map(([lang, href]) => `<link rel="alternate" hreflang="${lang}" href="${href}">`),
     '<meta name="robots" content="max-image-preview:large">',
     '<meta name="theme-color" content="#7cc4ea">',
-    `<meta name="apple-mobile-web-app-title" content="${site.name}">`,
+    `<meta name="apple-mobile-web-app-title" content="${site.installed}">`,
     `<meta property="og:type" content="website"><meta property="og:site_name" content="${site.name}">`,
     `<meta property="og:title" content="${attr(page.title)}"><meta property="og:description" content="${attr(page.description)}">`,
     `<meta property="og:url" content="${url}"><meta property="og:locale" content="${site.locale}">${SITES.filter(s => s !== site).map(s => `<meta property="og:locale:alternate" content="${s.locale}">`).join('')}`,

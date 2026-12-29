@@ -32,7 +32,7 @@ const [six, ten, fourteen, eighteen] = BANDS.map(b => b.seconds);
 const times = `${six} seconds for ages 6 to 9, ${ten} for 10 to 13, ${fourteen} for 14 to 17 and ${eighteen} from 18 on`;
 
 export default {
-  code: 'en', html: 'en', locale: 'en_GB', label: 'English', path: '', manifest: 'manifest.webmanifest',
+  code: 'en', html: 'en', locale: 'en_GB', label: 'English', path: '', manifest: 'manifest.webmanifest', installed: 'GOK',
   name: words.app,
   skip: 'Skip to the content',
   home: 'Home',

@@ -3,7 +3,7 @@
 // While you work on the game at http://localhost, this steps aside, so every reload shows your changes.
 
 /* Written by "npm run release". Do not edit by hand. */
-const RELEASE = 'ca0ae6e9665d8bf4';
+const RELEASE = 'd6e7bfda32d7456a';
 const FILES = {
   './': '13f97b05f3605a0e',
   'city-building-game/': 'd4e515d82e952b3f',
@@ -131,7 +131,7 @@ const FILES = {
   'js/lighthouse/stage.js': 'b46e38ccf6660d1a',
   'js/lighthouse/words/en.js': '4b0a0c162c46263b',
   'js/lighthouse/words/pt.js': 'a95cb6e4c033e0b5',
-  'js/main.js': '34707203076a4ea6',
+  'js/main.js': 'e0857c9238df0087',
   'js/names.js': 'cee33c1dd78f1edd',
   'js/player.js': '4eb1808267c1a1b2',
   'js/postcards/atlas.js': '1d8ed74c42092973',
@@ -220,8 +220,27 @@ async function get(file, hash) {
   throw new Error(`${file} is not from release ${RELEASE} yet`); // the browser tries again on the next visit
 }
 
+// Just after an update, some of the host's computers can still give the release before it. A device that went back to that one, and then
+// forward again, would load the page again each time. So the last ones used are remembered, the newest at the end: { release, at }.
+const USED = 'releases-used', WHILE = 10 * 60 * 1000; // about how long the host keeps its copies, in milliseconds
+
+async function used() {
+  try { return await (await (await caches.open(USED)).match(USED)).json(); } catch { return []; }
+}
+async function justUsed() {
+  const list = await used(), here = list.find(x => x.release === RELEASE);
+  return !!here && (Math.abs(Date.now() - here.at) < WHILE || (here === list[list.length - 1] && await caches.has(CACHE)));
+}
+async function remember() {
+  const list = await used(), at = Date.now();
+  if (list.length) list[list.length - 1].at = at; // it was in use until now
+  const now = [...list.filter(x => x.release !== RELEASE), { release: RELEASE, at }].slice(-5);
+  try { await (await caches.open(USED)).put(USED, new Response(JSON.stringify(now))); } catch { /* no room left: it only matters for a few minutes */ }
+}
+
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
+    if (self.registration.active && await justUsed()) throw new Error(`Release ${RELEASE} was already here`);
     const files = await Promise.all(Object.entries(FILES).map(async ([file, hash]) => [file, await get(file, hash)]));
     const cache = await caches.open(CACHE);
     await Promise.all(files.map(([file, response]) => cache.put(file, response)));
@@ -229,10 +248,11 @@ self.addEventListener('install', e => {
 });
 
 // A new release waits until the game is closed, or until the page says this is a good moment (js/main.js).
-self.addEventListener('message', e => { if (e.data === 'use this release') self.skipWaiting(); });
+// The pages from before 30 December 2026 say it in other words. Releases from then do not know the new ones, so nobody goes back to them.
+self.addEventListener('message', e => { if (['take over', 'use this release'].includes(e.data)) self.skipWaiting(); });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys()
+  e.waitUntil(remember().then(() => caches.keys())
     .then(keys => Promise.all(keys.filter(k => k.startsWith('age-of-quests-') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });

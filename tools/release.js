@@ -22,7 +22,8 @@ export function stamped() {
   // Pages are asked for by their folder: pt/ is pt/index.html, and ./ is index.html.
   const files = gameFiles().map(f => [f.replace(/^index\.html$/, './').replace(/index\.html$/, ''), hash(readFileSync(join(root, f)))]);
   const list = files.map(([f, h]) => `  '${f}': '${h}',\n`).join('');
-  return readFileSync(worker, 'utf8').replace(MARKED, (_, top, end) => `${top}const RELEASE = '${hash(list)}';\nconst FILES = {\n${list}};\n${end}`);
+  const text = readFileSync(worker, 'utf8'), code = text.replace(MARKED, ''); // a change to sw.js alone is a new release too
+  return text.replace(MARKED, (_, top, end) => `${top}const RELEASE = '${hash(list + code)}';\nconst FILES = {\n${list}};\n${end}`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

@@ -955,7 +955,7 @@ const worker = location.hostname === 'localhost' ? null : navigator.serviceWorke
 let release = null, arrived = false;
 function useNewRelease() {
   if (game || sheet.open) return;
-  if (arrived) location.reload(); else release?.waiting?.postMessage('use this release');
+  if (arrived) location.reload(); else release?.waiting?.postMessage('take over');
 }
 if (worker) {
   let updating = !!worker.controller; // on a first visit there is nothing older to replace

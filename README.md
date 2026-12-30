@@ -91,7 +91,7 @@ Each language has its own address: `/` is English and `/pt/` is Portuguese. `/` 
 
 GitHub Pages serves the `main` branch as it is, so every push updates the live game within a few minutes. The domain is in `CNAME`, which `npm run release` writes from `SITE` in `tools/pages.js`.
 
-**Before every push, run `npm run release`.** It writes the web pages, and a fingerprint of each file into `sw.js`. A player's device downloads the new release in the background and switches to it on the home page, only once every file is there and matches. Without that step players simply stay on the previous release (`npm test` warns about it).
+**Before every push, run `npm run release`.** It writes the web pages, and a fingerprint of each file into `sw.js`. A player's device downloads the new release in the background and switches to it on the home page, only once every file is there and matches. It does not go back to a release it used in the last ten minutes, because the host can mix old and new files just after an update. Without that step players simply stay on the previous release (`npm test` warns about it).
 
 Every question has a time to answer (`js/clock.js`), so that nobody can look it up. It counts from when the question is first seen, and closing the game does not stop it. Running out of time is a wrong answer.
 

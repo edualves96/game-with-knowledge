@@ -3,7 +3,7 @@
 // While you work on the game at http://localhost, this steps aside, so every reload shows your changes.
 
 /* Written by "npm run release". Do not edit by hand. */
-const RELEASE = '5357bf9fe1d8c45c';
+const RELEASE = '3cb82e05a57000e5';
 const FILES = {
   './': '8ee363067bd3819f',
   'city-building-game/': 'b69bbae63d448477',
@@ -17,7 +17,7 @@ const FILES = {
   'word-game/': '99f51b4bbc7b7760',
   'educational-games/': 'b05bc2b3b62073fa',
   'for-teachers/': '48148c0c2bf3b43d',
-  'general-knowledge-questions/': 'a9c6b24d79733861',
+  'general-knowledge-questions/': 'b50d1efe38050cab',
   'about/': '628d1447ebf7c38d',
   'privacy/': '4aa698f5a2b2c585',
   'pt/': 'fee4b806c273ce92',
@@ -32,7 +32,7 @@ const FILES = {
   'pt/jogo-de-palavras/': 'c8f47add7969a96d',
   'pt/jogos-educativos/': 'f827f1b6e575a31c',
   'pt/para-professores/': 'a587b030044ae7b2',
-  'pt/perguntas-de-cultura-geral/': 'c6163f644cb1bea1',
+  'pt/perguntas-de-cultura-geral/': 'eed15f5dfdd6118a',
   'pt/sobre-nos/': '0b1ee298661de248',
   'pt/privacidade/': 'f82fac4fc31e4826',
   'manifest.webmanifest': 'a4702cd7fb4a3b7e',

@@ -122,6 +122,9 @@ test('the page of questions has 100 different ones that make sense without the f
     const html = files[`${pathOf(site, 'questions')}index.html`];
     const quiz = JSON.parse(html.match(/ld\+json">([^<]+)</)[1])['@graph'].find(x => x['@type'] === 'Quiz');
     assert.deepEqual(quiz.hasPart.map(x => [x.text, x.acceptedAnswer.text]), all.map(x => [x.q, x.opts[0]]), 'what Google reads is what people see');
+    const fits = type => quiz.educationalAlignment.filter(x => x['@type'] === 'AlignmentObject' && x.alignmentType === type).map(x => x.targetName);
+    assert.deepEqual([fits('educationalSubject').length, fits('educationalLevel').length, quiz.educationalAlignment.length], [6, 4, 10]);
+    assert.ok(quiz.educationalAlignment.every(x => typeof x.targetName === 'string' && x.targetName), 'each one has a name');
     for (const { q, opts } of all) assert.ok(html.includes(`. ${q}</span>`) && html.includes(`<p>${opts[0]}</p>`), q);
   }
 });

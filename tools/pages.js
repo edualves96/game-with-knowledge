@@ -98,7 +98,9 @@ function facts(site, id) {
   if (id === 'home') return [{ '@type': 'WebSite', name: site.name, url, description: page.description, inLanguage: site.html, publisher: maker }, ...GAMES.map(game)];
   const trail = { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: site.name, item: home }, { '@type': 'ListItem', position: 2, name: page.label, item: url }] };
   // Google can show the questions as cards: developers.google.com/search/docs/appearance/structured-data/education-qa
+  const { bands, categories } = words(site), fits = (alignmentType, targetName) => ({ '@type': 'AlignmentObject', alignmentType, targetName });
   if (id === 'questions') return [{ '@type': 'Quiz', name: page.heading, url, description: page.description, inLanguage: site.html, publisher: maker, isAccessibleForFree: true, typicalAgeRange: '6-', about: { '@type': 'Thing', name: page.subject },
+    educationalAlignment: [...Object.keys(PICKS[0]).map(c => fits('educationalSubject', categories[c])), ...BANDS.map(b => fits('educationalLevel', site.pages.teachers.ages.name(bands[b.id])))],
     hasPart: picked(site).flat().map(({ q, opts }) => ({ '@type': 'Question', eduQuestionType: 'Flashcard', text: q, acceptedAnswer: { '@type': 'Answer', text: opts[0] } })) }, trail];
   return [...(site.games[id] ? [game(id)] : [{ '@type': id === 'about' ? 'AboutPage' : 'WebPage', name: page.heading, url, description: page.description, inLanguage: site.html, publisher: maker,
     ...(id === 'teachers' && { audience: { '@type': 'EducationalAudience', educationalRole: 'teacher' } }) }]), trail];

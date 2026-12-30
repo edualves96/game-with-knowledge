@@ -151,9 +151,10 @@ function top(site, id, path) {
 }
 
 function footer(site, id, path) {
-  const links = Object.keys(site.pages).map(key =>
-    `<li><a href="${to(path, pathOf(site, key))}"${key === id ? ' aria-current="page"' : ''} data-page="${key}">${key === 'home' ? site.home : site.pages[key].label}</a></li>`);
-  return `<footer class="sea"><nav aria-label="${site.footer.label}"><ul>${links.join('')}<li><a href="${LINKS.code}">${site.footer.code}</a></li></ul></nav>
+  // The games are all on the home page, so here they are one link.
+  const links = Object.keys(site.pages).filter(key => key !== 'home' && !GAMES.includes(key)).map(key =>
+    `<li><a href="${to(path, pathOf(site, key))}"${key === id ? ' aria-current="page"' : ''} data-page="${key}">${site.pages[key].label}</a></li>`);
+  return `<footer class="sea"><nav aria-label="${site.footer.label}"><ul><li><a href="${id === 'home' ? '' : to(path, site.path)}#games">${site.footer.games}</a></li>${links.join('')}<li><a href="${LINKS.code}">${site.footer.code}</a></li></ul></nav>
   <p>${site.footer.note}</p></footer>`;
 }
 
@@ -314,7 +315,7 @@ function page(site, id) {
 <head>
 ${head(site, id)}
 </head>
-<body>
+<body data-page="${id}">
 <div id="site">
 <a class="skip" href="#content">${site.skip}</a>
 ${top(site, id, path)}
@@ -387,7 +388,7 @@ const read = file => existsSync(join(root, file)) ? readFileSync(join(root, file
 // A page keeps its date until its words change.
 export function sitemap(files, today = new Date().toISOString().slice(0, 10)) {
   const dates = Object.fromEntries([...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)</g)].map(m => [m[1], m[2]]));
-  const words = html => plain(html.slice(html.indexOf('<body>'))).replace(/\s+/g, ' ');
+  const words = html => plain(html.slice(html.indexOf('<body'))).replace(/\s+/g, ' ');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${PAGES.map(({ id, path, file }) => `<url><loc>${SITE}${path}</loc><lastmod>${words(files[file]) === words(read(file)) && dates[SITE + path] || today}</lastmod>${

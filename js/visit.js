@@ -54,7 +54,7 @@ async function visit() {
   const details = {
     zone: Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'unknown', // tells the country
     device: device(), language: document.documentElement.lang.slice(0, 2), source: came,
-    page: document.querySelector('[data-page][aria-current]').dataset.page,
+    page: document.body.dataset.page, // written by tools/pages.js
   };
   await person;
   await call('count_visit', details, true);

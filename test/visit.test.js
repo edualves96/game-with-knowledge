@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 let turn = 0;
 async function arrive({ active = false, webdriver = false } = {}) {
-  const sent = [], listeners = new Map(), body = { dataset: {} }, page = { hidden: false };
+  const sent = [], listeners = new Map(), body = { dataset: { page: 'home' } }, page = { hidden: false };
   const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
   set('location', { hostname: 'gameofknowledge.pt' });
   set('localStorage', { getItem: () => null });
@@ -12,7 +12,7 @@ async function arrive({ active = false, webdriver = false } = {}) {
   set('window', { name: '' });
   set('screen', { width: 390, height: 844 });
   set('matchMedia', query => ({ matches: query.includes('coarse') }));
-  set('document', { referrer: '', documentElement: { lang: 'pt-PT' }, querySelector: () => ({ dataset: { page: 'home' } }), body, get hidden() { return page.hidden; }, addEventListener: (name, f) => listeners.set(name, [...listeners.get(name) ?? [], f]) });
+  set('document', { referrer: '', documentElement: { lang: 'pt-PT' }, body, get hidden() { return page.hidden; }, addEventListener: (name, f) => listeners.set(name, [...listeners.get(name) ?? [], f]) });
   set('performance', { getEntriesByType: () => [{ type: 'navigate' }] });
   set('addEventListener', (name, f) => listeners.set(name, [...listeners.get(name) ?? [], f]));
   set('removeEventListener', (name, f) => { const rest = listeners.get(name).filter(g => g !== f); if (rest.length) listeners.set(name, rest); else listeners.delete(name); });

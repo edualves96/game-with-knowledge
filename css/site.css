@@ -203,11 +203,12 @@ details p { padding: 0 16px 16px; max-width: 68ch; }
 .sea { position: relative; overflow: hidden; background: var(--sea); color: #fff; padding: 72px max(18px, env(safe-area-inset-right)) max(34px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); border-top: 6px solid #fff; }
 .sea::before { content: ""; position: absolute; inset: 6px 0 auto -60px; height: 60px; background: url("../art/waves.svg") repeat-x; animation: tide 14s ease-in-out infinite alternate; }
 .sea > * { max-width: 1084px; margin-inline: auto; }
-.sea ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 22px; }
+.sea ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 28px; }
 .sea a { color: #fff; font-weight: 700; min-height: 48px; display: inline-flex; align-items: center; text-underline-offset: .22em; }
 .sea a:hover, .sea [aria-current] { text-decoration-thickness: 3px; }
 .sea :focus-visible { outline-color: #fff; box-shadow: none; }
-.sea p { margin-top: 12px; }
+.sea p { margin-top: 12px; padding-inline-end: max(0px, min(100%, 1084px) - 78ch); }
+@media (max-width: 619px) { .sea ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } .sea a { line-height: 1.25; } }
 @keyframes tide { to { transform: translate(60px, 4px); } }
 
 .lost { min-height: 100dvh; padding-inline: 24px; display: grid; align-content: center; gap: 12px; justify-items: start; }

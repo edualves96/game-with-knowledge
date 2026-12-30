@@ -35,7 +35,6 @@ export default {
   code: 'pt', html: 'pt-PT', locale: 'pt_PT', label: 'Português', path: 'pt/', manifest: 'manifest.pt.webmanifest', installed: 'GOK',
   name: words.app,
   skip: 'Saltar para o conteúdo',
-  home: 'Início',
   trouble: ['A atualizar os jogos…', 'Tenta de novo daqui a uns minutos.'],
   noscript: 'Os jogos precisam de JavaScript. Liga-o no teu navegador e abre esta página outra vez.',
 
@@ -108,8 +107,9 @@ export default {
 
   footer: {
     label: 'Mais páginas',
+    games: 'Todos os jogos',
     code: 'Ver o código',
-    note: 'Um projeto independente. Não tem ligação à série Age of Empires nem à Microsoft.',
+    note: 'Os nossos jogos inspiram-se em videojogos e jogos de tabuleiro conhecidos, com uma variante para aprender. Somos um projeto independente, sem ligação aos criadores desses jogos.',
   },
 
   pages: {
@@ -406,7 +406,7 @@ export default {
           what: 'A tua ideia', care: 'Não escrevas o teu nome, a tua escola nem contactos. Lemos tudo, mas não conseguimos responder.', send: 'Enviar', sending: 'A enviar…',
           missing: 'Falta escreveres a tua ideia.', failed: 'A ideia não chegou cá. O que escreveste continua aqui: confirma que tens internet e tenta daqui a pouco.', thanks: 'Obrigado! A tua ideia já chegou.',
         }],
-        ['Independente', 'Este projeto não tem ligação à série Age of Empires nem à Microsoft. Os clubes, os jogadores e os países do Conhecimento Tático são inventados.'],
+        ['De onde vêm as ideias', 'Os nossos jogos inspiram-se em videojogos e jogos de tabuleiro que muita gente conhece. A diferença é que aqui avanças com o que sabes, e vais aprendendo pelo caminho. Somos um projeto independente, sem ligação aos criadores desses jogos. Os clubes, os jogadores e os países do Conhecimento Tático são inventados.'],
         ['O mapa', 'O mapa da Rota dos Postais foi feito a partir do Natural Earth, que qualquer pessoa pode usar, com as fronteiras que Portugal reconhece.'],
       ],
     },

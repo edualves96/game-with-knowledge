@@ -35,7 +35,6 @@ export default {
   code: 'en', html: 'en', locale: 'en_GB', label: 'English', path: '', manifest: 'manifest.webmanifest', installed: 'GOK',
   name: words.app,
   skip: 'Skip to the content',
-  home: 'Home',
   trouble: ['Updating the games…', 'Please try again in a few minutes.'],
   noscript: 'The games need JavaScript. Turn it on in your browser and open this page again.',
 
@@ -108,8 +107,9 @@ export default {
 
   footer: {
     label: 'More pages',
+    games: 'All games',
     code: 'See the code',
-    note: 'An independent project. It is not connected to the Age of Empires series or to Microsoft.',
+    note: 'Our games are inspired by well-known video games and board games, with a learning twist. We are an independent project, not connected to the makers of those games.',
   },
 
   pages: {
@@ -406,7 +406,7 @@ export default {
           what: 'Your idea', care: 'Do not write your name, your school or how to contact you. We read everything, but we cannot answer.', send: 'Send', sending: 'Sending…',
           missing: 'Your idea is missing.', failed: 'Your idea did not get here. What you wrote is still in the box: check your internet and try again in a while.', thanks: 'Thank you! Your idea has arrived.',
         }],
-        ['Independent', 'This project is not connected to the Age of Empires series or to Microsoft. The clubs, players and countries in Tactical Knowledge are made up.'],
+        ['Where the ideas come from', 'Our games are inspired by video games and board games that many people know. The difference is that here you get ahead with what you know, and learn along the way. We are an independent project, not connected to the makers of those games. The clubs, players and countries in Tactical Knowledge are made up.'],
         ['The map', 'The map of Postcard Trail was made from Natural Earth, which anyone can use, with the borders that Portugal recognises.'],
       ],
     },

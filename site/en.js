@@ -308,6 +308,19 @@ export default {
       description: 'Free online educational games for ages 6 to 9, 10 to 13, 14 to 17 and adults. Practise geography, history, science, sums and more. No ads, no accounts.',
       heading: 'Free educational games for kids and adults',
       intro: 'Nine games that turn what you know into a town, a football career, a trip across Europe and Africa, a street of shops, an island full of houses, a notebook of animals, a timeline, a sea with whales or a lit lighthouse. Choose an age, and the questions change to match.',
+      // What each game teaches, and what changes with age. Do not repeat the sentences of the home page, so that the two do not end up almost the same.
+      games: {
+        title: 'What you learn in each game',
+        town: ['General knowledge in seven subjects, from geography to numbers, and the art of planning: what to do first, what to improve and when it pays to wait.', 'Everything you build starts with a question: a simple one for the youngest, a real challenge for adults.'],
+        football: ['Deciding with a plan: before every pass there are two subjects to choose from. As the questions are general knowledge, it also suits people who do not follow football.', 'From age 6 to adults: the older the player, the harder the questions and the shorter the time.'],
+        postcards: ['Where countries are, who their neighbours are, and which capital and flag they have, in Europe and in Africa.', 'Ages 6 to 9 begin with the best-known countries. From 14 on, there are languages, rivers and borders too.'],
+        street: ['Everyday maths: prices, payments and change. When a sum goes wrong, the game works it out, one step at a time.', 'From age 6, adding and change. From 10, times tables and cents. From 14, percentages. For adults, VAT and interest.'],
+        island: ['Knowing a little of everything: being good at one subject is not enough to fill the island, and that is what makes you try the others.', 'Good for brothers and sisters of different ages: they play on the same island, and each gets questions for their own age.'],
+        footprint: ['What animals look like, what they eat, where they live and how they are born. It also teaches how to rule things out, clue by clue.', 'The youngest are asked about what they can see, like feathers or stripes. Older players meet molluscs and marsupials.'],
+        express: ['The order of history, in Portugal and around the world: what came before and what came after, with no dates to memorise.', 'For ages 6 to 9, famous events, well apart in time. For adults, sometimes only a few years apart.'],
+        whales: ['Times tables, with more practice for the sums that still go wrong. After a mistake, it teaches a trick to reach the result.', 'For ages 6 to 9, the easiest: up to 5, and 10. From age 10, all of them. For adults, sums like 15 × 8.'],
+        lighthouse: ['Vocabulary and spelling: reading a clue well, remembering the word and writing it letter by letter.', 'For ages 6 to 9, short words with the first letter already showing. For adults, words you do not hear often.'],
+      },
       sections: [
         ['Educational games for ages 6 to 9', 'Short questions in simple words, about animals, the body, colours and countries, and small sums. For example: “How many legs does a spider have?”'],
         ['Educational games for ages 10 to 13', 'Capitals, planets, explorers, instruments and sums that need a little more thought. For example: “Which planet is closest to the Sun?”'],

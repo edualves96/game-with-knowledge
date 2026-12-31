@@ -196,3 +196,14 @@ test('every page says which one it is to whoever counts the visits, and the foot
   }
   assert.equal(new Set(pages.map(({ html }) => html.match(/<body data-page="(\w+)">/)[1])).size, known.length);
 });
+
+test('the page of educational games says what each game teaches, in words of its own', () => {
+  const words = html => html.slice(html.indexOf('<main'), html.indexOf('<footer')).replace(/<(script|svg|style)[\s\S]*?<\/\1>|<[^>]+>/g, ' ').toLowerCase().split(/[^\p{L}\d]+/u).filter(Boolean);
+  const runs = w => new Set(w.slice(0, -5).map((_, i) => w.slice(i, i + 6).join(' ')));
+  for (const site of SITES) {
+    const html = id => files[`${pathOf(site, id)}index.html`], mine = runs(words(html('learn'))), home = runs(words(html('home')));
+    const same = [...mine].filter(x => home.has(x)).length / mine.size;
+    assert.ok(same < .1, `${site.code}: ${Math.round(same * 100)}% is also on the home page`);
+    for (const id of Object.keys(site.games).filter(id => site.games[id].facts)) assert.equal(site.pages.learn.games[id].filter(x => html('learn').includes(`>${x}</p>`)).length, 2, `${site.code} ${id}`);
+  }
+});

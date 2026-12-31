@@ -3,7 +3,7 @@
 // While you work on the game at http://localhost, this steps aside, so every reload shows your changes.
 
 /* Written by "npm run release". Do not edit by hand. */
-const RELEASE = '3cb82e05a57000e5';
+const RELEASE = '7825e57a4dbfd448';
 const FILES = {
   './': '8ee363067bd3819f',
   'city-building-game/': 'b69bbae63d448477',
@@ -15,7 +15,7 @@ const FILES = {
   'history-timeline-game/': '4871ae9f58fb969a',
   'times-table-game/': '042cddf19c62f1d2',
   'word-game/': '99f51b4bbc7b7760',
-  'educational-games/': 'b05bc2b3b62073fa',
+  'educational-games/': 'daf5318005ad1ffa',
   'for-teachers/': '48148c0c2bf3b43d',
   'general-knowledge-questions/': 'b50d1efe38050cab',
   'about/': '628d1447ebf7c38d',
@@ -30,7 +30,7 @@ const FILES = {
   'pt/jogo-de-historia/': '29d8870802fbfbf3',
   'pt/jogo-da-tabuada/': '3c5787dc26f05b26',
   'pt/jogo-de-palavras/': 'c8f47add7969a96d',
-  'pt/jogos-educativos/': 'f827f1b6e575a31c',
+  'pt/jogos-educativos/': '9ad523bf00bcce3e',
   'pt/para-professores/': 'a587b030044ae7b2',
   'pt/perguntas-de-cultura-geral/': 'eed15f5dfdd6118a',
   'pt/sobre-nos/': '0b1ee298661de248',

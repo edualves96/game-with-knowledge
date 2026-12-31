@@ -308,6 +308,19 @@ export default {
       description: 'Jogos educativos online e grátis para crianças dos 6 aos 9 e dos 10 aos 13 anos, jovens e adultos. Geografia, história, ciência e contas. Sem anúncios.',
       heading: 'Jogos educativos grátis para crianças e adultos',
       intro: 'Nove jogos que transformam o que sabes numa vila, numa carreira no futebol, numa viagem pela Europa e por África, numa rua de lojas, numa ilha cheia de casas, num caderno de animais, numa linha do tempo, num mar com baleias ou num farol aceso. Escolhes a idade, e as perguntas mudam contigo.',
+      // O que cada jogo ensina, e o que muda com a idade. Não repetir as frases da página inicial, para as duas não ficarem quase iguais.
+      games: {
+        title: 'O que se aprende em cada jogo',
+        town: ['Cultura geral de sete temas, da geografia aos números, e a arte de planear: o que fazer primeiro, o que melhorar e quando vale a pena esperar.', 'Em cada obra há uma pergunta: simples para os mais novos, um desafio a sério para adultos.'],
+        football: ['Decidir com estratégia: antes de cada passe há dois temas à escolha. Como as perguntas são de cultura geral, também serve a quem não liga a futebol.', 'Dos 6 anos aos adultos: quanto maior a idade, mais difíceis as perguntas e mais curto o tempo.'],
+        postcards: ['Onde ficam os países, quem são os vizinhos, que capital têm e que bandeira usam, na Europa e em África.', 'Dos 6 aos 9 anos começa pelos países mais conhecidos. A partir dos 14 junta línguas, rios e fronteiras.'],
+        street: ['Matemática do dia a dia: preços, pagamentos e trocos. Quando uma conta sai mal, aparece resolvida, um passo de cada vez.', 'A partir dos 6 anos, somas e trocos. Dos 10, tabuada e cêntimos. Dos 14, percentagens. Para adultos, IVA e juros.'],
+        island: ['Saber um pouco de tudo: para encher a ilha não chega ser bom num tema, e é isso que leva a experimentar os outros.', 'Boa para irmãos de idades diferentes: jogam na mesma ilha, e cada um recebe perguntas para a sua idade.'],
+        footprint: ['Como são os animais, o que comem, onde vivem e como nascem. Também ensina a pensar por exclusão de partes, pista a pista.', 'Aos mais novos pergunta o que se vê, como penas ou riscas. Aos mais velhos fala de moluscos e marsupiais.'],
+        express: ['A ordem da História, em Portugal e no mundo: o que veio antes e o que veio depois, sem decorar datas.', 'Dos 6 aos 9 anos, acontecimentos famosos e bem separados no tempo. Nos adultos, às vezes com poucos anos de diferença.'],
+        whales: ['A tabuada, com mais treino nas contas que ainda falham. Depois de um erro, ensina um truque para chegar ao resultado.', 'Dos 6 aos 9 anos, as mais fáceis: até ao 5, e a do 10. Dos 10 em diante, todas. Para adultos, contas como 15 × 8.'],
+        lighthouse: ['Vocabulário e ortografia: ler bem uma pista, lembrar a palavra e escrevê-la letra a letra.', 'Dos 6 aos 9 anos, palavras curtas e a primeira letra já à vista. Para adultos, palavras que se ouvem pouco.'],
+      },
       sections: [
         ['Jogos educativos dos 6 aos 9 anos', 'Perguntas curtas e com palavras simples, sobre animais, o corpo, as cores e os países, e contas pequenas. Por exemplo: «Quantas patas tem uma aranha?»'],
         ['Jogos educativos dos 10 aos 13 anos', 'Capitais, planetas, exploradores, instrumentos e contas que pedem um pouco mais de cabeça. Por exemplo: «Que planeta está mais perto do Sol?»'],

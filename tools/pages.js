@@ -172,10 +172,10 @@ const part = ([name, text, box]) => `<section${box ? ' id="ideas"' : ''}><h2>${n
 // The name of the game is in every link for whoever hears the page instead of seeing it.
 const unseen = name => `<span class="unseen"> ${name}</span>`;
 
-const card = (site, id, path) => {
+const card = (site, id, path, [about, facts] = [site.games[id].about, site.games[id].facts]) => {
   const game = site.games[id];
   return `<article class="card" id="card-${id}"><div class="picture"><img src="${to(path, `art/${id}.svg`)}" alt="${attr(game.picture)}" width="860" height="480"${id === 'town' ? ' fetchpriority="high"' : ''}></div>
-      <div class="words"><h3>${game.name}</h3><p>${game.about}</p><p class="state">${game.facts}</p>
+      <div class="words"><h3>${game.name}</h3><p>${about}</p><p class="state">${facts}</p>
       <div class="go"><a class="btn" href="${path === site.path ? '' : to(path, site.path)}#play-${id}"><span class="do">${site.games.play}</span>${unseen(game.name)}</a><a class="how" href="${to(path, pathOf(site, id))}">${site.games.how}${unseen(game.name)}</a></div></div></article>`;
 };
 
@@ -222,9 +222,9 @@ function learn(site, path) {
   return `<main id="content">
   <div class="sky short"><h1>${page.heading}</h1><p>${page.intro}</p></div>
   <section class="meadow" aria-labelledby="games-title"><div class="wide">
-    <h2 id="games-title">${site.games.title}</h2>
+    <h2 id="games-title">${page.games.title}</h2>
     <div class="cards">
-      ${GAMES.map(id => card(site, id, path)).join('\n      ')}
+      ${GAMES.map(id => card(site, id, path, page.games[id])).join('\n      ')}
     </div>
   </div></section>
   <div class="beach"><div class="wide text">
